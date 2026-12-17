@@ -1,1 +1,0 @@
-import{o as e,p as t}from"./index-CPPQpLiP.js";var n=t();function r(){return n.jsx(e,{title:`밴드와 아티스트`,desc:`준비 중`})}export{r as default};

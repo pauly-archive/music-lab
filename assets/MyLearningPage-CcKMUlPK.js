@@ -1,1 +1,0 @@
-import{o as e,p as t}from"./index-CPPQpLiP.js";var n=t();function r(){return n.jsx(e,{title:`내 학습`,desc:`준비 중`})}export{r as default};
