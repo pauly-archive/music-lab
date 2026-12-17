@@ -234,7 +234,7 @@ export const LEVEL11: Lesson[] = [
       },
       { type: 'p', text: '[[term:time-signature|박자표]] 4/4는 한 마디에 4분음표 네 개, 3/4는 세 개를 뜻한다. 6/8은 8분음표 여섯 개지만 보통 3개씩 묶어 **두 박**으로 느낀다.' },
       { type: 'note', text: '메탈의 갤럽(gallop) 리듬은 8분음표 하나 + 16분음표 두 개 묶음이 반복되는 패턴이다. 리프 실험실에서 직접 들어 볼 수 있다.' },
-      { type: 'tools', links: [{ to: '/practice/metronome', label: '메트로놈' }, { to: '/metal/riff-lab', label: '리프 실험실' }] },
+      { type: 'tools', links: [{ to: '/lab/metronome', label: '메트로놈' }, { to: '/metal/riff-lab', label: '리프 실험실' }] },
     ],
     keyPoints: ['BPM은 1분당 박 수이다.', '4/4는 한 마디에 4분음표 4개이다.', '6/8은 보통 두 박으로 느낀다.'],
     quiz: [

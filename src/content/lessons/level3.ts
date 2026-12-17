@@ -20,7 +20,7 @@ export const LEVEL3: Lesson[] = [
         summary: '조표가 붙는 순서',
         blocks: [
           { type: 'p', text: '샵은 F C G D A E B 순서로, 플랫은 B E A D G C F 순서로 하나씩 늘어난다. 샵 조는 완전5도씩, 플랫 조는 완전4도씩 이동한다.' },
-          { type: 'tools', links: [{ to: '/explore/circle', label: '5도권' }] },
+          { type: 'tools', links: [{ to: '/explore/circle-of-fifths', label: '5도권' }] },
         ],
       },
       { type: 'tools', links: [{ to: '/explore/scales?root=C&type=major', label: '음계 탐색기' }] },

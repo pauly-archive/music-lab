@@ -72,11 +72,11 @@ export const TERMS: Term[] = [
   { id: 'pentatonic', ko: '펜타토닉', en: 'Pentatonic scale', category: 'scale', short: '5음 음계. 메이저는 1 2 3 5 6, 마이너는 1 ♭3 4 5 ♭7.', related: ['blues-scale'], lessons: ['l3-pentatonic-blues'], tool: { to: '/metal/guitar', label: '지판에서 보기' } },
   { id: 'blues-scale', ko: '블루스 스케일', en: 'Blues scale', category: 'scale', short: '마이너 펜타토닉에 ♭5를 더한 6음 음계.', related: ['pentatonic'], lessons: ['l3-pentatonic-blues'] },
   { id: 'chromatic', ko: '반음계', en: 'Chromatic', category: 'scale', short: '12개 반음을 모두 쓰는 음계. 반음씩 움직이는 진행을 크로매틱하다고 한다.', tool: { to: '/explore/scales?root=C&type=chromatic', label: '반음계' } },
-  { id: 'key', ko: '조', en: 'Key', category: 'scale', short: '중심음(으뜸음)과 음계 종류로 정해지는 음악의 중심. C장조, A단조 등.', related: ['tonic', 'key-signature'], tool: { to: '/explore/circle', label: '5도권' } },
+  { id: 'key', ko: '조', en: 'Key', category: 'scale', short: '중심음(으뜸음)과 음계 종류로 정해지는 음악의 중심. C장조, A단조 등.', related: ['tonic', 'key-signature'], tool: { to: '/explore/circle-of-fifths', label: '5도권' } },
   { id: 'key-signature', ko: '조표', en: 'Key signature', category: 'scale', short: '악보 맨 앞에 붙여 조 전체에 적용하는 ♯ 또는 ♭ 묶음.', related: ['circle-of-fifths'], lessons: ['l3-major-scale'] },
   { id: 'relative-key', ko: '나란한조', en: 'Relative key', category: 'scale', short: '조표가 같은 장조와 단조. C장조와 A단조. 관계조라고도 한다.', related: ['parallel-key'], lessons: ['l3-minor-scales'] },
   { id: 'parallel-key', ko: '같은으뜸음조', en: 'Parallel key', category: 'scale', short: '으뜸음이 같은 장조와 단조. C장조와 C단조. 동주조라고도 한다.', related: ['relative-key', 'borrowed-chord'], lessons: ['l9-borrowed'] },
-  { id: 'circle-of-fifths', ko: '5도권', en: 'Circle of fifths', category: 'scale', short: '조를 완전5도 간격으로 원 위에 배열한 그림. 조표 개수와 가까운 조를 한눈에 보여 준다.', related: ['key-signature'], tool: { to: '/explore/circle', label: '5도권' } },
+  { id: 'circle-of-fifths', ko: '5도권', en: 'Circle of fifths', category: 'scale', short: '조를 완전5도 간격으로 원 위에 배열한 그림. 조표 개수와 가까운 조를 한눈에 보여 준다.', related: ['key-signature'], tool: { to: '/explore/circle-of-fifths', label: '5도권' } },
   { id: 'tonic', ko: '으뜸음, 토닉', en: 'Tonic', category: 'scale', short: '조의 중심음. 음계의 1음. 그 위의 화음은 으뜸화음(I).', related: ['dominant', 'subdominant'], lessons: ['l3-major-scale', 'l8-functions'] },
   { id: 'leading-tone', ko: '이끎음', en: 'Leading tone', category: 'scale', short: '으뜸음보다 반음 아래인 7음. 으뜸음으로 끌리는 성질이 강하다.', related: ['harmonic-minor'], lessons: ['l3-major-scale'] },
 
@@ -113,7 +113,7 @@ export const TERMS: Term[] = [
 
   // 리듬과 악보
   { id: 'beat', ko: '박', en: 'Beat', category: 'rhythm', short: '음악의 일정한 맥박. 발로 박자를 맞추는 단위.', related: ['bpm', 'time-signature'], lessons: ['l11-rhythm-basics'] },
-  { id: 'bpm', ko: 'BPM', en: 'Beats per minute', category: 'rhythm', short: '1분당 박 수. 템포를 숫자로 나타낸다.', related: ['beat'], lessons: ['l11-rhythm-basics'], tool: { to: '/practice/metronome', label: '메트로놈' } },
+  { id: 'bpm', ko: 'BPM', en: 'Beats per minute', category: 'rhythm', short: '1분당 박 수. 템포를 숫자로 나타낸다.', related: ['beat'], lessons: ['l11-rhythm-basics'], tool: { to: '/lab/metronome', label: '메트로놈' } },
   { id: 'time-signature', ko: '박자표', en: 'Time signature', category: 'rhythm', short: '한 마디의 박 수와 한 박의 음표 종류. 4/4, 3/4, 6/8 등.', related: ['beat'], lessons: ['l11-rhythm-basics'] },
   { id: 'tab', ko: '타브 악보', en: 'Tablature', category: 'rhythm', short: '기타 줄과 프렛 번호로 연주 위치를 적는 악보. 음 길이 정보는 보통 부족하다.', tool: { to: '/metal/riff-lab', label: '리프 실험실' } },
 

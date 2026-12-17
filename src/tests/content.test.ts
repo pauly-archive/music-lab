@@ -7,6 +7,7 @@ import { parseChordSymbol } from '@/engine/theory/chords/parse';
 import { SCALE_TYPE_MAP } from '@/engine/theory/scales/catalog';
 import { CHORD_TYPES } from '@/engine/theory/chords/catalog';
 import { analyzeInterval } from '@/engine/theory/intervals';
+import appSource from '@/app/App.tsx?raw';
 
 const MIDDLE_DOT = '\u00B7';
 
@@ -92,5 +93,34 @@ describe('용어 사전', () => {
       for (const r of t.related ?? []) expect(TERM_MAP[r], `${t.id} related ${r}`).toBeTruthy();
       for (const r of t.lessons ?? []) expect(LESSON_MAP[r], `${t.id} lesson ${r}`).toBeTruthy();
     }
+  });
+});
+
+describe('내부 링크', () => {
+  // App.tsx 의 Route path 를 읽어, 콘텐츠의 내부 링크가 실제 화면으로 이어지는지 확인한다.
+  const routes = [...appSource.matchAll(/path="([^"]+)"/g)]
+    .map((m) => m[1])
+    .filter((p) => p !== '*')
+    .map((p) => new RegExp(`^/${p.replace(/:[^/]+/g, '[^/]+')}$`));
+  const ok = (href: string) => href === '/' || routes.some((r) => r.test(href.split(/[?#]/)[0]));
+
+  it('레슨, 용어, 커리큘럼의 내부 링크가 모두 실제 경로이다', () => {
+    const hrefs: string[] = [];
+    const collect = (s: string) => {
+      for (const m of s.matchAll(LINK)) if (m[1].startsWith('/')) hrefs.push(m[1]);
+    };
+    for (const l of LESSONS) {
+      texts(l.blocks).forEach(collect);
+      walk(l.blocks, (b) => {
+        if (b.type === 'tools') hrefs.push(...b.links.map((x) => x.to));
+      });
+    }
+    for (const t of TERMS) {
+      if (t.tool) hrefs.push(t.tool.to);
+      if (t.body) collect(t.body);
+    }
+    for (const lv of CURRICULUM) hrefs.push(...lv.tools.map((x) => x.to));
+    const bad = hrefs.filter((h) => !ok(h));
+    expect(bad).toEqual([]);
   });
 });
