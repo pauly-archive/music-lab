@@ -1,0 +1,1 @@
+import{o as e,p as t}from"./index-CPPQpLiP.js";var n=t();function r(){return n.jsx(e,{title:`기타 기초`,desc:`준비 중`})}export{r as default};
