@@ -9,7 +9,7 @@
  * 음색은 학습용 합성음이며 실제 악기 녹음과 다르다.
  */
 
-export type Instrument = 'piano' | 'guitar' | 'guitar-mute' | 'click' | 'click-accent' | 'kick' | 'snare' | 'hat';
+export type Instrument = 'piano' | 'guitar' | 'guitar-mute' | 'bass' | 'click' | 'click-accent' | 'kick' | 'snare' | 'hat';
 
 export interface PlayOptions {
   /** 지금부터 몇 초 뒤에 시작할지 */
@@ -279,6 +279,32 @@ class AudioEngine {
       if (muted) out.gain.setTargetAtTime(0.0001, start + 0.01, 0.07);
       else out.gain.setTargetAtTime(level * 0.7, start + 0.01, 0.6);
       release = muted ? 0.03 : 0.06;
+    } else if (instrument === 'bass') {
+      // 일렉트릭 베이스 근사: 삼각파 + 사인파를 낮은 대역만 통과시킨다
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.setValueAtTime(1400, start);
+      lp.frequency.setTargetAtTime(500, start + 0.01, 0.12);
+      lp.Q.value = 1.2;
+      lp.connect(out);
+      for (const m of midis) {
+        for (const [type, mult, g] of [['triangle', 1, 1], ['sine', 1, 0.6], ['sawtooth', 2, 0.08]] as [OscillatorType, number, number][]) {
+          const o = ctx.createOscillator();
+          o.type = type;
+          o.frequency.value = midiToFreq(m) * mult;
+          const og = ctx.createGain();
+          og.gain.value = g;
+          o.connect(og);
+          og.connect(lp);
+          o.start(start);
+          nodes.push(o);
+        }
+      }
+      const level = 0.3 * velocity;
+      out.gain.setValueAtTime(0, start);
+      out.gain.linearRampToValueAtTime(level, start + 0.006);
+      out.gain.setTargetAtTime(level * 0.55, start + 0.01, 0.35);
+      release = 0.05;
     } else if (instrument === 'click' || instrument === 'click-accent') {
       const o = ctx.createOscillator();
       o.type = 'sine';
