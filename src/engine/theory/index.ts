@@ -9,3 +9,4 @@ export * from './chords/finder';
 export * from './chords/voicing';
 export * from './scales/catalog';
 export * from './scales/build';
+export * from './progression';
