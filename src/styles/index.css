@@ -28,6 +28,8 @@
   --role-other: #0891b2;
   --role-added: #ca8a04;
   --playing: #fde047;
+  --ok: #15803d;
+  --bad: #dc2626;
   --playing-dark-key: #a16207;
 
   --key-white: #ffffff;
@@ -57,6 +59,8 @@
   --role-other: #22d3ee;
   --role-added: #facc15;
   --playing: #ca8a04;
+  --ok: #4ade80;
+  --bad: #f87171;
   --playing-dark-key: #facc15;
 
   --key-white: #e4e4e7;
