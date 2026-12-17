@@ -1,0 +1,1 @@
+import{f as e,o as t}from"./index-jmArLFeA.js";var n=e();function r(){return n.jsx(t,{title:`메탈과 화성학`,desc:`준비 중`})}export{r as default};
