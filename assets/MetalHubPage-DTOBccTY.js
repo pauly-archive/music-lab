@@ -1,1 +1,0 @@
-import{o as e,p as t}from"./index-BZzUaCCH.js";var n=t();function r(){return n.jsx(e,{title:`Metal & Guitar`,desc:`준비 중`})}export{r as default};
