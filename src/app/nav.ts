@@ -67,6 +67,7 @@ export const NAV: NavGroup[] = [
       { path: '/library/dictionary', label: '음악 사전', status: 'ready' },
       { path: '/library/chords', label: '코드 사전', status: 'ready' },
       { path: '/library/scales', label: '음계 사전', status: 'ready' },
+      { path: '/library/songs', label: '곡으로 배우기', status: 'ready' },
     ],
   },
   {

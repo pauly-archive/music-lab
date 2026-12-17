@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Field, Note, PageHeader, Segmented, Tabs } from '@/components/ui';
 import { CURRICULUM } from '@/content/curriculum';
 import { LESSONS, lessonsOfLevel } from '@/content/lessons';
+import { SONG_MAP } from '@/content/songs/hanroro';
 import { TUNINGS } from '@/engine/theory/guitar';
 import type { AccidentalPref, LabelMode } from '@/engine/theory/notes';
 import { useProgress, validateImport, type ExportFile, type Favorite } from '@/store/progress';
@@ -38,6 +39,7 @@ const CATEGORY_LABEL: Record<string, string> = {
 function categoryLabel(c: string): string {
   if (CATEGORY_LABEL[c]) return CATEGORY_LABEL[c];
   if (c.startsWith('lesson:')) return `레슨: ${LESSONS.find((l) => l.id === c.slice(7))?.title ?? c.slice(7)}`;
+  if (c.startsWith('song:')) return `곡 분석: ${SONG_MAP[c.slice(5)]?.title ?? c.slice(5)}`;
   if (c.startsWith('ear:')) {
     const [, kind, set] = c.split(':');
     return `청음: ${kind === 'interval' ? '음정' : kind === 'chord' ? '코드' : '음계'} (${set})`;

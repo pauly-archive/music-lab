@@ -16,6 +16,7 @@ const MetronomePage = lazy(() => import('@/features/rhythm/MetronomePage'));
 const DictionaryPage = lazy(() => import('@/features/library/DictionaryPage'));
 const ChordLibraryPage = lazy(() => import('@/features/library/ChordLibraryPage'));
 const ScaleLibraryPage = lazy(() => import('@/features/library/ScaleLibraryPage'));
+const SongsPage = lazy(() => import('@/features/library/SongsPage'));
 const LearnIndexPage = lazy(() => import('@/features/learning/LearnIndexPage'));
 const LessonPage = lazy(() => import('@/features/learning/LessonPage'));
 const MyLearningPage = lazy(() => import('@/features/my/MyLearningPage'));
@@ -58,6 +59,8 @@ export function App() {
           <Route path="library/dictionary/:termId" element={<DictionaryPage />} />
           <Route path="library/chords" element={<ChordLibraryPage />} />
           <Route path="library/scales" element={<ScaleLibraryPage />} />
+          <Route path="library/songs" element={<SongsPage />} />
+          <Route path="library/songs/:songId" element={<SongsPage />} />
           <Route path="metal" element={<MetalHubPage />} />
           <Route path="metal/genres" element={<GenresPage />} />
           <Route path="metal/genres/:genreId" element={<GenresPage />} />

@@ -1,0 +1,44 @@
+/**
+ * 곡 분석 데이터
+ *
+ * 가사와 멜로디는 싣지 않는다. 코드 진행, 키, 템포처럼 화성 학습에 필요한 정보만 적고
+ * 각 값을 어디서 확인했는지 sources 에 남긴다. 코드는 대부분 사용자 채보이므로 공식 악보가 아니다.
+ */
+import type { Source } from '@/content/metal/types';
+import type { KeyMode } from '@/engine/theory/progression';
+
+export interface SongSection {
+  name: string;
+  /** 마디별 코드. 한 마디에 코드가 여럿이면 마디를 똑같이 나눈다고 가정한다 */
+  bars: string[][];
+  /** 이 구간만 조가 다를 때 */
+  key?: string;
+  note?: string;
+}
+
+export interface SongPoint {
+  title: string;
+  text: string;
+  /** 설명과 관련된 코드. 화면에서 강조한다 */
+  chords?: string[];
+}
+
+export interface Song {
+  id: string;
+  title: string;
+  titleEn?: string;
+  artist: string;
+  release: string;
+  key: string;
+  mode: KeyMode;
+  /** 확인된 템포. 없으면 null */
+  bpm: number | null;
+  bpmNote: string;
+  keyNote: string;
+  capo?: string;
+  /** 코드 데이터가 어떤 자료에서 왔는지 */
+  dataNote: string;
+  sections: SongSection[];
+  points: SongPoint[];
+  sources: Source[];
+}

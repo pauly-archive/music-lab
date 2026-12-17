@@ -1,0 +1,403 @@
+/**
+ * 곡으로 배우기
+ * - 실제 곡의 코드 진행(키, 템포, 구간별 코드)을 이론 엔진으로 분석한다
+ * - 구간 재생, 조 옮기기, 로마 숫자와 내슈빌 넘버 보기, 진행 실험실로 보내기
+ * - 곡 데이터로 만든 화성 테스트
+ * 가사와 멜로디는 싣지 않는다. 코드 자료의 출처와 신뢰도를 함께 표시한다.
+ */
+import { useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { KV, More, Note, PageHeader, Section, Segmented, TextLink, cn } from '@/components/ui';
+import { fmtSymbol } from '@/engine/theory/chords/build';
+import { parseChordSymbol } from '@/engine/theory/chords/parse';
+import { fmt } from '@/engine/theory/notes';
+import { analyzeChordInKey, nashvilleOf, voiceLead } from '@/engine/theory/progression';
+import { flattenBars, songEvents, songQuestion, transposeBars, transposeKey } from '@/engine/theory/song';
+import { ARTIST_INFO, HANRORO_SONGS, SONG_MAP } from '@/content/songs/hanroro';
+import type { Song } from '@/content/songs/types';
+import { playNotes, usePlayer } from '@/hooks/useAudio';
+import { useProgress } from '@/store/progress';
+import { Sources } from '@/features/metal/common';
+
+const KEYS = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
+type View = 'chord' | 'roman' | 'nashville';
+
+const show = (symbol: string) => {
+  const p = parseChordSymbol(symbol);
+  return p ? fmtSymbol(p.root, p.type.suffix, p.bass) : symbol;
+};
+
+const FN_COLOR: Record<string, string> = { T: 'var(--role-fifth)', SD: 'var(--role-third)', D: 'var(--role-seventh)' };
+
+const listen = (song: Song) => {
+  const q = encodeURIComponent(`${song.artist} ${song.title}`);
+  return [
+    { label: 'Spotify', url: `https://open.spotify.com/search/${q}` },
+    { label: 'Apple Music', url: `https://music.apple.com/kr/search?term=${q}` },
+    { label: 'YouTube Music', url: `https://music.youtube.com/search?q=${q}` },
+  ];
+};
+
+export default function SongsPage() {
+  const { songId } = useParams();
+  const song = songId ? SONG_MAP[songId] : undefined;
+  if (songId && !song)
+    return (
+      <div>
+        <PageHeader title="곡을 찾을 수 없습니다" />
+        <TextLink to="/library/songs">곡 목록으로</TextLink>
+      </div>
+    );
+  return song ? <SongDetail key={song.id} song={song} /> : <SongList />;
+}
+
+function SongList() {
+  return (
+    <div>
+      <PageHeader title="곡으로 배우기" desc="실제 곡의 코드 진행으로 화성학 개념을 확인하고 테스트합니다." />
+      <Section title={`${ARTIST_INFO.name} (${ARTIST_INFO.nameEn})`}>
+        <p className="text-sm">{ARTIST_INFO.summary}</p>
+        <div className="mt-3 overflow-x-auto">
+          <table className="table-ml text-sm">
+            <thead>
+              <tr>
+                <th>곡</th>
+                <th>발매</th>
+                <th>키</th>
+                <th>템포</th>
+                <th>살펴볼 화성</th>
+              </tr>
+            </thead>
+            <tbody>
+              {HANRORO_SONGS.map((s) => (
+                <tr key={s.id}>
+                  <td className="whitespace-nowrap">
+                    <Link className="link font-medium" to={`/library/songs/${s.id}`}>
+                      {s.title}
+                    </Link>
+                  </td>
+                  <td className="muted">{s.release}</td>
+                  <td className="whitespace-nowrap">
+                    {fmt(s.key)} {s.mode === 'major' ? '장조' : '단조'}
+                  </td>
+                  <td className="whitespace-nowrap">{s.bpm ? `${s.bpm} BPM` : '확인 안 됨'}</td>
+                  <td className="muted">{s.points.map((p) => p.title).join(', ')}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </Section>
+      <Note>
+        가사와 멜로디는 싣지 않고 코드 진행만 학습용으로 분석합니다. 코드는 사용자 채보 자료를 옮긴 것이라 공식 악보와 다를 수 있으며, 곡마다 출처를 적었습니다. 원곡은 공식 음원으로 들어 주세요.
+      </Note>
+      <Sources items={ARTIST_INFO.sources} />
+    </div>
+  );
+}
+
+function SongDetail({ song }: { song: Song }) {
+  const player = usePlayer();
+  const recordAnswer = useProgress((s) => s.recordAnswer);
+  const [target, setTarget] = useState(song.key);
+  const [bpm, setBpm] = useState(song.bpm ?? 80);
+  const [view, setView] = useState<View>('roman');
+  const [click, setClick] = useState(false);
+  const [playing, setPlaying] = useState<number | null>(null);
+
+  const sections = song.sections.map((sec) => {
+    const from = sec.key ?? song.key;
+    const key = transposeKey(from, song.key, target);
+    return { ...sec, key, bars: transposeBars(sec.bars, song.key, target) };
+  });
+
+  const playSection = (i: number, loop: boolean) => {
+    const sec = sections[i];
+    const { events, length } = songEvents(flattenBars(sec.bars), sec.key, song.mode, bpm, click);
+    setPlaying(i);
+    if (loop) void player.loop(events, length);
+    else void player.run(events);
+  };
+  const stop = () => {
+    player.stop();
+    setPlaying(null);
+  };
+  const changeTarget = (k: string) => {
+    stop();
+    setTarget(k);
+  };
+  const hear = (symbol: string, key: string) => {
+    const a = analyzeChordInKey(symbol, key, song.mode);
+    if (a) void playNotes(voiceLead(a.chord, null), 1.2);
+  };
+  const labLink = (bars: string[][], key: string) => {
+    const slots = flattenBars(bars);
+    const q = new URLSearchParams({ chords: slots.map((s) => s.symbol).join(','), key, mode: song.mode, bpm: String(bpm) });
+    // 마디 안 코드 수가 다르면 박 수를 맞출 수 없으므로 가장 흔한 길이로 보낸다
+    const beats = Math.max(1, Math.round(slots.reduce((sum, s) => sum + s.beats, 0) / slots.length));
+    q.set('beats', String(beats));
+    return `/lab/progression?${q.toString()}`;
+  };
+
+  const active = player.playing ? player.step : null;
+
+  return (
+    <div>
+      <PageHeader title={song.title} desc={`${song.artist}${song.titleEn ? `, ${song.titleEn}` : ''}. ${song.release}.`} />
+      <p className="-mt-3 mb-4 text-sm">
+        <TextLink to="/library/songs">곡 목록</TextLink>
+      </p>
+
+      <Section title="곡 정보">
+        <KV
+          rows={[
+            ['키', `${fmt(song.key)} ${song.mode === 'major' ? '장조' : '단조'}. ${song.keyNote}`],
+            ['템포', song.bpm ? `${song.bpm} BPM. ${song.bpmNote}` : song.bpmNote],
+            ...(song.capo ? ([['카포', song.capo]] as [string, string][]) : []),
+            ['코드 자료', song.dataNote],
+            [
+              '듣기',
+              <span key="l" className="flex flex-wrap gap-3">
+                {listen(song).map((l) => (
+                  <a key={l.label} className="link" href={l.url} target="_blank" rel="noreferrer">
+                    {l.label}에서 찾기
+                  </a>
+                ))}
+              </span>,
+            ],
+          ]}
+        />
+      </Section>
+
+      <Section title="코드 진행">
+        <div className="flex flex-wrap items-end gap-3">
+          <label>
+            <span className="label">조 옮기기</span>
+            <select className="select" value={target} onChange={(e) => changeTarget(e.target.value)}>
+              {KEYS.map((k) => (
+                <option key={k} value={k}>
+                  {fmt(k)}
+                  {k === song.key ? ' (원래 키)' : ''}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            <span className="label">재생 BPM</span>
+            <input type="number" className="input w-24" min={40} max={200} value={bpm} onChange={(e) => setBpm(Math.max(40, Math.min(200, Number(e.target.value) || bpm)))} />
+          </label>
+          <Segmented
+            label="아래 줄 표기"
+            value={view}
+            onChange={setView}
+            options={[
+              { value: 'roman', label: '로마 숫자' },
+              { value: 'nashville', label: '내슈빌' },
+              { value: 'chord', label: '코드만' },
+            ]}
+          />
+          <label className="flex items-center gap-1 text-sm">
+            <input type="checkbox" checked={click} onChange={(e) => setClick(e.target.checked)} />
+            메트로놈
+          </label>
+          <button type="button" className="btn btn-sm" onClick={stop} disabled={!player.playing}>
+            정지
+          </button>
+        </div>
+        <p className="faint mt-2 text-xs">
+          색: <span style={{ color: FN_COLOR.T }}>으뜸</span>, <span style={{ color: FN_COLOR.SD }}>버금딸림</span>, <span style={{ color: FN_COLOR.D }}>딸림</span>,{' '}
+          <span style={{ color: 'var(--role-tension)' }}>조 밖에서 빌려 온 화음</span>. 피아노와 베이스로 재생하는 학습용 합성 음원입니다.
+        </p>
+
+        <div className="mt-3 space-y-4">
+          {sections.map((sec, i) => {
+            let n = 0;
+            return (
+              <div key={sec.name} className="panel p-3">
+                <div className="mb-2 flex flex-wrap items-center gap-2">
+                  <h3 className="font-medium">{sec.name}</h3>
+                  {sec.key !== sections[0].key || (song.sections[i].key && song.sections[i].key !== song.key) ? (
+                    <span className="faint text-xs">이 구간의 조: {fmt(sec.key)}</span>
+                  ) : null}
+                  <span className="grow" />
+                  <button type="button" className="btn btn-sm btn-primary" onClick={() => playSection(i, false)}>
+                    재생
+                  </button>
+                  <button type="button" className="btn btn-sm" onClick={() => playSection(i, true)}>
+                    반복
+                  </button>
+                  <Link className="btn btn-sm btn-ghost" to={labLink(sec.bars, sec.key)}>
+                    진행 실험실에서 열기
+                  </Link>
+                </div>
+                <div className="flex flex-wrap gap-1">
+                  {sec.bars.map((bar, b) => (
+                    <div key={b} className="flex border-l-2 border-[var(--border-strong)] pl-1">
+                      {bar.map((sym, c) => {
+                        const idx = n++;
+                        const a = analyzeChordInKey(sym, sec.key, song.mode);
+                        const on = playing === i && active === idx;
+                        const color = a ? (a.diatonic ? FN_COLOR[a.fn ?? ''] : 'var(--role-tension)') : undefined;
+                        return (
+                          <button
+                            key={c}
+                            type="button"
+                            className={cn('min-w-14 rounded px-2 py-1 text-center', on && 'bg-[var(--playing)] text-black')}
+                            onClick={() => hear(sym, sec.key)}
+                            title={a ? `${a.roman}, ${a.kind}` : undefined}
+                          >
+                            <div className="font-medium">{show(sym)}</div>
+                            {view !== 'chord' ? (
+                              <div className="text-xs" style={{ color: on ? undefined : color }}>
+                                {view === 'roman' ? (a?.roman ?? '?') : nashvilleOf(sym, sec.key)}
+                              </div>
+                            ) : null}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  ))}
+                </div>
+                {sec.note ? <p className="faint mt-2 text-xs">{sec.note}</p> : null}
+              </div>
+            );
+          })}
+        </div>
+        <p className="faint mt-2 text-xs">세로선 하나가 한 마디. 코드를 누르면 그 화음을 들을 수 있다. 한 마디에 코드가 여럿이면 박을 똑같이 나누어 재생한다.</p>
+      </Section>
+
+      <Section title="화성 포인트">
+        <div className="space-y-4">
+          {song.points.map((p) => (
+            <div key={p.title}>
+              <h3 className="font-medium">{p.title}</h3>
+              <p className="mt-1 text-sm">{p.text}</p>
+              {p.chords?.length ? (
+                <div className="mt-2 flex flex-wrap gap-1">
+                  {p.chords.map((c) => {
+                    const key = song.sections.find((s) => s.bars.some((b) => b.includes(c)))?.key ?? song.key;
+                    const a = analyzeChordInKey(c, key, song.mode);
+                    return (
+                      <button key={c} type="button" className="chip" onClick={() => hear(c, key)}>
+                        {show(c)}
+                        {a ? <span className="faint ml-1.5">{a.roman}</span> : null}
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : null}
+            </div>
+          ))}
+        </div>
+        <More summary="분석에 쓴 용어">
+          <ul className="list-disc space-y-1 pl-5 text-sm">
+            <li>
+              <TextLink to="/library/dictionary/secondary-dominant">세컨더리 도미넌트</TextLink>: 조 안의 다른 화음을 잠깐 으뜸음처럼 만드는 딸림화음.
+            </li>
+            <li>
+              <TextLink to="/library/dictionary/borrowed-chord">차용화음</TextLink>: 같은 으뜸음의 다른 조, 주로 단조에서 빌려 온 화음.
+            </li>
+            <li>로마 숫자는 대문자가 장화음, 소문자가 단화음이다. 내슈빌 넘버는 단화음에 - 를 붙인다.</li>
+          </ul>
+        </More>
+      </Section>
+
+      <Section title="화성 테스트">
+        <SongQuiz song={song} bpm={bpm} onRecord={recordAnswer} />
+      </Section>
+
+      <Sources items={song.sources} note="키와 템포는 두 곳 이상에서 맞는 값만 적었습니다. 코드 진행은 사용자 채보이므로 실제 음원과 다를 수 있습니다." />
+    </div>
+  );
+}
+
+interface QuizProps {
+  song: Song;
+  bpm: number;
+  onRecord: ReturnType<typeof useProgress.getState>['recordAnswer'];
+}
+
+function SongQuiz({ song, bpm, onRecord }: QuizProps) {
+  const player = usePlayer();
+  const [seed, setSeed] = useState(1);
+  const [picked, setPicked] = useState<number | null>(null);
+  const [score, setScore] = useState({ correct: 0, total: 0 });
+  // 문제는 원래 키 기준으로 만든다
+  const q = songQuestion(song, seed * 7919 + song.id.length);
+
+  const choose = (i: number) => {
+    if (picked !== null) return;
+    setPicked(i);
+    const ok = i === q.answer;
+    setScore((s) => ({ correct: s.correct + (ok ? 1 : 0), total: s.total + 1 }));
+    onRecord(`song:${song.id}`, ok, ok ? undefined : { question: q.prompt, answer: q.choices[q.answer], given: q.choices[i] });
+  };
+  const next = () => {
+    player.stop();
+    setPicked(null);
+    setSeed((s) => s + 1);
+  };
+  const playBlank = () => {
+    if (q.section === undefined) return;
+    const sec = song.sections[q.section];
+    const { events, length } = songEvents(flattenBars(sec.bars), sec.key ?? song.key, song.mode, bpm);
+    void player.loop(events, length);
+  };
+
+  const blankSlots = q.section !== undefined ? flattenBars(song.sections[q.section].bars) : [];
+
+  return (
+    <div>
+      <p className="faint mb-2 text-xs">
+        이 곡의 원래 키 기준으로 문제를 냅니다. 맞힌 수 {score.correct} / {score.total}. 틀린 문제는 내 학습의 오답 노트에 저장됩니다.
+      </p>
+      <div className="panel p-4">
+        <p className="font-medium">{q.prompt}</p>
+        {q.kind === 'blank' ? (
+          <div className="mt-3">
+            <div className="flex flex-wrap gap-1">
+              {blankSlots.map((s, k) => (
+                <span key={k} className={cn('panel min-w-12 px-2 py-1 text-center text-sm', active(player, k) && 'bg-[var(--playing)] text-black')}>
+                  {k === q.slot && picked === null ? '?' : show(s.symbol)}
+                </span>
+              ))}
+            </div>
+            <div className="mt-2 flex gap-2">
+              <button type="button" className="btn btn-sm btn-primary" onClick={playBlank}>
+                구간 재생
+              </button>
+              <button type="button" className="btn btn-sm" onClick={player.stop} disabled={!player.playing}>
+                정지
+              </button>
+            </div>
+          </div>
+        ) : null}
+        <div className="mt-3 flex flex-wrap gap-2">
+          {q.choices.map((c, i) => (
+            <button
+              key={c}
+              type="button"
+              className={cn('btn', picked !== null && i === q.answer && 'border-[var(--ok)] text-[var(--ok)]', picked === i && i !== q.answer && 'border-[var(--bad)] text-[var(--bad)]')}
+              onClick={() => choose(i)}
+            >
+              {q.kind === 'blank' || q.kind === 'roman' ? c.split(', ').map((x) => (q.kind === 'blank' ? show(x) : x)).join(', ') : c.split(', ').map((x) => (/^[A-G]/.test(x) ? fmt(x) : x)).join(', ')}
+            </button>
+          ))}
+        </div>
+        {picked !== null ? (
+          <div className="mt-3 text-sm">
+            <p className={picked === q.answer ? 'text-[var(--ok)]' : 'text-[var(--bad)]'}>{picked === q.answer ? '정답' : '오답'}</p>
+            <p className="muted mt-1">{q.explain}</p>
+            <button type="button" className="btn btn-sm mt-2" onClick={next}>
+              다음 문제
+            </button>
+          </div>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+function active(player: { playing: boolean; step: number | null }, k: number) {
+  return player.playing && player.step === k;
+}
