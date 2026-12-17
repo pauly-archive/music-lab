@@ -7,7 +7,7 @@
  *  (클래식 분석은 단조에서 VI, VII 로 쓴다. 화면에 이 차이를 안내한다.)
  */
 import { Interval, Note } from 'tonal';
-import { buildChord, chordSymbol, type Chord } from './chords/build';
+import { buildChord, chordSymbol, fmtSuffix, type Chord } from './chords/build';
 import { parseChordSymbol } from './chords/parse';
 import { intervalToToken, tokenToInterval } from './intervals';
 import { chromaOf, midiOf, pcOf } from './notes';
@@ -312,4 +312,21 @@ export const PROGRESSION_PRESETS: ProgressionPreset[] = [
 
 export function presetSymbols(preset: ProgressionPreset, tonic: string): string[] {
   return preset.romans.map((r) => romanToSymbol(r, tonic) ?? 'C');
+}
+
+/**
+ * 내슈빌 넘버 표기. 으뜸음을 1로 두고 근음의 도수 숫자로 코드를 적는다.
+ * 단화음은 '-' 를 붙인다. 예: C 조의 Am7 → '6-7', Bb → '♭7', G/B → '5/7'
+ */
+export function nashvilleOf(symbol: string, tonic: string): string {
+  const p = parseChordSymbol(symbol);
+  if (!p) return symbol;
+  const num = (pc: string) => degreeTokenOf(tonic, pc).replace('b', '♭').replace('#', '♯');
+  let suffix = p.type.suffix;
+  let minor = '';
+  if (/^m(?!aj)/.test(suffix)) {
+    minor = '-';
+    suffix = suffix.slice(1);
+  }
+  return `${num(p.root)}${minor}${fmtSuffix(suffix)}${p.bass ? `/${num(p.bass)}` : ''}`;
 }
