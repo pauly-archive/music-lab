@@ -1,0 +1,111 @@
+# 이론 표기와 참고 자료
+
+이 문서는 Music Lab이 쓰는 표기 규칙과, 내용을 확인할 때 참고한 자료를 정리합니다.
+화면에 실린 사실 정보의 출처는 각 항목의 출처 영역에 따로 적혀 있습니다.
+
+## 1. 표기 규칙
+
+### 음이름
+
+- 기본은 영어 음이름 C, D, E, F, G, A, B입니다. 설정에서 계이름 도, 레, 미로 바꿀 수 있습니다.
+- 임시표는 화면에서 ♯과 ♭ 기호로 씁니다. 입력과 URL에서는 #과 b도 받습니다.
+- 같은 건반이라도 조와 음정에 맞는 철자를 씁니다. C에서 증4도는 F♯, 감5도는 G♭입니다.
+
+### 코드 기호
+
+| 표기 | 뜻 |
+| --- | --- |
+| C | 장3화음 |
+| Cm | 단3화음 |
+| C7 | 도미넌트 7화음, 클래식 용어로 딸림7화음 |
+| Cmaj7 | 장7화음 |
+| Cm7♭5 | 반감7화음, Cø7로도 씀 |
+| Cdim7 | 감7화음 |
+| Cadd9 | 7음 없이 9음만 더한 화음 |
+| Cmaj9♯11 | 장9화음에 올린 11음을 더한 화음. 화면에서는 Cmaj9(♯11)로 적기도 함 |
+| C/E | E를 베이스로 둔 C 화음 |
+
+### 로마 숫자
+
+- 대문자는 장화음, 소문자는 단화음, °는 감화음, ø는 반감7화음, +는 증화음입니다.
+- ♭과 ♯는 같은 으뜸음의 장음계를 기준으로 붙입니다. 그래서 C 단조의 A♭ 장화음은 ♭VI입니다.
+- 세컨더리 도미넌트는 V/ii처럼 목표 화음을 빗금 뒤에 적습니다.
+
+### 내슈빌 넘버
+
+- 으뜸음을 1로 두고 음계 도수를 숫자로 적습니다.
+- 단화음은 숫자 뒤에 - 를 붙입니다. 장조의 ii는 2-, vi는 6-입니다.
+- 조 밖의 근음은 ♭이나 ♯를 붙입니다. F 장조의 B♭m은 4-, G는 2입니다.
+
+## 2. 클래식 용어와 재즈, 대중음악 용어
+
+같은 개념을 부르는 이름이 다를 때 화면에는 두 이름을 함께 적습니다.
+
+| 클래식 화성학 | 재즈, 대중음악 | 설명 |
+| --- | --- | --- |
+| 으뜸화음 | 토닉, I | 조의 중심 |
+| 버금딸림화음 | 서브도미넌트, IV | 으뜸에서 멀어지는 기능 |
+| 딸림화음 | 도미넌트, V | 으뜸으로 돌아가려는 긴장 |
+| 딸림7화음 | 도미넌트 세븐스, V7 | |
+| 부속화음, 부속 딸림화음 | 세컨더리 도미넌트 | 조 안의 다른 화음을 잠깐 으뜸처럼 만드는 딸림화음 |
+| 차용화음 | 모달 인터체인지, 보로드 코드 | 같은 으뜸음의 다른 선법에서 빌려 온 화음 |
+| 나란한조 | 렐러티브 키 | 조표가 같은 장조와 단조 |
+| 같은으뜸음조 | 패럴렐 키 | 으뜸음이 같은 장조와 단조 |
+| 위종지 | 디셉티브 케이던스 | V 다음에 I 대신 vi 같은 화음이 오는 종지 |
+| 비화성음 | 텐션과 겹치는 부분이 있음 | 클래식에서는 해결할 음으로, 재즈에서는 코드의 색으로 보는 경우가 많음 |
+| 자리바꿈 | 인버전, 슬래시 코드 | |
+
+## 3. 내용상 주의한 점
+
+- Avoid Note는 금지 규칙이 아닙니다. 코드가 길게 지속될 때 코드 성격을 흐리기 쉬운 음이라는 뜻으로 설명합니다.
+- Cmaj13의 이론 구성음은 일곱 음이지만, 실제 연주에서는 3음과 단9도로 부딪히는 11음 F를 흔히 뺍니다. 이것도 절대 규칙이 아니라 흔한 보이싱으로 설명합니다.
+- 파워코드는 3음이 없으므로 장화음도 단화음도 아니라고 설명합니다.
+- 장르와 기법의 영향 관계는 계보처럼 단정하지 않습니다.
+
+## 4. 참고한 자료
+
+### 음악 이론 개념 확인
+
+아래 문서는 개념 정의와 용어를 확인할 때 참고했습니다. 모두 영어 위키백과 문서입니다.
+
+- [Equal temperament](https://en.wikipedia.org/wiki/Equal_temperament)
+- [Enharmonic equivalence](https://en.wikipedia.org/wiki/Enharmonic_equivalence)
+- [Solfège](https://en.wikipedia.org/wiki/Solf%C3%A8ge)
+- [Interval (music)](https://en.wikipedia.org/wiki/Interval_(music))
+- [Scale (music)](https://en.wikipedia.org/wiki/Scale_(music))
+- [Mode (music)](https://en.wikipedia.org/wiki/Mode_(music))
+- [Lydian mode](https://en.wikipedia.org/wiki/Lydian_mode)
+- [Chord (music)](https://en.wikipedia.org/wiki/Chord_(music))
+- [Inversion (music)](https://en.wikipedia.org/wiki/Inversion_(music))
+- [Extended chord](https://en.wikipedia.org/wiki/Extended_chord)
+- [Voicing (music)](https://en.wikipedia.org/wiki/Voicing_(music))
+- [Tension (music)](https://en.wikipedia.org/wiki/Tension_(music))
+- [Avoid note](https://en.wikipedia.org/wiki/Avoid_note)
+- [Altered chord](https://en.wikipedia.org/wiki/Altered_chord)
+- [Power chord](https://en.wikipedia.org/wiki/Power_chord)
+- [Function (music)](https://en.wikipedia.org/wiki/Function_(music))
+- [Roman numeral analysis](https://en.wikipedia.org/wiki/Roman_numeral_analysis)
+- [Cadence](https://en.wikipedia.org/wiki/Cadence)
+- [Circle of fifths](https://en.wikipedia.org/wiki/Circle_of_fifths)
+- [Secondary chord](https://en.wikipedia.org/wiki/Secondary_chord)
+- [Borrowed chord](https://en.wikipedia.org/wiki/Borrowed_chord)
+- [Tritone substitution](https://en.wikipedia.org/wiki/Tritone_substitution)
+- [Chord-scale system](https://en.wikipedia.org/wiki/Chord-scale_system)
+- [Voice leading](https://en.wikipedia.org/wiki/Voice_leading)
+- [Nashville Number System](https://en.wikipedia.org/wiki/Nashville_Number_System)
+- [Time signature](https://en.wikipedia.org/wiki/Time_signature)
+- [Tempo](https://en.wikipedia.org/wiki/Tempo)
+
+### 계산과 구현
+
+- [Tonal](https://github.com/tonaljs/tonal): 음, 음정, 음계, 코드 계산의 기반 라이브러리
+- [VexFlow](https://github.com/vexflow/vexflow): 오선 악보 그리기
+- [MDN Web Audio API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API): 소리 합성
+- [MDN Autoplay guide](https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Autoplay): 사용자 동작 뒤에 소리를 시작하는 이유
+- [web.dev A tale of two clocks](https://web.dev/articles/audio-scheduling): 미리 예약하는 재생 방식
+- [Conventional Commits](https://www.conventionalcommits.org/ko/v1.0.0/): 커밋 메시지 형식
+
+### 메탈과 기타, 곡 분석
+
+- 장르, 아티스트, 기법, 장비, 역사 항목의 출처는 src/content/metal의 각 항목 sources 필드와 화면의 출처 영역에 있습니다.
+- 한로로 곡 분석의 출처는 src/content/songs/hanroro.ts와 각 곡 화면 아래에 있습니다. 코드 자료는 공식 악보가 아니라 사용자 채보와 자동 분석 자료를 서로 맞춰 본 것이며 화면에 그 사실을 적었습니다.
