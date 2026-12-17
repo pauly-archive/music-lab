@@ -123,8 +123,12 @@ export default function ChordExplorerPage() {
 
   const stack = stackStructure(chord);
   const triad = buildChord(root, getChordType(chord.tones.some((t) => t.token === 'b3') ? 'm' : 'maj')!);
-  const compareIds = [...new Set([...(type.related ?? []), triad.type.id].filter((id) => id !== type.id && CHORD_TYPE_MAP[id]))];
-  const [compareId, setCompareId] = useState<string>('');
+  const urlCmp = params.get('cmp');
+  const urlCmpId = urlCmp ? parseChordSymbol(urlCmp)?.type.id : undefined;
+  const compareIds = [
+    ...new Set([...(urlCmpId ? [urlCmpId] : []), ...(type.related ?? []), triad.type.id].filter((id) => id !== type.id && CHORD_TYPE_MAP[id])),
+  ];
+  const [compareId, setCompareId] = useState<string>(urlCmpId ?? '');
   const cmpId = compareIds.includes(compareId) ? compareId : compareIds[0];
   const cmp = cmpId ? buildChord(root, CHORD_TYPE_MAP[cmpId]) : null;
 
