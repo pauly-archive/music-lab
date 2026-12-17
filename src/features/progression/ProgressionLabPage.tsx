@@ -73,7 +73,20 @@ export default function ProgressionLabPage() {
   const [initial] = useState<ProgressionData | null>(() => {
     const id = params.get('load');
     const saved = id ? useProgress.getState().progressions.find((x) => x.id === id) : undefined;
-    return saved ? (saved.data as ProgressionData) : null;
+    if (saved) return saved.data as ProgressionData;
+    // 곡 분석 등 다른 화면에서 ?chords=F,Am,Bb&key=F&mode=major&bpm=80&beats=4 로 진행을 넘길 수 있다
+    const chords = (params.get('chords') ?? '').split(',').map((x) => x.trim()).filter((x) => parseChordSymbol(x));
+    if (!chords.length) return null;
+    const key = params.get('key') ?? 'C';
+    const beats = Number(params.get('beats')) || 4;
+    return {
+      tonic: parseChordSymbol(key)?.root ?? 'C',
+      mode: params.get('mode') === 'minor' ? 'minor' : 'major',
+      bpm: Math.max(40, Math.min(240, Number(params.get('bpm')) || 90)),
+      meter: 4,
+      style: 'block',
+      steps: chords.slice(0, 32).map((symbol) => ({ symbol, beats })),
+    } as ProgressionData;
   });
   const [tonic, setTonic] = useState(initial?.tonic ?? 'C');
   const [mode, setMode] = useState<KeyMode>(initial?.mode ?? 'major');
