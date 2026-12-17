@@ -1,0 +1,107 @@
+import { describe, expect, it } from 'vitest';
+import { analyzeChordInKey, nashvilleOf } from '@/engine/theory/progression';
+import { parseChordSymbol } from '@/engine/theory/chords/parse';
+import { ALL_TRACKS, bandEvents, TRACKS } from '@/engine/theory/ensemble';
+import { flattenBars, rng, songEvents, songQuestion, transposeBars, transposeKey } from '@/engine/theory/song';
+import { HANRORO_SONGS, SONG_MAP } from '@/content/songs/hanroro';
+
+describe('내슈빌 넘버', () => {
+  it('으뜸음을 1로 두고 단화음에 - 를 붙인다', () => {
+    expect(['C', 'G', 'Am', 'F'].map((c) => nashvilleOf(c, 'C'))).toEqual(['1', '5', '6-', '4']);
+    expect(nashvilleOf('Am7', 'C')).toBe('6-7');
+    expect(nashvilleOf('Bb', 'C')).toBe('♭7');
+    expect(nashvilleOf('G/B', 'C')).toBe('5/7');
+    expect(nashvilleOf('Bbm', 'F')).toBe('4-');
+  });
+  it('조를 옮겨도 숫자는 같다', () => {
+    const inC = ['C', 'F', 'G', 'Am'].map((c) => nashvilleOf(c, 'C'));
+    const inE = ['E', 'A', 'B', 'C#m'].map((c) => nashvilleOf(c, 'E'));
+    expect(inE).toEqual(inC);
+  });
+});
+
+describe('합주 편곡 엔진', () => {
+  const symbols = ['C', 'G', 'Am', 'F'];
+  it('트랙을 끄면 그 악기 이벤트가 없다', () => {
+    const all = bandEvents(symbols, 120, ALL_TRACKS).events;
+    for (const inst of ['kick', 'snare', 'hat', 'bass', 'guitar', 'piano']) expect(all.some((e) => e.instrument === inst), inst).toBe(true);
+    const noBass = bandEvents(symbols, 120, { ...ALL_TRACKS, bass: false }).events;
+    expect(noBass.some((e) => e.instrument === 'bass')).toBe(false);
+    const none = bandEvents(symbols, 120, { drums: false, bass: false, rhythm: false, keys: false, lead: false }).events;
+    expect(none.every((e) => e.midis.length === 0)).toBe(true);
+    expect(none).toHaveLength(4);
+  });
+  it('한 코드가 한 마디이고 index 는 마디 번호', () => {
+    const { events, length } = bandEvents(symbols, 120, ALL_TRACKS);
+    expect(length).toBeCloseTo(8, 5); // 120 BPM 4/4 네 마디 = 8초
+    const bassFirst = events.filter((e) => e.instrument === 'bass' && e.index === 0);
+    expect(bassFirst[0].midis[0] % 12).toBe(0); // C
+    const bar2 = events.filter((e) => e.instrument === 'bass' && e.index === 1);
+    expect(bar2[0].midis[0] % 12).toBe(7); // G
+    expect(Math.max(...events.map((e) => e.index ?? 0))).toBe(3);
+  });
+  it('트랙 정보가 모두 있다', () => {
+    expect(TRACKS.map((t) => t.id).sort()).toEqual(Object.keys(ALL_TRACKS).sort());
+  });
+});
+
+describe('곡 분석 엔진', () => {
+  it('마디 안의 코드는 박을 똑같이 나눈다', () => {
+    const slots = flattenBars([['F'], ['Bb', 'Bbm'], ['F', 'Am', 'A']]);
+    expect(slots.map((s) => s.beats)).toEqual([4, 2, 2, 4 / 3, 4 / 3, 4 / 3]);
+    const { length, events } = songEvents(slots, 'F', 'major', 60);
+    expect(length).toBeCloseTo(12, 5);
+    expect(events.filter((e) => e.instrument === 'bass')).toHaveLength(6);
+  });
+  it('조 옮기기', () => {
+    expect(transposeBars([['F', 'Am'], ['Bbm']], 'F', 'G')).toEqual([['G', 'Bm'], ['Cm']]);
+    expect(transposeKey('F#', 'F', 'G')).toBe('G#');
+  });
+  it('같은 seed 는 같은 문제를 만든다', () => {
+    const song = HANRORO_SONGS[0];
+    expect(songQuestion(song, 42)).toEqual(songQuestion(song, 42));
+    expect(rng(1)()).toBe(rng(1)());
+  });
+  it('문제의 정답이 보기 안에 있고 보기는 중복이 없다', () => {
+    for (const song of HANRORO_SONGS)
+      for (let seed = 1; seed < 80; seed++) {
+        const q = songQuestion(song, seed);
+        expect(q.answer, `${song.id} ${seed}`).toBeGreaterThanOrEqual(0);
+        expect(q.answer).toBeLessThan(q.choices.length);
+        expect(new Set(q.choices).size).toBe(q.choices.length);
+        if (q.kind === 'blank') expect(q.section).toBeDefined();
+      }
+  });
+});
+
+describe('한로로 곡 데이터', () => {
+  it('모든 코드를 해석할 수 있고 조 안에서 분석된다', () => {
+    for (const song of HANRORO_SONGS)
+      for (const sec of song.sections)
+        for (const bar of sec.bars)
+          for (const c of bar) {
+            expect(parseChordSymbol(c), `${song.id} ${c}`).not.toBeNull();
+            expect(analyzeChordInKey(c, sec.key ?? song.key, song.mode), `${song.id} ${c}`).not.toBeNull();
+          }
+  });
+  it('출처와 설명이 있다', () => {
+    for (const song of HANRORO_SONGS) {
+      expect(song.sources.length).toBeGreaterThanOrEqual(2);
+      for (const s of song.sources) expect(s.url.startsWith('https://')).toBe(true);
+      expect(song.points.length).toBeGreaterThan(0);
+      expect(SONG_MAP[song.id]).toBe(song);
+    }
+  });
+  it('포인트에 나온 코드는 곡 안에 있다', () => {
+    for (const song of HANRORO_SONGS) {
+      const all = new Set(song.sections.flatMap((s) => s.bars.flat()));
+      for (const p of song.points) for (const c of p.chords ?? []) expect(all.has(c), `${song.id} ${c}`).toBe(true);
+    }
+  });
+  it('핵심 분석이 데이터와 맞는다', () => {
+    expect(analyzeChordInKey('Bbm', 'F', 'major')?.roman).toBe('iv');
+    expect(analyzeChordInKey('B', 'G', 'major')?.roman).toBe('V/vi');
+    expect(analyzeChordInKey('F#', 'A', 'major')?.roman).toBe('V/ii');
+    expect(analyzeChordInKey('Dm7', 'A', 'major')?.roman).toBe('iv7');
+  });
+});
