@@ -37,7 +37,7 @@ const ROLE_CLASS: Record<MarkRole, string> = {
   selected: 'role-other',
 };
 
-const OPEN_W = 30;
+const OPEN_W = 40;
 const FW = 46;
 const SG = 22;
 const PAD_T = 14;
