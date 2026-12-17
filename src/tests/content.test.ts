@@ -1,0 +1,96 @@
+import { describe, expect, it } from 'vitest';
+import { LESSONS, LESSON_MAP } from '@/content/lessons';
+import { TERMS, TERM_MAP } from '@/content/dictionary';
+import { CURRICULUM } from '@/content/curriculum';
+import type { Block } from '@/content/types';
+import { parseChordSymbol } from '@/engine/theory/chords/parse';
+import { SCALE_TYPE_MAP } from '@/engine/theory/scales/catalog';
+import { CHORD_TYPES } from '@/engine/theory/chords/catalog';
+import { analyzeInterval } from '@/engine/theory/intervals';
+
+const MIDDLE_DOT = '\u00B7';
+
+function walk(blocks: Block[], fn: (b: Block) => void) {
+  for (const b of blocks) {
+    fn(b);
+    if (b.type === 'more') walk(b.blocks, fn);
+  }
+}
+
+function texts(blocks: Block[]): string[] {
+  const out: string[] = [];
+  walk(blocks, (b) => {
+    if (b.type === 'p' || b.type === 'note' || b.type === 'h') out.push(b.text);
+    if (b.type === 'list') out.push(...b.items);
+    if (b.type === 'table') out.push(...b.head, ...b.rows.flat(), b.caption ?? '');
+    if (b.type === 'more') out.push(b.summary);
+  });
+  return out;
+}
+
+const LINK = /\[\[([^|\]]+)(?:\|[^\]]*)?\]\]/g;
+
+describe('레슨 콘텐츠', () => {
+  it('레슨 id는 중복이 없다', () => {
+    expect(new Set(LESSONS.map((l) => l.id)).size).toBe(LESSONS.length);
+  });
+
+  it('모든 레슨은 커리큘럼에 있는 레벨에 속한다', () => {
+    const levels = new Set(CURRICULUM.map((l) => l.level));
+    for (const l of LESSONS) expect(levels.has(l.level), l.id).toBe(true);
+  });
+
+  it('커리큘럼은 레벨 1부터 12까지 있다', () => {
+    expect(CURRICULUM.map((l) => l.level)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+  });
+
+  it('인라인 링크의 용어와 레슨이 모두 존재한다', () => {
+    for (const l of LESSONS) {
+      const all = [...texts(l.blocks), ...l.keyPoints, ...(l.quiz?.map((q) => q.q) ?? [])];
+      for (const t of all) {
+        for (const m of t.matchAll(LINK)) {
+          const target = m[1];
+          if (target.startsWith('term:')) expect(TERM_MAP[target.slice(5)], `${l.id}: ${target}`).toBeTruthy();
+          if (target.startsWith('lesson:')) expect(LESSON_MAP[target.slice(7)], `${l.id}: ${target}`).toBeTruthy();
+        }
+      }
+      for (const t of l.terms ?? []) expect(TERM_MAP[t], `${l.id} terms: ${t}`).toBeTruthy();
+    }
+  });
+
+  it('코드, 음계, 음정 블록은 이론 엔진으로 해석된다', () => {
+    for (const l of LESSONS) {
+      walk(l.blocks, (b) => {
+        if (b.type === 'chord') expect(parseChordSymbol(b.symbol), `${l.id}: ${b.symbol}`).not.toBeNull();
+        if (b.type === 'chords') for (const s of b.symbols) expect(parseChordSymbol(s), `${l.id}: ${s}`).not.toBeNull();
+        if (b.type === 'scale') expect(SCALE_TYPE_MAP[b.scale], `${l.id}: ${b.scale}`).toBeTruthy();
+        if (b.type === 'interval') expect(analyzeInterval(b.from, b.to).name).not.toBe('');
+      });
+    }
+  });
+
+  it('퀴즈 정답 번호가 보기 범위 안에 있다', () => {
+    for (const l of LESSONS) for (const q of l.quiz ?? []) expect(q.answer).toBeLessThan(q.choices.length);
+  });
+
+  it('코드 카탈로그가 참조하는 레슨이 존재한다', () => {
+    for (const c of CHORD_TYPES) for (const id of c.lessons ?? []) expect(LESSON_MAP[id], `${c.id}: ${id}`).toBeTruthy();
+  });
+
+  it('가운데점 문자를 쓰지 않는다', () => {
+    for (const l of LESSONS) {
+      expect(JSON.stringify(l).includes(MIDDLE_DOT), l.id).toBe(false);
+    }
+    expect(JSON.stringify(TERMS).includes(MIDDLE_DOT)).toBe(false);
+  });
+});
+
+describe('용어 사전', () => {
+  it('용어 id는 중복이 없고, 관련 용어와 레슨이 존재한다', () => {
+    expect(new Set(TERMS.map((t) => t.id)).size).toBe(TERMS.length);
+    for (const t of TERMS) {
+      for (const r of t.related ?? []) expect(TERM_MAP[r], `${t.id} related ${r}`).toBeTruthy();
+      for (const r of t.lessons ?? []) expect(LESSON_MAP[r], `${t.id} lesson ${r}`).toBeTruthy();
+    }
+  });
+});
