@@ -7,6 +7,8 @@ import { parseChordSymbol } from '@/engine/theory/chords/parse';
 import { SCALE_TYPE_MAP } from '@/engine/theory/scales/catalog';
 import { CHORD_TYPES } from '@/engine/theory/chords/catalog';
 import { analyzeInterval } from '@/engine/theory/intervals';
+// Vite 의 ?raw 가져오기는 기본 내보내기로 문자열을 준다.
+// eslint-disable-next-line import/default
 import appSource from '@/app/App.tsx?raw';
 
 const MIDDLE_DOT = '\u00B7';
