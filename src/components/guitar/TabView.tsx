@@ -18,8 +18,6 @@ export function TabView({ phrase, fretboard = true }: { phrase: TabPhrase; fretb
   const tuning = TUNING_MAP[phrase.tuning] ?? TUNING_MAP.standard;
   const player = usePlayer();
   const [bpm, setBpm] = useState(phrase.bpm);
-  const n = tuning.strings.length;
-  const names = tuning.strings.map((s) => s.replace(/-?\d+$/, ''));
 
   const play = (loop: boolean) => {
     const { events, length } = tabEvents(phrase, tuning, bpm);
@@ -41,7 +39,6 @@ export function TabView({ phrase, fretboard = true }: { phrase: TabPhrase; fretb
   for (const st of shown) for (const nt of st.notes) posMarks.set(posKey(nt.s, nt.f), { role: current ? 'added' : 'other', label: String(nt.f) });
   const marksUsed = [...new Set(phrase.steps.map((s) => s.mark).filter(Boolean))] as TabMark[];
 
-  const starts = phrase.steps.reduce<number[]>((acc, _st, i) => [...acc, i ? acc[i - 1] + phrase.steps[i - 1].len : 0], []);
   return (
     <div>
       <div className="mb-2 flex flex-wrap items-center gap-2">
@@ -68,44 +65,7 @@ export function TabView({ phrase, fretboard = true }: { phrase: TabPhrase; fretb
         <span className="faint text-xs">튜닝 {tuning.name}, 학습용 합성 음원</span>
       </div>
 
-      <div className="overflow-x-auto rounded border border-[var(--border)] bg-[var(--bg-subtle)] p-2">
-        <div className="flex font-mono text-xs leading-5" role="img" aria-label={`${phrase.title} 타브`}>
-          <div className="pr-1 text-right">
-            <div className="h-5" />
-            {[...names].reverse().map((nm, i) => (
-              <div key={i} className="faint">
-                {nm}
-              </div>
-            ))}
-          </div>
-          {phrase.steps.map((st, i) => {
-            const barStart = starts[i] % 16 === 0;
-            const active = player.step === i;
-            const head = (st.pm ? 'PM ' : '') + (st.pick === 'D' ? '⊓' : st.pick === 'U' ? 'V' : '') + (st.accent ? '>' : '');
-            return (
-              <div
-                key={i}
-                className={cn('shrink-0 text-center', barStart && 'border-l border-[var(--border-strong)]', active && 'bg-[var(--bg)] font-bold')}
-                style={{ width: Math.max(26, st.len * CELL) }}
-              >
-                <div className="faint h-5 text-[10px] whitespace-nowrap">{head}</div>
-                {Array.from({ length: n }, (_, k) => n - 1 - k).map((s) => {
-                  const hit = st.notes.find((x) => x.s === s);
-                  return (
-                    <div key={s} className="relative">
-                      <span className="absolute inset-x-0 top-1/2 border-t border-[var(--border)]" aria-hidden />
-                      <span className={cn('relative px-0.5', hit && 'bg-[var(--bg-subtle)]', active && hit && 'text-[var(--accent)]')}>
-                        {hit ? cellText(hit.f, st.mark) : '\u00a0'}
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
-            );
-          })}
-          <div className="shrink-0 border-l border-[var(--border-strong)]" />
-        </div>
-      </div>
+      <TabGrid phrase={phrase} active={player.step} />
       <p className="faint mt-1 text-xs">
         위쪽이 1번 줄(가장 높은 줄). ⊓ 다운, V 업, PM 팜 뮤트, &gt; 강세.
         {marksUsed.length ? ` ${marksUsed.map((m) => `${m} ${TAB_MARK_LABEL[m]}`).join(', ')}.` : ''}
@@ -123,6 +83,54 @@ export function TabView({ phrase, fretboard = true }: { phrase: TabPhrase; fretb
         <pre className="overflow-x-auto text-xs leading-5">{renderTab(phrase, tuning).join('\n')}</pre>
       </More>
     </div>
+  );
+}
+
+/** 타브 표시만 하는 격자. active 는 강조할 step 번호 */
+export function TabGrid({ phrase, active = null, barLength = 16 }: { phrase: TabPhrase; active?: number | null; barLength?: number }) {
+  const tuning = TUNING_MAP[phrase.tuning] ?? TUNING_MAP.standard;
+  const n = tuning.strings.length;
+  const names = tuning.strings.map((s) => s.replace(/-?\d+$/, ''));
+  const starts = phrase.steps.reduce<number[]>((acc, _st, i) => [...acc, i ? acc[i - 1] + phrase.steps[i - 1].len : 0], []);
+  return (
+      <div className="overflow-x-auto rounded border border-[var(--border)] bg-[var(--bg-subtle)] p-2">
+        <div className="flex font-mono text-xs leading-5" role="img" aria-label={`${phrase.title} 타브`}>
+          <div className="pr-1 text-right">
+            <div className="h-5" />
+            {[...names].reverse().map((nm, i) => (
+              <div key={i} className="faint">
+                {nm}
+              </div>
+            ))}
+          </div>
+          {phrase.steps.map((st, i) => {
+            const barStart = starts[i] % barLength === 0;
+            const on = active === i;
+            const head = (st.pm ? 'PM ' : '') + (st.pick === 'D' ? '⊓' : st.pick === 'U' ? 'V' : '') + (st.accent ? '>' : '');
+            return (
+              <div
+                key={i}
+                className={cn('shrink-0 text-center', barStart && 'border-l border-[var(--border-strong)]', on && 'bg-[var(--bg)] font-bold')}
+                style={{ width: Math.max(26, st.len * CELL) }}
+              >
+                <div className="faint h-5 text-[10px] whitespace-nowrap">{head}</div>
+                {Array.from({ length: n }, (_, k) => n - 1 - k).map((s) => {
+                  const hit = st.notes.find((x) => x.s === s);
+                  return (
+                    <div key={s} className="relative">
+                      <span className="absolute inset-x-0 top-1/2 border-t border-[var(--border)]" aria-hidden />
+                      <span className={cn('relative px-0.5', hit && 'bg-[var(--bg-subtle)]', on && hit && 'text-[var(--accent)]')}>
+                        {hit ? cellText(hit.f, st.mark) : '\u00a0'}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            );
+          })}
+          <div className="shrink-0 border-l border-[var(--border-strong)]" />
+        </div>
+      </div>
   );
 }
 
