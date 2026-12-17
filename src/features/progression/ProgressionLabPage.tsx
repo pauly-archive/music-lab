@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Piano, type KeyMark, type MarkRole } from '@/components/piano/Piano';
 import { RootPicker } from '@/components/music';
 import { Field, More, Note, PageHeader, Segmented, Tabs, cn } from '@/components/ui';
@@ -68,14 +68,23 @@ export default function ProgressionLabPage() {
   const labels = useSettings((s) => s.noteLabels);
   const { progressions, saveProgression } = useProgress();
   const player = usePlayer();
-  const [tonic, setTonic] = useState('C');
-  const [mode, setMode] = useState<KeyMode>('major');
-  const [bpm, setBpm] = useState(90);
-  const [meter, setMeter] = useState(4);
-  const [style, setStyle] = useState<Style>('block');
+  const [params] = useSearchParams();
+  // 내 학습에서 '열기'로 들어오면 저장한 진행을 처음 상태로 쓴다
+  const [initial] = useState<ProgressionData | null>(() => {
+    const id = params.get('load');
+    const saved = id ? useProgress.getState().progressions.find((x) => x.id === id) : undefined;
+    return saved ? (saved.data as ProgressionData) : null;
+  });
+  const [tonic, setTonic] = useState(initial?.tonic ?? 'C');
+  const [mode, setMode] = useState<KeyMode>(initial?.mode ?? 'major');
+  const [bpm, setBpm] = useState(initial?.bpm ?? 90);
+  const [meter, setMeter] = useState(initial?.meter ?? 4);
+  const [style, setStyle] = useState<Style>(initial?.style ?? 'block');
   const [click, setClick] = useState(false);
   const [lead, setLead] = useState(true);
-  const [steps, setSteps] = useState<Step[]>(() => toSteps(presetSymbols(PROGRESSION_PRESETS[0], 'C'), 4));
+  const [steps, setSteps] = useState<Step[]>(() =>
+    initial ? initial.steps.map((x) => ({ id: uid(), symbol: x.symbol, beats: x.beats })) : toSteps(presetSymbols(PROGRESSION_PRESETS[0], 'C'), 4),
+  );
   const [sel, setSel] = useState<string | null>(null);
   const [palette, setPalette] = useState<'d3' | 'd4' | 'sec' | 'bor' | 'text'>('d3');
   const [text, setText] = useState('');
