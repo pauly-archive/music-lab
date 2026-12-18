@@ -20,4 +20,4 @@ export const wiki = (label: string, lang: 'ko' | 'en', page: string): Source => 
   url: `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(page).replace(/%2F/g, '/')}`,
 });
 
-export const AUTO_BPM = '자동 분석 값이라 실제 박의 두 배나 절반으로 잡혔을 수 있다.';
+export const AUTO_BPM = '자동 분석 값이라 실제 박의 두 배나 절반으로 잡혔을 수 있습니다.';

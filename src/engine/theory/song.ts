@@ -133,12 +133,12 @@ export function songQuestion(song: SongLike, seed: number): SongQuestion {
   if (kind === 'roman') {
     const pool = [...valid.filter((x) => x.key === it.key).map((x) => x.a!.roman), ...FALLBACK_ROMANS];
     const { choices, answer } = withChoices(a.roman, pool, r);
-    return { kind, prompt: `${keyName}에서 ${it.symbol}의 로마 숫자는?`, choices, answer, explain: `${keyName}에서 ${it.symbol}의 로마 숫자는 ${a.roman}이고, ${a.kind}에 해당한다.` };
+    return { kind, prompt: `${keyName}에서 ${it.symbol}의 로마 숫자는?`, choices, answer, explain: `${keyName}에서 ${it.symbol}의 로마 숫자는 ${a.roman}이고, ${a.kind}에 해당합니다.` };
   }
   if (kind === 'kind') {
     const choices = KINDS;
     const idx = Math.max(0, choices.indexOf(a.kind));
-    return { kind, prompt: `${keyName}에서 ${it.symbol}은 어떤 화음인가?`, choices, answer: idx, explain: `${it.symbol}은 ${a.roman} 자리의 ${a.kind}에 해당한다.${a.fnLabel ? ` 화성 기능으로는 ${a.fnLabel}에 속한다.` : ''}` };
+    return { kind, prompt: `${keyName}에서 ${it.symbol}은 어떤 화음입니까?`, choices, answer: idx, explain: `${it.symbol}은 ${a.roman} 자리의 ${a.kind}에 해당합니다.${a.fnLabel ? ` 화성 기능으로는 ${a.fnLabel}에 속합니다.` : ''}` };
   }
   if (kind === 'outside') {
     const correct = a.outside.length ? a.outside.join(', ') : '없음';
@@ -149,7 +149,7 @@ export function songQuestion(song: SongLike, seed: number): SongQuestion {
       prompt: `${it.symbol}의 구성음 중 ${keyName} 음계 밖에 있는 음은?`,
       choices,
       answer,
-      explain: `${it.symbol}을 이루는 음은 ${a.chord.tones.map((t) => t.pc).join(', ')}이다. ${a.outside.length ? `${correct}가 조 밖의 음이다.` : '모두 조 안의 음이다.'}`,
+      explain: `${it.symbol}을 이루는 음은 ${a.chord.tones.map((t) => t.pc).join(', ')}입니다. ${a.outside.length ? `${correct}가 조 밖의 음입니다.` : '모두 조 안의 음입니다.'}`,
     };
   }
   // blank: 같은 구간의 다른 코드와 곡에 나온 코드로 보기를 만든다
@@ -160,7 +160,7 @@ export function songQuestion(song: SongLike, seed: number): SongQuestion {
     prompt: `${song.sections[it.si].name}의 빈칸에 들어갈 코드는? 재생해서 소리로 찾아보세요.`,
     choices,
     answer,
-    explain: `정답은 ${it.symbol} (${a.roman})이다.`,
+    explain: `정답은 ${it.symbol} (${a.roman})입니다.`,
     section: it.si,
     slot: it.k,
   };

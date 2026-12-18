@@ -69,7 +69,7 @@ export default function MetronomePage() {
 
   return (
     <div className="max-w-3xl">
-      <PageHeader title="메트로놈" desc="박자와 세분을 정해 일정한 박을 듣는다." />
+      <PageHeader title="메트로놈" desc="박자와 세분을 정해 일정한 박을 듣습니다." />
       <div className="flex flex-wrap items-center gap-3">
         <button className="btn" onClick={() => apply({ bpm: p.bpm - 1 })} aria-label="1 느리게">
           -1
@@ -138,9 +138,9 @@ export default function MetronomePage() {
 
       <More summary="박자표와 세분">
         <ul className="list-disc pl-5">
-          <li>여기서 한 박은 박자표 아래 숫자의 음표이다. 6/8에서는 8분음표 하나를 한 번 클릭한다. 6/8을 두 박으로 느끼며 연습하려면 2/4에 셋잇단 세분을 쓰면 된다.</li>
-          <li>세분은 한 박을 같은 길이로 나눈 작은 클릭이다. 16분음표 세분은 빠른 얼터네이트 피킹 연습에 쓰인다.</li>
-          <li>리듬 훈련(박자 맞히기, 리듬 받아쓰기)은 개발 예정이다.</li>
+          <li>여기서 한 박은 박자표 아래 숫자의 음표입니다. 6/8에서는 8분음표 하나를 한 번 클릭합니다. 6/8을 두 박으로 느끼며 연습하려면 2/4에 셋잇단 세분을 쓰면 됩니다.</li>
+          <li>세분은 한 박을 같은 길이로 나눈 작은 클릭입니다. 16분음표 세분은 빠른 얼터네이트 피킹 연습에 쓰입니다.</li>
+          <li>리듬 훈련(박자 맞히기, 리듬 받아쓰기)은 개발 예정입니다.</li>
         </ul>
       </More>
     </div>

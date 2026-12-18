@@ -27,10 +27,10 @@ export const JANNABI: Artist = {
       key: 'Bb',
       mode: 'major',
       bpm: 74,
-      bpmNote: `SongBPM 값은 74이다. ${AUTO_BPM}`,
+      bpmNote: `SongBPM 값은 74입니다. ${AUTO_BPM}`,
       keyNote: 'Ultimate Guitar 채보(카포 3, G 모양)와 SongBPM 모두 Bb',
-      capo: '출처 채보는 3프렛에 카포를 끼우고 G 모양으로 친다. 여기서는 실제로 소리 나는 Bb 장조로 옮겨 적었다. 카포 3을 고르면 채보의 모양이 보인다.',
-      dataNote: 'Ultimate Guitar 사용자 채보(투표 40개)를 실제 음높이로 옮겼다. 채보의 한 줄을 한 마디로 재생한다.',
+      capo: '출처 채보는 3프렛에 카포를 끼우고 G 모양으로 칩니다. 여기서는 실제로 소리 나는 Bb 장조로 옮겨 적었습니다. 카포 3을 고르면 채보의 모양이 보입니다.',
+      dataNote: 'Ultimate Guitar 사용자 채보(투표 40개)를 실제 음높이로 옮겼습니다. 채보의 한 줄을 한 마디로 재생합니다.',
       sections: [
         {
           name: '1절',
@@ -86,10 +86,10 @@ export const JANNABI: Artist = {
       key: 'Bb',
       mode: 'major',
       bpm: 74,
-      bpmNote: `SongBPM 값은 74이다. ${AUTO_BPM}`,
+      bpmNote: `SongBPM 값은 74입니다. ${AUTO_BPM}`,
       keyNote: 'Ultimate Guitar 채보(카포 1, A 모양)와 SongBPM 모두 Bb',
-      capo: '출처 채보는 1프렛에 카포를 끼우고 A 모양으로 친다. 여기서는 실제로 소리 나는 Bb 장조로 옮겨 적었다.',
-      dataNote: 'Ultimate Guitar 사용자 채보(투표 9개)를 실제 음높이로 옮겼다. 채보의 한 줄을 한 마디로 재생한다. 채보의 A#dim은 Bb 장조에 맞게 Bdim으로 적었다.',
+      capo: '출처 채보는 1프렛에 카포를 끼우고 A 모양으로 칩니다. 여기서는 실제로 소리 나는 Bb 장조로 옮겨 적었습니다.',
+      dataNote: 'Ultimate Guitar 사용자 채보(투표 9개)를 실제 음높이로 옮겼습니다. 채보의 한 줄을 한 마디로 재생합니다. 채보의 A#dim은 Bb 장조에 맞게 Bdim으로 적었습니다.',
       sections: [
         { name: '전주', bars: [['Bb', 'Gm7', 'Cm9', 'F7']] },
         {

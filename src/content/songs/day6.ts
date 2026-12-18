@@ -25,10 +25,10 @@ export const DAY6: Artist = {
       key: 'Eb',
       mode: 'major',
       bpm: 180,
-      bpmNote: `SongBPM 값은 180이다. ${AUTO_BPM}`,
+      bpmNote: `SongBPM 값은 180입니다. ${AUTO_BPM}`,
       keyNote: 'Ultimate Guitar 채보(카포 1, D 모양)와 SongBPM 모두 Eb',
-      capo: '출처 채보는 1프렛에 카포를 끼우고 D 모양으로 친다. 여기서는 실제로 소리 나는 Eb 장조로 옮겨 적었다.',
-      dataNote: 'Ultimate Guitar 사용자 채보(투표 103개)를 실제 음높이로 옮겼다. 채보의 한 줄을 한 마디로 재생한다.',
+      capo: '출처 채보는 1프렛에 카포를 끼우고 D 모양으로 칩니다. 여기서는 실제로 소리 나는 Eb 장조로 옮겨 적었습니다.',
+      dataNote: 'Ultimate Guitar 사용자 채보(투표 103개)를 실제 음높이로 옮겼습니다. 채보의 한 줄을 한 마디로 재생합니다.',
       sections: [
         {
           name: '1절',
@@ -74,10 +74,10 @@ export const DAY6: Artist = {
       key: 'Eb',
       mode: 'major',
       bpm: 175,
-      bpmNote: `SongBPM 값은 175이다. ${AUTO_BPM}`,
-      keyNote: 'Ultimate Guitar 채보(카포 1, D 모양)는 Eb, SongBPM은 Ab로 서로 다르다. 여기서는 채보를 따라 Eb으로 분석한다',
-      capo: '출처 채보는 1프렛에 카포를 끼우고 D 모양으로 친다. 여기서는 실제로 소리 나는 Eb 장조로 옮겨 적었다.',
-      dataNote: 'Ultimate Guitar 사용자 채보(투표 33개)를 실제 음높이로 옮겼다. 채보의 한 줄을 한 마디로 재생한다. 1절 끝의 파워코드 연결은 뺐다. 채보의 Bb 모양은 Eb 장조에 맞게 Cb으로 적었다.',
+      bpmNote: `SongBPM 값은 175입니다. ${AUTO_BPM}`,
+      keyNote: 'Ultimate Guitar 채보(카포 1, D 모양)는 Eb, SongBPM은 Ab로 서로 다릅니다. 여기서는 채보를 따라 Eb으로 분석합니다',
+      capo: '출처 채보는 1프렛에 카포를 끼우고 D 모양으로 칩니다. 여기서는 실제로 소리 나는 Eb 장조로 옮겨 적었습니다.',
+      dataNote: 'Ultimate Guitar 사용자 채보(투표 33개)를 실제 음높이로 옮겼습니다. 채보의 한 줄을 한 마디로 재생합니다. 1절 끝의 파워코드 연결은 뺐습니다. 채보의 Bb 모양은 Eb 장조에 맞게 Cb으로 적었습니다.',
       sections: [
         {
           name: '전주',

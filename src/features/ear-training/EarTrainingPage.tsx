@@ -70,7 +70,7 @@ export default function EarTrainingPage() {
 
   return (
     <div>
-      <PageHeader title="청음 훈련" desc="소리를 듣고 음정, 코드 종류, 음계를 맞힌다. 결과는 내 학습의 통계와 오답 기록에 남는다." />
+      <PageHeader title="청음 훈련" desc="소리를 듣고 음정, 코드 종류, 음계를 맞힙니다. 결과는 내 학습의 통계와 오답 기록에 남습니다." />
       <Tabs
         value={kind}
         onChange={changeKind}
@@ -163,9 +163,9 @@ export default function EarTrainingPage() {
 
       <More summary="연습 방법">
         <ul className="list-disc pl-5">
-          <li>음정은 아는 노래의 첫 두 음과 연결해 기억하는 방법이 흔히 쓰인다. 다만 노래 기억은 사람마다 다르니 직접 만든 기준을 쓰는 편이 좋다.</li>
-          <li>장3도와 단3도, 장음계와 자연단음계처럼 차이가 하나뿐인 쌍부터 비교해 듣는다.</li>
-          <li>틀린 문제는 내 학습의 오답 기록에서 다시 볼 수 있다.</li>
+          <li>음정은 아는 노래의 첫 두 음과 연결해 기억하는 방법이 흔히 쓰입니다. 다만 노래 기억은 사람마다 다르니 직접 만든 기준을 쓰는 편이 좋습니다.</li>
+          <li>장3도와 단3도, 장음계와 자연단음계처럼 차이가 하나뿐인 쌍부터 비교해 듣습니다.</li>
+          <li>틀린 문제는 내 학습의 오답 기록에서 다시 볼 수 있습니다.</li>
         </ul>
       </More>
     </div>

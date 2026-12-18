@@ -8,19 +8,19 @@ import { cn } from '@/components/ui';
 type Part = 'head' | 'pegs' | 'nut' | 'neck' | 'fretboard' | 'frets' | 'body' | 'pickups' | 'bridge' | 'volume' | 'tone' | 'selector' | 'jack';
 
 const PARTS: { id: Part; name: string; en: string; desc: string }[] = [
-  { id: 'head', name: '헤드', en: 'Headstock', desc: '넥 끝부분으로, 줄감개가 달려 있다.' },
-  { id: 'pegs', name: '줄감개 (페그)', en: 'Tuning pegs', desc: '줄을 감아 장력을 바꾸고 음높이를 맞춘다.' },
-  { id: 'nut', name: '너트', en: 'Nut', desc: '헤드와 지판 사이에서 줄의 간격과 높이를 잡는 부품이다. 개방현 길이의 시작점이다.' },
-  { id: 'neck', name: '넥', en: 'Neck', desc: '손으로 잡는 긴 부분이다. 안에 휨을 조절하는 트러스 로드가 들어 있다.' },
-  { id: 'fretboard', name: '지판', en: 'Fretboard', desc: '넥 앞면이다. 손가락으로 줄을 눌러 음높이를 바꾼다.' },
-  { id: 'frets', name: '프렛', en: 'Frets', desc: '지판에 박힌 금속 막대다. 한 칸이 반음이다.' },
-  { id: 'body', name: '바디', en: 'Body', desc: '기타의 몸통이다. 픽업, 브리지, 조절 장치가 달린다.' },
-  { id: 'pickups', name: '픽업', en: 'Pickups', desc: '줄의 진동을 전기 신호로 바꾼다. 넥 쪽은 부드럽고 브리지 쪽은 밝다.' },
-  { id: 'bridge', name: '브리지', en: 'Bridge', desc: '줄을 바디에 고정하고 줄 길이의 끝을 정한다. 인토네이션과 줄 높이를 여기서 조절한다.' },
-  { id: 'volume', name: '볼륨', en: 'Volume', desc: '출력 크기를 조절한다. 줄이면 왜곡도 함께 줄어드는 경우가 많다.' },
-  { id: 'tone', name: '톤', en: 'Tone', desc: '고음을 깎아 소리를 어둡게 한다.' },
-  { id: 'selector', name: '셀렉터', en: 'Pickup selector', desc: '어떤 픽업을 쓸지 고르는 스위치다.' },
-  { id: 'jack', name: '출력 잭', en: 'Output jack', desc: '케이블을 꽂아 앰프나 이펙트로 신호를 보낸다.' },
+  { id: 'head', name: '헤드', en: 'Headstock', desc: '넥 끝부분으로, 줄감개가 달려 있습니다.' },
+  { id: 'pegs', name: '줄감개 (페그)', en: 'Tuning pegs', desc: '줄을 감아 장력을 바꾸고 음높이를 맞춥니다.' },
+  { id: 'nut', name: '너트', en: 'Nut', desc: '헤드와 지판 사이에서 줄의 간격과 높이를 잡는 부품입니다. 개방현 길이의 시작점입니다.' },
+  { id: 'neck', name: '넥', en: 'Neck', desc: '손으로 잡는 긴 부분입니다. 안에 휨을 조절하는 트러스 로드가 들어 있습니다.' },
+  { id: 'fretboard', name: '지판', en: 'Fretboard', desc: '넥 앞면입니다. 손가락으로 줄을 눌러 음높이를 바꿉니다.' },
+  { id: 'frets', name: '프렛', en: 'Frets', desc: '지판에 박힌 금속 막대입니다. 한 칸이 반음입니다.' },
+  { id: 'body', name: '바디', en: 'Body', desc: '기타의 몸통입니다. 픽업, 브리지, 조절 장치가 달립니다.' },
+  { id: 'pickups', name: '픽업', en: 'Pickups', desc: '줄의 진동을 전기 신호로 바꿉니다. 넥 쪽은 부드럽고 브리지 쪽은 밝습니다.' },
+  { id: 'bridge', name: '브리지', en: 'Bridge', desc: '줄을 바디에 고정하고 줄 길이의 끝을 정합니다. 인토네이션과 줄 높이를 여기서 조절합니다.' },
+  { id: 'volume', name: '볼륨', en: 'Volume', desc: '출력 크기를 조절합니다. 줄이면 왜곡도 함께 줄어드는 경우가 많습니다.' },
+  { id: 'tone', name: '톤', en: 'Tone', desc: '고음을 깎아 소리를 어둡게 합니다.' },
+  { id: 'selector', name: '셀렉터', en: 'Pickup selector', desc: '어떤 픽업을 쓸지 고르는 스위치입니다.' },
+  { id: 'jack', name: '출력 잭', en: 'Output jack', desc: '케이블을 꽂아 앰프나 이펙트로 신호를 보냅니다.' },
 ];
 
 const FRET_X = Array.from({ length: 21 }, (_, i) => 112 + 640 * (1 - Math.pow(2, -(i + 1) / 12)) * 0.78);

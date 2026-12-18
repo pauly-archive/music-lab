@@ -37,7 +37,7 @@ const TAB_EXAMPLE: TabPhrase = {
     { notes: [{ s: 3, f: 0 }], len: 4 },
     { notes: [{ s: 4, f: 1 }], len: 4 },
   ],
-  note: '5번 줄 3프렛(C), 4번 줄 2프렛(E), 3번 줄 개방(G), 2번 줄 1프렛(C) 순서로 친다. C 장3화음을 한 음씩 펼친 것이다.',
+  note: '5번 줄 3프렛(C), 4번 줄 2프렛(E), 3번 줄 개방(G), 2번 줄 1프렛(C) 순서로 칩니다. C 장3화음을 한 음씩 펼친 것입니다.',
 };
 
 export default function GuitarBasicsPage() {

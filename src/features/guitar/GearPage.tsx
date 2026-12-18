@@ -54,7 +54,7 @@ export default function GearPage() {
           <Link to={`/metal/artists/${vai.id}`} className="link">
             {vai.name}
           </Link>
-          의 시그니처 기타는 Ibanez가 만든다. 아래 모델명은 제조사 공식 아티스트 페이지에 표시된 목록이다.
+          의 시그니처 기타는 Ibanez가 만듭니다. 아래 모델명은 제조사 공식 아티스트 페이지에 표시된 목록입니다.
         </p>
         <table className="table-ml mt-2 w-full text-sm">
           <thead>

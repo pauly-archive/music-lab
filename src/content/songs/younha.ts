@@ -26,9 +26,9 @@ export const YOUNHA: Artist = {
       key: 'A',
       mode: 'major',
       bpm: 98,
-      bpmNote: `SongBPM 값은 98이다. ${AUTO_BPM}`,
-      keyNote: 'Ultimate Guitar 채보 두 개는 모두 A, SongBPM은 B로 서로 다르다. 여기서는 채보를 따라 A로 분석한다',
-      dataNote: 'Ultimate Guitar 사용자 채보 두 개(투표 3개, 0개)를 맞춰 보고 둘이 같은 부분만 실었다. 두 채보는 이 사이의 화음을 서로 다르게 적었다. 채보의 한 줄을 한 마디로 재생한다.',
+      bpmNote: `SongBPM 값은 98입니다. ${AUTO_BPM}`,
+      keyNote: 'Ultimate Guitar 채보 두 개는 모두 A, SongBPM은 B로 서로 다릅니다. 여기서는 채보를 따라 A로 분석합니다',
+      dataNote: 'Ultimate Guitar 사용자 채보 두 개(투표 3개, 0개)를 맞춰 보고 둘이 같은 부분만 실었습니다. 두 채보는 이 사이의 화음을 서로 다르게 적었습니다. 채보의 한 줄을 한 마디로 재생합니다.',
       sections: [
         {
           name: '후렴 앞부분',
@@ -38,7 +38,7 @@ export const YOUNHA: Artist = {
         {
           name: '후렴 끝',
           bars: [['B', 'E']],
-          note: '두 채보 모두 B 계열 화음을 거쳐 E로 간다. 앞 마디는 C#m과 A로 서로 다르게 적혀 있어 뺐다.',
+          note: '두 채보 모두 B 계열 화음을 거쳐 E로 갑니다. 앞 마디는 C#m과 A로 서로 다르게 적혀 있어 뺐습니다.',
         },
       ],
       points: [

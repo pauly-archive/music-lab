@@ -25,9 +25,9 @@ export const WAVETOEARTH: Artist = {
       key: 'D',
       mode: 'major',
       bpm: 60,
-      bpmNote: `SongBPM 값은 60이다. ${AUTO_BPM}`,
-      keyNote: 'Ultimate Guitar 채보는 D, SongBPM은 G로 서로 다르다. 채보가 D로 시작해 D로 끝나므로 여기서는 D로 분석한다',
-      dataNote: 'Ultimate Guitar 사용자 채보(투표 307개)를 옮겼다. 채보의 한 줄을 한 마디로 재생한다.',
+      bpmNote: `SongBPM 값은 60입니다. ${AUTO_BPM}`,
+      keyNote: 'Ultimate Guitar 채보는 D, SongBPM은 G로 서로 다릅니다. 채보가 D로 시작해 D로 끝나므로 여기서는 D로 분석합니다',
+      dataNote: 'Ultimate Guitar 사용자 채보(투표 307개)를 옮겼습니다. 채보의 한 줄을 한 마디로 재생합니다.',
       sections: [
         {
           name: '전주',
@@ -94,9 +94,9 @@ export const WAVETOEARTH: Artist = {
       key: 'D',
       mode: 'major',
       bpm: 62,
-      bpmNote: `SongBPM 값은 62이다. ${AUTO_BPM}`,
-      keyNote: 'Ultimate Guitar 채보와 SongBPM은 모두 D로 본다. 다만 진행이 A로 시작해 A로 끝나 A 장조로 들을 수도 있다',
-      dataNote: 'Ultimate Guitar 사용자 채보(투표 158개)를 옮겼다. 채보의 한 줄을 한 마디로 재생한다. 반복되는 구간은 한 번만 적었다.',
+      bpmNote: `SongBPM 값은 62입니다. ${AUTO_BPM}`,
+      keyNote: 'Ultimate Guitar 채보와 SongBPM은 모두 D로 봅니다. 다만 진행이 A로 시작해 A로 끝나 A 장조로 들을 수도 있습니다',
+      dataNote: 'Ultimate Guitar 사용자 채보(투표 158개)를 옮겼습니다. 채보의 한 줄을 한 마디로 재생합니다. 반복되는 구간은 한 번만 적었습니다.',
       sections: [
         {
           name: '전주',
@@ -128,7 +128,7 @@ export const WAVETOEARTH: Artist = {
       ],
       points: [
         {
-          title: '증화음이 길을 연다',
+          title: '증화음이 길을 엽니다',
           chords: ['A', 'Aaug', 'Dmaj7'],
           text: 'A에서 Aaug로 가면 5음 E가 반음 올라 E#이 됩니다. E#은 다음 Dmaj7의 3음 F#으로 다시 반음 올라갑니다. 한 음이 E, E#, F#으로 오르며 두 화음 사이를 매끄럽게 잇습니다.',
         },

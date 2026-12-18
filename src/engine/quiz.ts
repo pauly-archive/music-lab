@@ -70,7 +70,7 @@ export function chordTonesQuestion(rng: Rng): Question {
     prompt: `${sym}의 구성음은?`,
     choices,
     answer,
-    explain: `${sym}의 공식은 ${CHORD_TYPE_MAP[id].formula.map(fmtToken).join(' ')}이고, 철자는 도수에 맞춰 쓴다.`,
+    explain: `${sym}의 공식은 ${CHORD_TYPE_MAP[id].formula.map(fmtToken).join(' ')}이고, 철자는 도수에 맞춰 씁니다.`,
     notes: chord.tones.map((t) => t.pitch),
     link: `/explore/chords?c=${encodeURIComponent(`${root}${CHORD_TYPE_MAP[id].suffix}`)}`,
   };
@@ -105,7 +105,7 @@ export function intervalNameQuestion(rng: Rng): Question {
     prompt: `${fmt(pcOf(from))}에서 위로 ${fmt(pcOf(to))}까지의 음정은?`,
     choices,
     answer,
-    explain: `글자 수로 도수를, 반음 수로 성질을 정한다. ${fmt(pcOf(from))}에서 ${fmt(pcOf(to))}까지는 ${correct}이다.`,
+    explain: `글자 수로 도수를, 반음 수로 성질을 정합니다. ${fmt(pcOf(from))}에서 ${fmt(pcOf(to))}까지는 ${correct}입니다.`,
     notes: [from, to],
     link: `/explore/intervals?a=${encodeURIComponent(from)}&b=${encodeURIComponent(to)}`,
   };
@@ -122,7 +122,7 @@ export function keySignatureQuestion(rng: Rng): Question {
     prompt: sig.alteration === 0 ? '조표가 없는 장조는?' : `조표가 ${sig.label}(${sig.accidentals.map(fmt).join(', ')})인 장조는?`,
     choices,
     answer,
-    explain: `${correct}의 나란한 단조는 ${koreanKeyName(k.minor, 'minor')}이다.`,
+    explain: `${correct}의 나란한 단조는 ${koreanKeyName(k.minor, 'minor')}입니다.`,
     link: '/explore/circle-of-fifths',
   };
 }
@@ -142,7 +142,7 @@ export function diatonicQuestion(rng: Rng): Question {
     prompt: `${koreanKeyName(tonic, 'major')}의 ${c.roman} 코드는?`,
     choices,
     answer,
-    explain: `${koreanKeyName(tonic, 'major')}의 ${c.degree}번째 음 ${fmt(c.chord.root)} 위에 조 안의 음으로 3도를 쌓는다.`,
+    explain: `${koreanKeyName(tonic, 'major')}의 ${c.degree}번째 음 ${fmt(c.chord.root)} 위에 조 안의 음으로 3도를 쌓습니다.`,
     notes: c.chord.tones.map((t) => t.pitch),
   };
 }

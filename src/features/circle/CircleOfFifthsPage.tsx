@@ -54,7 +54,7 @@ export default function CircleOfFifthsPage() {
 
   return (
     <div>
-      <PageHeader title="5도권" desc="조를 완전5도 간격으로 배열했다. 시계 방향으로 샵이, 반시계 방향으로 플랫이 하나씩 늘어난다." />
+      <PageHeader title="5도권" desc="조를 완전5도 간격으로 배열했습니다. 시계 방향으로 샵이, 반시계 방향으로 플랫이 하나씩 늘어납니다." />
       <div className="grid gap-6 lg:grid-cols-[minmax(0,440px)_1fr]">
         <div>
           <svg viewBox={`0 0 ${SIZE} ${SIZE}`} className="mx-auto w-full max-w-[440px]" role="group" aria-label="5도권">
@@ -167,10 +167,10 @@ export default function CircleOfFifthsPage() {
           </div>
           <More summary="5도권 읽는 법">
             <ul className="list-disc pl-5">
-              <li>시계 방향으로 한 칸 가면 완전5도 위의 조이고, 조표에 샵이 하나 늘거나 플랫이 하나 준다.</li>
-              <li>이웃한 조는 조표가 하나만 달라 공통음이 많다. 그래서 조바꿈할 때 자주 쓰인다.</li>
-              <li>아래쪽 세 칸(B와 C♭, F♯과 G♭, D♭과 C♯)은 이명동음 조이다. 같은 소리를 샵과 플랫 중 어느 쪽으로 쓰는지가 다르다.</li>
-              <li>반시계 방향으로 근음을 읽으면 C F B♭ E♭ ... 처럼 완전4도씩 움직이고, 이것은 ii-V-I 같은 진행의 근음 움직임과 같다.</li>
+              <li>시계 방향으로 한 칸 가면 완전5도 위의 조이고, 조표에 샵이 하나 늘거나 플랫이 하나 줍니다.</li>
+              <li>이웃한 조는 조표가 하나만 달라 공통음이 많습니다. 그래서 조바꿈할 때 자주 쓰입니다.</li>
+              <li>아래쪽 세 칸(B와 C♭, F♯과 G♭, D♭과 C♯)은 이명동음 조입니다. 같은 소리를 샵과 플랫 중 어느 쪽으로 쓰는지가 다릅니다.</li>
+              <li>반시계 방향으로 근음을 읽으면 C F B♭ E♭ ... 처럼 완전4도씩 움직이고, 이것은 ii-V-I 같은 진행의 근음 움직임과 같습니다.</li>
             </ul>
           </More>
         </div>

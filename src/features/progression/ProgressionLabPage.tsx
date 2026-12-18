@@ -269,7 +269,7 @@ export default function ProgressionLabPage() {
 
   return (
     <div>
-      <PageHeader title="코드 진행 실험실" desc="코드를 쌓아 진행을 만들고, 로마 숫자와 기능으로 분석한다." />
+      <PageHeader title="코드 진행 실험실" desc="코드를 쌓아 진행을 만들고, 로마 숫자와 기능으로 분석합니다." />
 
       <div className="grid gap-4 lg:grid-cols-[1fr_320px]">
         <div className="min-w-0 space-y-3">
@@ -300,7 +300,7 @@ export default function ProgressionLabPage() {
             <label className="flex items-center gap-1.5 text-sm">
               <input type="checkbox" checked={click} onChange={(e) => setClick(e.target.checked)} /> 메트로놈
             </label>
-            <label className="flex items-center gap-1.5 text-sm" title="이전 코드와 가까운 자리바꿈을 골라 이동을 줄인다">
+            <label className="flex items-center gap-1.5 text-sm" title="이전 코드와 가까운 자리바꿈을 골라 이동을 줄입니다">
               <input type="checkbox" checked={lead} onChange={(e) => setLead(e.target.checked)} /> 성부 진행 보이싱
             </label>
           </div>
@@ -423,7 +423,7 @@ export default function ProgressionLabPage() {
           <button className="btn btn-sm" onClick={() => remove(sel!)}>
             삭제
           </button>
-          <span className="faint text-xs">새 코드는 선택한 코드 뒤에 들어간다.</span>
+          <span className="faint text-xs">새 코드는 선택한 코드 뒤에 들어갑니다.</span>
         </div>
       ) : null}
 
@@ -464,7 +464,7 @@ export default function ProgressionLabPage() {
             )}
           </div>
           {mode === 'minor' ? (
-            <p className="faint mt-2 text-xs">단조에서도 같은 으뜸음의 장음계를 기준으로 ♭III, ♭VI, ♭VII처럼 표기한다. 팝과 재즈의 관습이다. 클래식 분석은 III, VI, VII로 쓴다.</p>
+            <p className="faint mt-2 text-xs">단조에서도 같은 으뜸음의 장음계를 기준으로 ♭III, ♭VI, ♭VII처럼 표기합니다. 팝과 재즈의 관습입니다. 클래식 분석은 III, VI, VII로 씁니다.</p>
           ) : null}
         </div>
         <div className="text-sm">
@@ -489,21 +489,21 @@ export default function ProgressionLabPage() {
 
       <div className="mt-4 overflow-x-auto">
         <Piano from={36} to={84} marks={marks} labels={labels} height={110} />
-        <p className="faint mt-1 text-xs">왼쪽 낮은 음이 베이스이다. 성부 진행 보이싱을 켜면 이전 코드와 가까운 자리바꿈을 고른다.</p>
+        <p className="faint mt-1 text-xs">왼쪽 낮은 음이 베이스입니다. 성부 진행 보이싱을 켜면 이전 코드와 가까운 자리바꿈을 고릅니다.</p>
       </div>
 
       <More summary="기능 분석과 긴장감에 대하여">
         <ul className="list-disc pl-5">
-          <li>T(토닉), SD(서브도미넌트), D(도미넌트)는 조성 음악에서 코드가 하는 역할을 묶은 분류이다. 같은 코드도 맥락에 따라 다르게 해석될 수 있다.</li>
+          <li>T(토닉), SD(서브도미넌트), D(도미넌트)는 조성 음악에서 코드가 하는 역할을 묶은 분류입니다. 같은 코드도 맥락에 따라 다르게 해석될 수 있습니다.</li>
           <li>"긴장"과 "해결"은 서양 조성 음악에 익숙한 청자의 일반적인 인식이며, 측정 가능한 객관적 수치가 아니다.</li>
-          <li>세컨더리 도미넌트, 차용화음, 트라이톤 대리 판정은 구성음과 근음 관계로 추정한 것이다. 실제 곡에서는 앞뒤 흐름을 함께 보아야 한다.</li>
+          <li>세컨더리 도미넌트, 차용화음, 트라이톤 대리 판정은 구성음과 근음 관계로 추정한 것입니다. 실제 곡에서는 앞뒤 흐름을 함께 보아야 합니다.</li>
           <li>
             관련 레슨: <Link className="link" to="/learn/l8-functions">화성 기능</Link>, <Link className="link" to="/learn/l9-secondary-dominant">세컨더리 도미넌트</Link>,{' '}
             <Link className="link" to="/learn/l9-borrowed">차용화음</Link>
           </li>
         </ul>
       </More>
-      <Note>재생되는 소리는 Web Audio로 합성한 학습용 음원이다.</Note>
+      <Note>재생되는 소리는 Web Audio로 합성한 학습용 음원입니다.</Note>
     </div>
   );
 }

@@ -77,7 +77,7 @@ export function TabView({ phrase, fretboard = true }: { phrase: TabPhrase; fretb
       {fretboard ? (
         <div className="mt-3 max-w-3xl">
           <Fretboard tuning={tuning} frets={Math.max(12, ...phrase.steps.flatMap((s) => s.notes.map((x) => x.f + 2)))} posMarks={posMarks} labels="letter" />
-          <p className="faint mt-1 text-xs">{current ? '노란색: 지금 연주하는 위치' : '회색: 이 패턴에서 쓰는 위치다. 재생하면 현재 위치가 노란색으로 바뀐다.'}</p>
+          <p className="faint mt-1 text-xs">{current ? '노란색: 지금 연주하는 위치' : '회색: 이 패턴에서 쓰는 위치입니다. 재생하면 현재 위치가 노란색으로 바뀝니다.'}</p>
         </div>
       ) : null}
 

@@ -147,29 +147,29 @@ export function analyzeRiff(riff: Riff, rows: RiffRow[]): RiffAnalysis {
   for (const { st } of played) counts.set(st.deg!, (counts.get(st.deg!) ?? 0) + 1);
   const notes = [...counts.entries()].sort((a, b) => a[0] - b[0]).map(([d, count]) => ({ label: rows[d].label, pc: rows[d].pc, count }));
   const lines: string[] = [];
-  if (!played.length) return { notes, lines: ['아직 입력한 음이 없다.'] };
+  if (!played.length) return { notes, lines: ['아직 입력한 음이 없습니다.'] };
 
   const tokens = new Set(played.map(({ st }) => rows[st.deg!].token));
   const rootHits = played.filter(({ st }) => st.deg === 0 || rows[st.deg!].token === '8').length;
-  lines.push(`근음 비중 ${Math.round((rootHits / played.length) * 100)}%이다. 근음이 많을수록 조성의 중심이 뚜렷하다.`);
-  if (tokens.has('b2')) lines.push('♭2를 쓴다. 근음과 반음 차이라 프리지안 계열의 어둡고 긴장된 색이 난다.');
-  if (tokens.has('b5') || tokens.has('#4')) lines.push('♭5(트라이톤)를 쓴다. 근음과 반음 6개 차이로 긴장감이 크다.');
-  if (tokens.has('7') && tokens.has('b3')) lines.push('단3도와 장7도가 함께 있다. 하모닉 마이너의 이끎음(7) 색이 난다.');
-  if (tokens.has('3') && tokens.has('b2')) lines.push('♭2와 장3도가 함께 있다. 프리지안 도미넌트의 증2도 색이 난다.');
+  lines.push(`근음 비중 ${Math.round((rootHits / played.length) * 100)}%입니다. 근음이 많을수록 조성의 중심이 뚜렷합니다.`);
+  if (tokens.has('b2')) lines.push('♭2를 씁니다. 근음과 반음 차이라 프리지안 계열의 어둡고 긴장된 색이 납니다.');
+  if (tokens.has('b5') || tokens.has('#4')) lines.push('♭5(트라이톤)를 씁니다. 근음과 반음 6개 차이로 긴장감이 큽니다.');
+  if (tokens.has('7') && tokens.has('b3')) lines.push('단3도와 장7도가 함께 있습니다. 하모닉 마이너의 이끎음(7) 색이 납니다.');
+  if (tokens.has('3') && tokens.has('b2')) lines.push('♭2와 장3도가 함께 있습니다. 프리지안 도미넌트의 증2도 색이 납니다.');
 
   const powers = played.filter(({ st }) => st.power).length;
-  if (powers) lines.push(`파워코드 ${powers}번이다. 3음이 없어 장, 단을 정하지 않는다.`);
+  if (powers) lines.push(`파워코드 ${powers}번입니다. 3음이 없어 장, 단을 정하지 않습니다.`);
   const pms = played.filter(({ st }) => st.pm).length;
-  if (pms) lines.push(`팜 뮤트 ${Math.round((pms / played.length) * 100)}%이다. 뮤트한 음과 울리는 음의 대비가 강약을 만든다.`);
+  if (pms) lines.push(`팜 뮤트 ${Math.round((pms / played.length) * 100)}%입니다. 뮤트한 음과 울리는 음의 대비가 강약을 만듭니다.`);
 
   const onBeat = played.filter(({ i }) => i % 4 === 0).length;
   const off = played.length - onBeat;
-  lines.push(`박 위의 음 ${onBeat}개, 박 사이의 음 ${off}개.${off > onBeat ? ' 엇박이 많아 싱코페이션 느낌이 난다.' : ''}`);
+  lines.push(`박 위의 음 ${onBeat}개, 박 사이의 음 ${off}개.${off > onBeat ? ' 엇박이 많아 싱코페이션 느낌이 납니다.' : ''}`);
 
   const filled = (i: number) => riff.steps[i] && riff.steps[i].deg !== null;
   let gallops = 0;
   for (let b = 0; b < riff.steps.length; b += 4) if (filled(b) && !filled(b + 1) && filled(b + 2) && filled(b + 3)) gallops++;
-  if (gallops) lines.push(`갤럽 리듬(8분음표 + 16분음표 둘) ${gallops}번이다.`);
+  if (gallops) lines.push(`갤럽 리듬(8분음표 + 16분음표 둘) ${gallops}번입니다.`);
   let run = 1;
   let maxRun = 1;
   for (let i = 1; i < riff.steps.length; i++) {
@@ -179,13 +179,13 @@ export function analyzeRiff(riff: Riff, rows: RiffRow[]): RiffAnalysis {
     else run = 1;
     maxRun = Math.max(maxRun, run);
   }
-  if (maxRun >= 6) lines.push(`같은 음을 16분음표로 ${maxRun}번 연속 친다. 트레몰로 피킹에 가까운 리듬이다.`);
+  if (maxRun >= 6) lines.push(`같은 음을 16분음표로 ${maxRun}번 연속 칩니다. 트레몰로 피킹에 가까운 리듬입니다.`);
   let chrom = 0;
   for (let k = 1; k < played.length; k++) {
     const d = Math.abs(rows[played[k].st.deg!].midi - rows[played[k - 1].st.deg!].midi);
     if (d === 1) chrom++;
   }
-  if (chrom >= 2) lines.push(`반음 이동 ${chrom}번이다. 크로매틱한 움직임이 긴장감을 만든다.`);
+  if (chrom >= 2) lines.push(`반음 이동 ${chrom}번입니다. 크로매틱한 움직임이 긴장감을 만듭니다.`);
   return { notes, lines };
 }
 

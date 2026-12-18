@@ -6,13 +6,13 @@ import { useProgress } from '@/store/progress';
 import { LESSONS } from '@/content/lessons';
 
 const START_QUESTIONS: { q: string; lesson: string }[] = [
-  { q: 'C 코드는 왜 도, 미, 솔일까?', lesson: 'l4-triads' },
-  { q: '장3도와 단3도는 무엇이 다를까?', lesson: 'l2-major-minor-third' },
-  { q: '도, 미, 솔, 시는 왜 C 계열 코드일까?', lesson: 'l5-sevenths' },
-  { q: '코드 이름의 7, 9, 11, 13은 무슨 뜻일까?', lesson: 'l6-extensions' },
-  { q: '왜 파 대신 파#을 쓸까?', lesson: 'l7-sharp11' },
-  { q: '화성학은 무엇을 공부하는 분야일까?', lesson: 'l8-what-is-harmony' },
-  { q: '코드와 코드 사이에는 어떤 관계가 있을까?', lesson: 'l8-functions' },
+  { q: 'C 코드는 왜 도, 미, 솔일까요?', lesson: 'l4-triads' },
+  { q: '장3도와 단3도는 무엇이 다를까요?', lesson: 'l2-major-minor-third' },
+  { q: '도, 미, 솔, 시는 왜 C 계열 코드일까요?', lesson: 'l5-sevenths' },
+  { q: '코드 이름의 7, 9, 11, 13은 무슨 뜻일까요?', lesson: 'l6-extensions' },
+  { q: '왜 파 대신 파#을 쓸까요?', lesson: 'l7-sharp11' },
+  { q: '화성학은 무엇을 공부하는 분야일까요?', lesson: 'l8-what-is-harmony' },
+  { q: '코드와 코드 사이에는 어떤 관계가 있을까요?', lesson: 'l8-functions' },
 ];
 
 export default function HomePage() {

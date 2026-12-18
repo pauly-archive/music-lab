@@ -19,7 +19,7 @@ export default function DrumsPage() {
       <PageHeader title="드럼 기초" desc="드럼 세트의 구성과 기본 리듬, 손 연습인 루디먼트를 듣고 직접 바꿔 봅니다." />
       <GrooveSection />
       <Section title="드럼 세트 구성">
-        <p className="muted mb-2 max-w-3xl text-sm">드럼 세트는 정해진 표준이 없지만, 보통 아래 악기들로 이루어진다.</p>
+        <p className="muted mb-2 max-w-3xl text-sm">드럼 세트는 정해진 표준이 없지만, 보통 아래 악기들로 이루어집니다.</p>
         <table className="table-ml w-full text-sm">
           <tbody>
             {KIT_PIECES.map((k) => (
@@ -98,7 +98,7 @@ function GrooveSection() {
         ) : null}
       </div>
       <div className="mt-3 overflow-x-auto">
-        <table className="text-xs" role="grid" aria-label="드럼 패턴, 칸을 눌러 켜고 끈다">
+        <table className="text-xs" role="grid" aria-label="드럼 패턴, 칸을 눌러 켜고 끕니다">
           <thead>
             <tr>
               <th />
@@ -133,8 +133,8 @@ function GrooveSection() {
           </tbody>
         </table>
       </div>
-      <p className="faint mt-1 text-xs">한 칸은 16분음표이고 숫자는 박이다. 칸을 눌러 켜고 끌 수 있다. 드럼 소리는 브라우저에서 만든 합성음이다.</p>
-      {groove.source ? <Sources items={[groove.source]} note="리듬 패턴은 이 사이트에서 만든 연습용 예제다." /> : null}
+      <p className="faint mt-1 text-xs">한 칸은 16분음표이고 숫자는 박입니다. 칸을 눌러 켜고 끌 수 있습니다. 드럼 소리는 브라우저에서 만든 합성음입니다.</p>
+      {groove.source ? <Sources items={[groove.source]} note="리듬 패턴은 이 사이트에서 만든 연습용 예제입니다." /> : null}
     </Section>
   );
 }
@@ -146,7 +146,7 @@ function RudimentSection() {
   return (
     <Section title="루디먼트">
       <p className="max-w-3xl leading-7">
-        루디먼트는 스틱을 다루는 기본 손동작이다. 타악기 협회인 Percussive Arts Society는 40가지를 국제 스네어 드럼 루디먼트로 정리했다. 그 가운데 세 가지를 스네어 소리로 들어 본다.
+        루디먼트는 스틱을 다루는 기본 손동작입니다. 타악기 협회인 Percussive Arts Society는 40가지를 국제 스네어 드럼 루디먼트로 정리했습니다. 그 가운데 세 가지를 스네어 소리로 들어 봅니다.
       </p>
       <label className="mt-2 flex items-center gap-1 text-sm">
         <span className="muted">BPM</span>
@@ -194,7 +194,7 @@ function RudimentSection() {
           })}
         </tbody>
       </table>
-      <p className="faint mt-1 text-xs">R은 오른손, L은 왼손이다. 강세 표시가 있는 음은 세게 친다.</p>
+      <p className="faint mt-1 text-xs">R은 오른손, L은 왼손입니다. 강세 표시가 있는 음은 세게 칩니다.</p>
       <Sources items={[SOURCES.rudiment]} />
     </Section>
   );

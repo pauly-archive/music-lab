@@ -55,7 +55,7 @@ export default function MyLearningPage() {
   const current = (TABS.some((t) => t.value === tab) ? tab : 'progress') as Tab;
   return (
     <div>
-      <PageHeader title="내 학습" desc="학습 기록은 이 브라우저에 저장된다. 구글 계정으로 로그인하면 다른 기기와 자동으로 동기화된다." />
+      <PageHeader title="내 학습" desc="학습 기록은 이 브라우저에 저장됩니다. 구글 계정으로 로그인하면 다른 기기와 자동으로 동기화됩니다." />
       <Tabs value={current} onChange={(v) => navigate(`/my/${v}`)} tabs={TABS} />
       {current === 'progress' ? <ProgressTab /> : null}
       {current === 'favorites' ? <FavoritesTab /> : null}
@@ -142,7 +142,7 @@ function ProgressTab() {
 
 function FavoritesTab() {
   const { favorites, toggleFavorite } = useProgress();
-  if (!favorites.length) return <p className="faint text-sm">즐겨찾기가 없습니다. 레슨, 코드, 용어 화면의 즐겨찾기 버튼으로 추가할 수 있다.</p>;
+  if (!favorites.length) return <p className="faint text-sm">즐겨찾기가 없습니다. 레슨, 코드, 용어 화면의 즐겨찾기 버튼으로 추가할 수 있습니다.</p>;
   return (
     <table className="table-ml">
       <thead>
@@ -226,7 +226,7 @@ function ProgressionsTab() {
   if (!progressions.length)
     return (
       <p className="faint text-sm">
-        저장한 진행이 없습니다. <Link to="/lab/progression" className="link">코드 진행 실험실</Link>에서 저장할 수 있다.
+        저장한 진행이 없습니다. <Link to="/lab/progression" className="link">코드 진행 실험실</Link>에서 저장할 수 있습니다.
       </p>
     );
   return (
@@ -269,7 +269,7 @@ function ProgressionsTab() {
 }
 
 const PIANO_LABEL: Record<PianoSampleState, string> = {
-  idle: '소리를 한 번 내면 녹음 샘플을 불러온다',
+  idle: '소리를 한 번 내면 녹음 샘플을 불러옵니다',
   loading: '녹음 샘플을 불러오는 동안 합성 피아노로 재생',
   ready: '그랜드 피아노 녹음 샘플',
   failed: '샘플을 불러오지 못해 합성 피아노로 재생',
@@ -392,7 +392,7 @@ function SettingsTab() {
       </section>
       <section className="space-y-3">
         <h2 className="h2">데이터</h2>
-        <Note>기록은 이 브라우저에 저장된다. 구글 계정으로 로그인하지 않으면 브라우저 데이터를 지울 때 사라지고 다른 기기와 동기화되지 않는다. 로그인하지 않고 옮기려면 JSON 파일로 내보낸 뒤 가져오기를 쓴다.</Note>
+        <Note>기록은 이 브라우저에 저장됩니다. 구글 계정으로 로그인하지 않으면 브라우저 데이터를 지울 때 사라지고 다른 기기와 동기화되지 않습니다. 로그인하지 않고 옮기려면 JSON 파일로 내보낸 뒤 가져오기를 씁니다.</Note>
         <div className="flex flex-wrap gap-2">
           <button className="btn" onClick={exportJson}>
             JSON 내보내기

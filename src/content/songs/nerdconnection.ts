@@ -26,10 +26,10 @@ export const NERDCONNECTION: Artist = {
       key: 'D',
       mode: 'major',
       bpm: 130,
-      bpmNote: `SongBPM 값은 130이다. ${AUTO_BPM}`,
+      bpmNote: `SongBPM 값은 130입니다. ${AUTO_BPM}`,
       keyNote: 'Ultimate Guitar 채보(카포 2, C 모양)와 SongBPM 모두 D',
-      capo: '출처 채보는 2프렛에 카포를 끼우고 C 모양으로 친다. 여기서는 실제로 소리 나는 D 장조로 옮겨 적었다. 카포 2를 고르면 채보의 모양이 보인다.',
-      dataNote: 'Ultimate Guitar 사용자 채보(투표 20개)를 실제 음높이로 옮겼다. 채보가 한 줄에 네 마디씩 적어 코드 하나를 한 마디로 재생한다.',
+      capo: '출처 채보는 2프렛에 카포를 끼우고 C 모양으로 칩니다. 여기서는 실제로 소리 나는 D 장조로 옮겨 적었습니다. 카포 2를 고르면 채보의 모양이 보입니다.',
+      dataNote: 'Ultimate Guitar 사용자 채보(투표 20개)를 실제 음높이로 옮겼습니다. 채보가 한 줄에 네 마디씩 적어 코드 하나를 한 마디로 재생합니다.',
       sections: [
         {
           name: '1절과 후렴',
@@ -72,9 +72,9 @@ export const NERDCONNECTION: Artist = {
       key: 'A',
       mode: 'major',
       bpm: 138,
-      bpmNote: `SongBPM 값은 138이다. ${AUTO_BPM}`,
+      bpmNote: `SongBPM 값은 138입니다. ${AUTO_BPM}`,
       keyNote: 'Ultimate Guitar 채보와 SongBPM 모두 A',
-      dataNote: 'Ultimate Guitar 사용자 채보(투표 3개)를 옮겼다. 마디 길이가 출처에 없어 코드 하나를 한 마디로 재생한다. 채보 후반에 다른 조로 옮겨 가는 간주와 후주는 싣지 않았다.',
+      dataNote: 'Ultimate Guitar 사용자 채보(투표 3개)를 옮겼습니다. 마디 길이가 출처에 없어 코드 하나를 한 마디로 재생합니다. 채보 후반에 다른 조로 옮겨 가는 간주와 후주는 싣지 않았습니다.',
       sections: [
         {
           name: '전주',

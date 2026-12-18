@@ -353,10 +353,10 @@ function SongDetail({ song }: { song: Song }) {
         <p className="faint mt-2 text-xs">세로선 하나는 채보의 한 줄입니다. 채보에 코드 길이가 없어서, 재생은 줄에 코드가 하나면 4박, 여럿이면 코드마다 2박으로 맞췄습니다.</p>
         <More summary="도수와 로마 숫자 읽는 법">
           <ul className="list-disc space-y-1 pl-5 text-sm">
-            <li>도수는 코드의 근음이 그 조의 으뜸음에서 몇 번째 음인지를 나타낸다. F 장조라면 F가 1도, Bb이 4도, C가 5도다.</li>
-            <li>조 안에서 자연스럽게 나오는 화음은 도수만 적었다. 조 안의 음만으로는 만들 수 없는 화음은 장화음, 단화음 같은 성질과 함께 조 밖이라고 적었다.</li>
-            <li>로마 숫자는 같은 내용을 대문자(장화음)와 소문자(단화음)로 적는 방식이다. V/V는 5도 화음으로 향하는 딸림화음, iv는 4도 단화음이라는 뜻이다.</li>
-            <li>조를 옮기면 코드 이름은 바뀌어도 도수는 그대로다. 그래서 도수로 보면 어느 조에서든 같은 진행으로 읽힌다.</li>
+            <li>도수는 코드의 근음이 그 조의 으뜸음에서 몇 번째 음인지를 나타냅니다. F 장조라면 F가 1도, Bb이 4도, C가 5도입니다.</li>
+            <li>조 안에서 자연스럽게 나오는 화음은 도수만 적었습니다. 조 안의 음만으로는 만들 수 없는 화음은 장화음, 단화음 같은 성질과 함께 조 밖이라고 적었습니다.</li>
+            <li>로마 숫자는 같은 내용을 대문자(장화음)와 소문자(단화음)로 적는 방식입니다. V/V는 5도 화음으로 향하는 딸림화음, iv는 4도 단화음이라는 뜻입니다.</li>
+            <li>조를 옮기면 코드 이름은 바뀌어도 도수는 그대로입니다. 그래서 도수로 보면 어느 조에서든 같은 진행으로 읽힙니다.</li>
           </ul>
         </More>
       </Section>
@@ -387,12 +387,12 @@ function SongDetail({ song }: { song: Song }) {
         <More summary="분석에 쓴 용어">
           <ul className="list-disc space-y-1 pl-5 text-sm">
             <li>
-              <TextLink to="/library/dictionary/secondary-dominant">세컨더리 도미넌트</TextLink>: 조 안의 다른 화음을 잠깐 으뜸음처럼 만드는 딸림화음이다.
+              <TextLink to="/library/dictionary/secondary-dominant">세컨더리 도미넌트</TextLink>: 조 안의 다른 화음을 잠깐 으뜸음처럼 만드는 딸림화음입니다.
             </li>
             <li>
-              <TextLink to="/library/dictionary/borrowed-chord">차용화음</TextLink>: 같은 으뜸음의 다른 조, 주로 단조에서 빌려 온 화음이다.
+              <TextLink to="/library/dictionary/borrowed-chord">차용화음</TextLink>: 같은 으뜸음의 다른 조, 주로 단조에서 빌려 온 화음입니다.
             </li>
-            <li>로마 숫자는 대문자가 장화음, 소문자가 단화음이다. 내슈빌 넘버는 단화음에 - 를 붙인다.</li>
+            <li>로마 숫자는 대문자가 장화음, 소문자가 단화음입니다. 내슈빌 넘버는 단화음에 - 를 붙입니다.</li>
           </ul>
         </More>
       </Section>

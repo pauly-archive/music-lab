@@ -169,3 +169,22 @@ describe('콘텐츠 문장', () => {
     expect(bad).toEqual([]);
   });
 });
+
+describe('화면 문장의 말투', () => {
+  // 화면에 보이는 문장은 합니다체로 쓴다. 주석 줄은 검사하지 않는다.
+  const files = import.meta.glob(['/src/**/*.{ts,tsx}', '!/src/tests/**'], { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+  const PLAIN = /(?<![가-힣])[가-힣]*[가-힣]다(?=[.'"`<]|$)/u;
+  const ALLOWED = new Set(['바다', '니다']);
+  it('반말로 끝나는 문장이 없다', () => {
+    const bad: string[] = [];
+    for (const [path, src] of Object.entries(files)) {
+      src.split('\n').forEach((line, i) => {
+        const t = line.trim();
+        if (t.startsWith('//') || t.startsWith('/*') || t.startsWith('*') || t.startsWith('words:')) return;
+        const m = t.match(new RegExp(PLAIN.source, 'gu')) ?? [];
+        for (const w of m) if (!w.endsWith('니다') && !ALLOWED.has(w)) bad.push(`${path}:${i + 1} ${w}`);
+      });
+    }
+    expect(bad).toEqual([]);
+  });
+});

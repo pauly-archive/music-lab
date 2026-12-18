@@ -129,7 +129,7 @@ export default function BassPage() {
         <div className="mt-3 max-w-3xl">
           <Fretboard tuning={TUNING} frets={12} posMarks={posMarks} labels="letter" ariaLabel="베이스 지판" />
           <p className="faint mt-1 text-xs">
-            {current ? '노란색: 지금 치는 위치' : '빨간색은 각 마디의 근음, 회색은 패턴에 나오는 다른 음이다. 재생하면 지금 치는 위치가 노란색으로 바뀐다.'}
+            {current ? '노란색: 지금 치는 위치' : '빨간색은 각 마디의 근음, 회색은 패턴에 나오는 다른 음입니다. 재생하면 지금 치는 위치가 노란색으로 바뀝니다.'}
           </p>
         </div>
         <More summary="이 패턴의 음 목록">
@@ -157,7 +157,7 @@ export default function BassPage() {
 
       <Section title="베이스가 하는 일">
         <p className="max-w-3xl leading-7">
-          밴드에서 반주의 리듬, 화성, 박을 받치는 악기들을 리듬 섹션이라고 부르며, 그 중심은 보통 드럼과 베이스다. 팝, 록, 재즈 밴드의 리듬 섹션은 대개 드러머, 베이스 연주자, 그리고 기타나 건반 같은 화음 악기 연주자로 이루어진다.
+          밴드에서 반주의 리듬, 화성, 박을 받치는 악기들을 리듬 섹션이라고 부르며, 그 중심은 보통 드럼과 베이스입니다. 팝, 록, 재즈 밴드의 리듬 섹션은 대개 드러머, 베이스 연주자, 그리고 기타나 건반 같은 화음 악기 연주자로 이루어집니다.
         </p>
         <Sources items={[SOURCES.rhythmSection]} />
       </Section>
@@ -171,7 +171,7 @@ export default function BassPage() {
             </span>,
           ])}
         />
-        <p className="muted mt-2 max-w-3xl text-sm">4현 일렉트릭 베이스의 표준 스케일 길이는 34인치(약 86cm)로, 기타보다 넥이 길다.</p>
+        <p className="muted mt-2 max-w-3xl text-sm">4현 일렉트릭 베이스의 표준 스케일 길이는 34인치(약 86cm)로, 기타보다 넥이 깁니다.</p>
         <Sources items={[SOURCES.bass]} />
       </Section>
 
@@ -191,7 +191,7 @@ export default function BassPage() {
 
       <Section title="워킹 베이스">
         <p className="max-w-3xl leading-7">
-          워킹 베이스는 싱코페이션 없이 같은 길이의 음, 대개 4분음표를 고르게 이어 가는 베이스 반주다. 다음 코드의 근음을 향해 음계를 따라 한 걸음씩 움직이는 경우가 많고, 재즈와 블루스에서 가장 흔히 쓴다.
+          워킹 베이스는 싱코페이션 없이 같은 길이의 음, 대개 4분음표를 고르게 이어 가는 베이스 반주입니다. 다음 코드의 근음을 향해 음계를 따라 한 걸음씩 움직이는 경우가 많고, 재즈와 블루스에서 가장 흔히 씁니다.
         </p>
         <div className="mt-2">
           <TagList>
@@ -200,7 +200,7 @@ export default function BassPage() {
             <Tag tone="sand">재즈, 블루스</Tag>
           </TagList>
         </div>
-        <Sources items={[SOURCES.bassline]} note="베이스 라인과 코드 진행은 이 사이트에서 만든 연습용 예제다. 베이스는 FluidR3_GM 사운드폰트 녹음 샘플, 드럼은 합성음이다." />
+        <Sources items={[SOURCES.bassline]} note="베이스 라인과 코드 진행은 이 사이트에서 만든 연습용 예제입니다. 베이스는 FluidR3_GM 사운드폰트 녹음 샘플, 드럼은 합성음입니다." />
       </Section>
     </div>
   );

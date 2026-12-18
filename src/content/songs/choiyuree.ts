@@ -27,9 +27,9 @@ export const CHOIYUREE: Artist = {
       key: 'D',
       mode: 'major',
       bpm: 114,
-      bpmNote: `SongBPM 값은 114이다. ${AUTO_BPM}`,
+      bpmNote: `SongBPM 값은 114입니다. ${AUTO_BPM}`,
       keyNote: 'Ultimate Guitar 채보와 SongBPM 모두 D',
-      dataNote: 'Ultimate Guitar 사용자 채보를 옮겼다. 투표가 아직 없는 채보라 실제 음원과 다를 수 있다. 마디 길이가 출처에 없어 코드 하나를 한 마디로 재생한다.',
+      dataNote: 'Ultimate Guitar 사용자 채보를 옮겼습니다. 투표가 아직 없는 채보라 실제 음원과 다를 수 있습니다. 마디 길이가 출처에 없어 코드 하나를 한 마디로 재생합니다.',
       sections: [
         {
           name: '1절',
@@ -82,10 +82,10 @@ export const CHOIYUREE: Artist = {
       key: 'Db',
       mode: 'major',
       bpm: 44,
-      bpmNote: `SongBPM 값은 44이다. ${AUTO_BPM}`,
+      bpmNote: `SongBPM 값은 44입니다. ${AUTO_BPM}`,
       keyNote: 'Ultimate Guitar 채보는 Db, SongBPM은 C#/Db로 같은 조',
       dataNote:
-        'Ultimate Guitar 사용자 채보를 옮겼다. 투표가 아직 없는 채보라 실제 음원과 다를 수 있다. 마디 길이가 출처에 없어 코드 하나를 한 마디로 재생한다. 채보의 B는 Db 장조에 맞게 Cb으로 적었다.',
+        'Ultimate Guitar 사용자 채보를 옮겼습니다. 투표가 아직 없는 채보라 실제 음원과 다를 수 있습니다. 마디 길이가 출처에 없어 코드 하나를 한 마디로 재생합니다. 채보의 B는 Db 장조에 맞게 Cb으로 적었습니다.',
       sections: [
         { name: '전주', bars: [['Db'], ['Gb'], ['Bbm'], ['Ab'], ['Gb']] },
         {

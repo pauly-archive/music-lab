@@ -15,7 +15,7 @@ export const CURRICULUM: Level[] = [
   {
     level: 1,
     title: '음악 기초',
-    goal: '음의 이름과 높이, 반음과 온음, 임시표를 이해하고 건반에서 찾을 수 있다.',
+    goal: '음의 이름과 높이, 반음과 온음, 임시표를 이해하고 건반에서 찾을 수 있습니다.',
     topics: [
       '음이름',
       '계이름',
@@ -38,7 +38,7 @@ export const CURRICULUM: Level[] = [
   {
     level: 2,
     title: '음정 (Interval)',
-    goal: '두 음 사이의 거리를 도수와 성질로 정확히 부를 수 있다.',
+    goal: '두 음 사이의 거리를 도수와 성질로 정확히 부를 수 있습니다.',
     topics: [
       '1도부터 15도 이상의 음정',
       '단음정과 복음정',
@@ -60,7 +60,7 @@ export const CURRICULUM: Level[] = [
   {
     level: 3,
     title: '음계 (Scale)',
-    goal: '주요 음계의 공식과 특징을 알고 음계에서 코드를 만들 수 있다.',
+    goal: '주요 음계의 공식과 특징을 알고 음계에서 코드를 만들 수 있습니다.',
     topics: [
       '장음계',
       '자연단음계',
@@ -84,7 +84,7 @@ export const CURRICULUM: Level[] = [
   {
     level: 4,
     title: '기본 화음',
-    goal: '3도 쌓기로 3화음을 만들고 장, 단, 증, 감 화음을 구분한다.',
+    goal: '3도 쌓기로 3화음을 만들고 장, 단, 증, 감 화음을 구분합니다.',
     topics: [
       '3화음의 개념',
       '3도 쌓기',
@@ -107,7 +107,7 @@ export const CURRICULUM: Level[] = [
   {
     level: 5,
     title: '7화음',
-    goal: '7화음 7종의 공식을 알고 C, C7, Cm7, Cmaj7 의 차이를 소리로 구분한다.',
+    goal: '7화음 7종의 공식을 알고 C, C7, Cm7, Cmaj7 의 차이를 소리로 구분합니다.',
     topics: [
       'Major 7th',
       'Dominant 7th',
@@ -125,7 +125,7 @@ export const CURRICULUM: Level[] = [
   {
     level: 6,
     title: '확장 화음',
-    goal: '9, 11, 13 화음의 구성 원리와 실제 보이싱의 차이를 이해한다.',
+    goal: '9, 11, 13 화음의 구성 원리와 실제 보이싱의 차이를 이해합니다.',
     topics: [
       '6th',
       '9th',
@@ -144,7 +144,7 @@ export const CURRICULUM: Level[] = [
   {
     level: 7,
     title: '텐션과 변형 화음',
-    goal: '텐션과 음계의 관계를 알고 #11, b9, #9 등의 소리 변화를 비교한다.',
+    goal: '텐션과 음계의 관계를 알고 #11, b9, #9 등의 소리 변화를 비교합니다.',
     topics: [
       'b9',
       '#9',
@@ -164,7 +164,7 @@ export const CURRICULUM: Level[] = [
   {
     level: 8,
     title: '화성학 기초',
-    goal: '조성 안에서 코드의 기능과 종지를 이해하고 로마 숫자로 분석한다.',
+    goal: '조성 안에서 코드의 기능과 종지를 이해하고 로마 숫자로 분석합니다.',
     topics: [
       '조성',
       '조표',
@@ -195,7 +195,7 @@ export const CURRICULUM: Level[] = [
   {
     level: 9,
     title: '코드 진행',
-    goal: '대표 코드 진행을 듣고 분석하며 다른 조로 옮길 수 있다.',
+    goal: '대표 코드 진행을 듣고 분석하며 다른 조로 옮길 수 있습니다.',
     topics: [
       'I-IV-V-I',
       'I-V-vi-IV',
@@ -216,7 +216,7 @@ export const CURRICULUM: Level[] = [
   {
     level: 10,
     title: '고급 화성학',
-    goal: '부속화음, 차용화음, 대리화음과 재즈 보이싱 기법을 이해한다.',
+    goal: '부속화음, 차용화음, 대리화음과 재즈 보이싱 기법을 이해합니다.',
     topics: [
       'Secondary Dominant',
       'Secondary Leading-tone Chord',
@@ -242,7 +242,7 @@ export const CURRICULUM: Level[] = [
   {
     level: 11,
     title: '리듬과 악보',
-    goal: '음표와 박자를 읽고 메트로놈에 맞춰 리듬을 셀 수 있다.',
+    goal: '음표와 박자를 읽고 메트로놈에 맞춰 리듬을 셀 수 있습니다.',
     topics: [
       '음표 종류',
       '쉼표',
@@ -266,7 +266,7 @@ export const CURRICULUM: Level[] = [
   {
     level: 12,
     title: '실전 응용',
-    goal: '귀로 듣고 분석하며 간단한 진행과 선율을 만든다.',
+    goal: '귀로 듣고 분석하며 간단한 진행과 선율을 만듭니다.',
     topics: [
       '청음 훈련',
       '코드 듣고 맞히기',

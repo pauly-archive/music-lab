@@ -33,7 +33,7 @@ const SONGS: Song[] = [
     bpm: 80,
     bpmNote: 'Shazam 80, Chordify 81',
     keyNote: 'Ultimate Guitar와 Chordify 모두 F',
-    dataNote: 'Ultimate Guitar에 올라온 사용자 채보 하나(투표 6개)를 옮겼다. 다른 공개 채보가 없어 교차 확인하지 못했으므로 실제 음원과 다를 수 있다.',
+    dataNote: 'Ultimate Guitar에 올라온 사용자 채보 하나(투표 6개)를 옮겼습니다. 다른 공개 채보가 없어 교차 확인하지 못했으므로 실제 음원과 다를 수 있습니다.',
     sections: [
       { name: '전주', words: [null, '얼어붙~', null, '말', '근거가', null], cue: '얼어붙은 마음에', bars: [['F'], ['F'], ['G'], ['Am'], ['Bb', 'C']] },
       { name: '후렴 직전', words: ['바삐', null, '봄', '이번엔', null], cue: '바삐 오가던', bars: [['F'], ['G'], ['Am'], ['Bb', 'C']] },
@@ -43,9 +43,9 @@ const SONGS: Song[] = [
         name: '마지막 후렴', words: ['아슬히', null, '피울', null, '이', null, null, '선물할~', null], cue: '아슬히 고개',
         key: 'F#',
         bars: [['F#', 'A#m'], ['B', 'Bm'], ['F#', 'A#m', 'A#7'], ['B', 'Bm']],
-        note: '출처는 Gb, Bbm, B, Bm, Bb7처럼 두 표기를 섞어 적었다. 같은 음이므로 여기서는 F# 장조 표기로 통일했다.',
+        note: '출처는 Gb, Bbm, B, Bm, Bb7처럼 두 표기를 섞어 적었습니다. 같은 음이므로 여기서는 F# 장조 표기로 통일했습니다.',
       },
-      { name: '후주', words: ['시들', '돌아봐~'], cue: '이 벅찬', key: 'F#', bars: [['B'], ['Bm']], note: '출처 채보는 IV에서 iv로 바뀌며 끝난다.' },
+      { name: '후주', words: ['시들', '돌아봐~'], cue: '이 벅찬', key: 'F#', bars: [['B'], ['Bm']], note: '출처 채보는 IV에서 iv로 바뀌며 끝납니다.' },
     ],
     points: [
       {
@@ -88,7 +88,7 @@ const SONGS: Song[] = [
     bpmNote: 'Shazam 93, ChordU 93.2, Chordify 94',
     keyNote: 'Chordify와 UkuTabs 모두 G',
     dataNote:
-      'Ultimate Guitar 사용자 채보(투표 27개)의 구간 이름과 코드를 옮겼다. UkuTabs도 같은 자리에 B7을 적는다. 채보의 한 줄을 한 마디로 보되 1절 끝의 일곱 코드 줄은 다른 줄과 같은 모양으로 둘로 나누었고, 한 줄로만 적힌 간주와 반복되는 마지막 후렴은 줄였다.',
+      'Ultimate Guitar 사용자 채보(투표 27개)의 구간 이름과 코드를 옮겼습니다. UkuTabs도 같은 자리에 B7을 적습니다. 채보의 한 줄을 한 마디로 보되 1절 끝의 일곱 코드 줄은 다른 줄과 같은 모양으로 둘로 나누었고, 한 줄로만 적힌 간주와 반복되는 마지막 후렴은 줄였습니다.',
     sections: [
       { name: '1절', words: ['영원을', '꿈꾸던', null, '슬퍼하~', '날까지~', null, '오늘의', '나에게', '피하지', '자라난', '무던함~', null, null], cue: '영원을 꿈꾸던', bars: [['G', 'B7', 'Em'], ['C', 'D', 'G'], ['G', 'B7', 'Em', 'B7'], ['C', 'D', 'G']] },
       { name: '후렴', words: ['그곳의', '울었는~', null, '이곳의', '알기에', '후회로', '유리잔~', null, null, '아아아', '뭐가', '났길래', null, '그토록', '휘몰아~', null, '그럼에~', '불구하~', '용서하~', null, '사랑하~', '거야', null], cue: '그곳의 나는', bars: [['B7', 'Em', 'B7'], ['B7', 'Em'], ['B7', 'Em', 'C', 'D'], ['G', 'B7', 'Em', 'G7'], ['C', 'D', 'G'], ['G', 'B7', 'Em', 'B7'], ['C', 'D', 'G']] },
@@ -134,10 +134,10 @@ const SONGS: Song[] = [
     key: 'A',
     mode: 'major',
     bpm: null,
-    bpmNote: '확인된 템포 자료가 없어 재생은 연습용 템포를 쓴다',
+    bpmNote: '확인된 템포 자료가 없어 재생은 연습용 템포를 씁니다',
     keyNote: 'Ultimate Guitar, UkuTabs, 악보바다 모두 A',
-    capo: '출처 채보는 2프렛에 카포를 끼우고 G 모양으로 친다. 여기서는 실제로 소리 나는 A 장조로 옮겨 적었다.',
-    dataNote: 'Ultimate Guitar 사용자 채보를 실제 음높이로 옮겼다. UkuTabs의 코드 목록과 일치한다. 채보에 1절, 후렴 같은 구간 이름이 없어서, 곡 안의 위치에 따라 앞부분, 중간 부분, 뒷부분, 끝으로 나누었다.',
+    capo: '출처 채보는 2프렛에 카포를 끼우고 G 모양으로 칩니다. 여기서는 실제로 소리 나는 A 장조로 옮겨 적었습니다.',
+    dataNote: 'Ultimate Guitar 사용자 채보를 실제 음높이로 옮겼습니다. UkuTabs의 코드 목록과 일치합니다. 채보에 1절, 후렴 같은 구간 이름이 없어서, 곡 안의 위치에 따라 앞부분, 중간 부분, 뒷부분, 끝으로 나누었습니다.',
     sections: [
       { name: '앞부분', words: ['검은', '눈동자~', '사각지~', null, '겨울', '파라다~'], cue: '검은 눈동자의', bars: [['A', 'Amaj7', 'F#sus4', 'F#'], ['Bm7'], ['E']] },
       { name: '중간 부분', words: ['앞서가~', null, '머리가', null, null, '간지럽~', '내일이'], bars: [['D', 'E', 'A', 'G', 'F#'], ['Bm7'], ['Dm7']] },

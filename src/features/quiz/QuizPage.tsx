@@ -42,7 +42,7 @@ export default function QuizPage() {
 
   return (
     <div className="max-w-3xl">
-      <PageHeader title="이론 퀴즈" desc={`문제는 이론 엔진이 매번 새로 만든다. 레슨 문제 ${LESSON_BANK.length}개도 함께 풀 수 있다.`} />
+      <PageHeader title="이론 퀴즈" desc={`문제는 이론 엔진이 매번 새로 만듭니다. 레슨 문제 ${LESSON_BANK.length}개도 함께 풀 수 있습니다.`} />
       <Field label="문제 종류">
         <Segmented
           size="sm"
