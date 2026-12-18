@@ -7,8 +7,63 @@
  */
 import type { ReactNode } from 'react';
 import type { DrumPart } from '@/content/rhythm-section';
+import type { DrumPattern } from '@/engine/theory/riff';
 
 type Id = DrumPart['id'];
+
+/** 치는 손발. 오른손잡이 기본 자세를 따른다 */
+export type Limb = 'rh' | 'lh' | 'rf' | 'lf';
+export interface Strike {
+  id: Id;
+  limb: Limb;
+  accent?: boolean;
+}
+
+export const LIMB: Record<Limb, { name: string; color: string }> = {
+  rh: { name: '오른손', color: 'var(--tag-sky-fg)' },
+  lh: { name: '왼손', color: 'var(--tag-clay-fg)' },
+  rf: { name: '오른발', color: 'var(--tag-sage-fg)' },
+  lf: { name: '왼발', color: 'var(--tag-sand-fg)' },
+};
+
+/**
+ * 리듬 표의 step 번째 칸을 칠 때 어느 손발로 어느 부품을 치는지.
+ * 오른손은 하이햇, 왼손은 스네어, 오른발은 킥 페달을 맡는 오른손잡이 기본 자세다.
+ * twoFeet 이면 더블 페달처럼 킥을 칠 때마다 오른발과 왼발을 번갈아 쓴다.
+ */
+export function grooveStrikes(p: DrumPattern, step: number | null, opt: { twoFeet?: boolean } = {}): Strike[] {
+  if (step === null || step < 0) return [];
+  const out: Strike[] = [];
+  if (p.hat[step]) out.push({ id: 'hihat', limb: 'rh' });
+  if (p.snare[step]) out.push({ id: 'snare', limb: 'lh' });
+  if (p.kick[step]) {
+    const nth = p.kick.slice(0, step).filter(Boolean).length;
+    out.push({ id: 'kick-pedal', limb: opt.twoFeet && nth % 2 === 1 ? 'lf' : 'rf' });
+  }
+  return out;
+}
+
+/** 루디먼트 손 순서의 step 번째 타. R은 오른손, L은 왼손, > 는 강세 */
+export function stickingStrike(sticking: string, step: number | null): Strike[] {
+  if (step === null || step < 0) return [];
+  const s = sticking.split(/\s+/)[step];
+  if (!s) return [];
+  return [{ id: 'snare', limb: s.startsWith('R') ? 'rh' : 'lh', accent: s.includes('>') }];
+}
+
+/** 손발 색 설명 */
+export function LimbLegend({ limbs = ['rh', 'lh', 'rf', 'lf'] }: { limbs?: Limb[] }) {
+  return (
+    <ul className="flex flex-wrap gap-x-3 gap-y-1 text-xs">
+      {limbs.map((l) => (
+        <li key={l} className="inline-flex items-center gap-1">
+          <span aria-hidden className="inline-block h-3 w-3 rounded-sm" style={{ background: LIMB[l].color }} />
+          {LIMB[l].name}
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 const NUM: Record<Id, number> = {
   crash: 1,
@@ -25,20 +80,32 @@ const NUM: Record<Id, number> = {
 
 export const DRUM_NUMBER = NUM;
 
-/** 손 표시를 띄울 자리 */
-const NOTE_AT: Partial<Record<Id, [number, number]>> = { snare: [175, 214] };
+/** 손발 표시를 띄울 자리 */
+const NOTE_AT: Record<Id, [number, number]> = {
+  snare: [175, 214],
+  hihat: [92, 160],
+  'hihat-pedal': [120, 334],
+  'kick-pedal': [238, 338],
+  kick: [300, 236],
+  crash: [222, 46],
+  ride: [470, 66],
+  'tom-high': [263, 126],
+  'tom-mid': [342, 120],
+  'tom-floor': [470, 200],
+};
 
 interface Ctx {
   selected?: Id | null;
   onPick?: (id: Id) => void;
   names: Record<Id, string>;
   hits?: ReadonlySet<Id>;
+  colors?: Partial<Record<Id, string>>;
 }
 
-function PartBox({ id, children, lx, ly, selected, onPick, names, hits }: Ctx & { id: Id; children: ReactNode; lx: number; ly: number }) {
+function PartBox({ id, children, lx, ly, selected, onPick, names, hits, colors }: Ctx & { id: Id; children: ReactNode; lx: number; ly: number }) {
   const on = id === selected;
-  const hit = hits?.has(id) ?? false;
-  const mark = hit ? 'var(--playing)' : on ? 'var(--accent)' : null;
+  const hit = (hits?.has(id) ?? false) || !!colors?.[id];
+  const mark = colors?.[id] ?? (hit ? 'var(--playing)' : on ? 'var(--accent)' : null);
   const label = (
     <>
       {children}
@@ -69,16 +136,22 @@ function PartBox({ id, children, lx, ly, selected, onPick, names, hits }: Ctx & 
   );
 }
 
-export function DrumKit({ selected = null, onPick, names, hits, note, label }: Ctx & { note?: { id: Id; text: string } | null; label?: string }) {
-  const isHit = (id: Id) => hits?.has(id) ?? false;
-  const stroke = (id: Id) => (isHit(id) ? 'var(--playing)' : id === selected ? 'var(--accent)' : 'var(--fg-muted)');
-  const fill = (id: Id) => (isHit(id) ? 'var(--playing)' : id === selected ? 'var(--accent-soft)' : 'var(--bg-subtle)');
+export function DrumKit({ selected = null, onPick, names, hits, strikes, label }: Ctx & { strikes?: Strike[]; label?: string }) {
+  const colors: Partial<Record<Id, string>> = {};
+  for (const st of strikes ?? []) {
+    colors[st.id] = LIMB[st.limb].color;
+    if (st.id === 'kick-pedal') colors.kick = LIMB[st.limb].color;
+    if (st.id === 'hihat-pedal') colors.hihat ??= LIMB[st.limb].color;
+  }
+  const hitColor = (id: Id) => colors[id] ?? (hits?.has(id) ? 'var(--playing)' : null);
+  const isHit = (id: Id) => hitColor(id) !== null;
+  const stroke = (id: Id) => hitColor(id) ?? (id === selected ? 'var(--accent)' : 'var(--fg-muted)');
+  const fill = (id: Id) => hitColor(id) ?? (id === selected ? 'var(--accent-soft)' : 'var(--bg-subtle)');
   const width = (id: Id) => (isHit(id) || id === selected ? 2.5 : 1.5);
-  const paint = (id: Id) => ({ fill: fill(id), fillOpacity: isHit(id) ? 0.55 : 1, stroke: stroke(id), strokeWidth: width(id) });
+  const paint = (id: Id) => ({ fill: fill(id), fillOpacity: isHit(id) ? 0.45 : 1, stroke: stroke(id), strokeWidth: width(id) });
   const stand = 'var(--border-strong)';
 
-  const ctx = { selected, onPick, names, hits };
-  const noteAt = note ? NOTE_AT[note.id] : undefined;
+  const ctx = { selected, onPick, names, hits, colors };
 
   return (
     <svg viewBox="0 0 600 400" className="w-full" role="group" aria-label={label ?? '드럼 세트 그림'}>
@@ -147,14 +220,19 @@ export function DrumKit({ selected = null, onPick, names, hits, note, label }: C
         <rect x={420} y={222} width={100} height={96} {...paint('tom-floor')} />
         <ellipse cx={470} cy={222} rx={50} ry={10} {...paint('tom-floor')} />
       </PartBox>
-      {noteAt && note ? (
-        <g aria-live="polite">
-          <rect x={noteAt[0] - 34} y={noteAt[1] - 16} width={68} height={24} rx={12} fill="var(--playing)" />
-          <text x={noteAt[0]} y={noteAt[1]} textAnchor="middle" fontSize={13} fontWeight={700} fill="var(--accent-fg)">
-            {note.text}
-          </text>
-        </g>
-      ) : null}
+      {(strikes ?? []).map((st) => {
+        const [x, y] = NOTE_AT[st.id];
+        const text = st.accent ? `${LIMB[st.limb].name} 세게` : LIMB[st.limb].name;
+        const w = st.accent ? 124 : 84;
+        return (
+          <g key={st.id}>
+            <rect x={x - w / 2} y={y - 24} width={w} height={32} rx={16} fill={LIMB[st.limb].color} stroke="var(--bg)" strokeWidth={2} />
+            <text x={x} y={y - 2} textAnchor="middle" fontSize={18} fontWeight={700} fill="var(--bg)">
+              {text}
+            </text>
+          </g>
+        );
+      })}
     </svg>
   );
 }

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { BpmInput } from '@/components/BpmInput';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Piano, type KeyMark, type MarkRole } from '@/components/piano/Piano';
 import { RootPicker } from '@/components/music';
@@ -278,9 +279,10 @@ export default function ProgressionLabPage() {
             <Field label="장단조">
               <Segmented value={mode} onChange={setMode} options={[{ value: 'major' as const, label: '장조' }, { value: 'minor' as const, label: '단조' }]} />
             </Field>
-            <Field label={`템포 ${bpm} BPM`}>
-              <input type="range" min={40} max={200} value={bpm} onChange={(e) => setBpm(Number(e.target.value))} className="w-36" aria-label="템포" />
-            </Field>
+            <div>
+              <span className="label">템포 (BPM)</span>
+              <BpmInput value={bpm} onChange={setBpm} min={40} max={200} />
+            </div>
             <Field label="박자">
               <select className="select" value={meter} onChange={(e) => setMeter(Number(e.target.value))}>
                 <option value={2}>2/4</option>

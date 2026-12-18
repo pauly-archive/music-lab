@@ -5,6 +5,7 @@
  * - 곡 데이터로 만든 화성 테스트
  * 멜로디는 싣지 않고, 가사는 구간 위치를 찾기 위한 첫머리 몇 단어만 보여 준다. 코드 자료의 출처와 신뢰도를 함께 표시한다.
  */
+import { BpmInput } from '@/components/BpmInput';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { KV, More, Note, PageHeader, Section, Segmented, TagList, TextLink, cn } from '@/components/ui';
@@ -358,10 +359,10 @@ function SongDetail({ song }: { song: Song }) {
               <option value="piano">피아노</option>
             </select>
           </label>
-          <label>
+          <div>
             <span className="label">빠르기 (BPM)</span>
-            <input type="number" className="input w-24" min={40} max={200} value={bpm} onChange={(e) => setBpm(Math.max(40, Math.min(200, Number(e.target.value) || bpm)))} />
-          </label>
+            <BpmInput value={bpm} onChange={setBpm} min={40} max={200} />
+          </div>
           {hasBeats ? null : (
             <label>
               <span className="label">코드 길이</span>

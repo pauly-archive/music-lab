@@ -6,6 +6,9 @@
  * - 타브와 지판에 현재 연주 위치를 보여 주고, 리프를 분석한다
  * 프리셋은 직접 만든 학습용 패턴이며 실제 곡의 리프가 아니다.
  */
+import { DrumKit, LimbLegend, grooveStrikes } from '@/components/drums/DrumKit';
+import { DRUM_PARTS } from '@/content/rhythm-section';
+import { BpmInput } from '@/components/BpmInput';
 import { useMemo, useState } from 'react';
 import { More, PageHeader, Section, Segmented, TextLink, cn } from '@/components/ui';
 import { RootPicker } from '@/components/music';
@@ -32,6 +35,7 @@ import { playNotes, usePlayer } from '@/hooks/useAudio';
 import { GuitarToneSelect } from '@/components/guitar/ToneSelect';
 import { useSettings } from '@/store/settings';
 
+const DRUM_PART_NAMES = Object.fromEntries(DRUM_PARTS.map((p) => [p.id, p.name])) as Record<(typeof DRUM_PARTS)[number]['id'], string>;
 type DrumRow = keyof DrumPattern;
 const DRUM_ROWS: { key: DrumRow; label: string }[] = [
   { key: 'hat', label: '하이햇' },
@@ -202,10 +206,10 @@ export default function RiffLabPage() {
               ))}
             </select>
           </div>
-          <label>
+          <div>
             <span className="label">BPM</span>
-            <input type="number" className="input w-full" min={40} max={240} value={riff.bpm} onChange={(e) => setBpm(Number(e.target.value))} />
-          </label>
+            <BpmInput value={riff.bpm} onChange={setBpm} min={40} max={240} />
+          </div>
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-3">
           <GuitarToneSelect loading={player.loading} />
@@ -249,6 +253,7 @@ export default function RiffLabPage() {
         </div>
         {preset && !edited ? <p className="muted mt-2 text-sm">{preset.note}</p> : null}
 
+        <div className="flex flex-wrap items-start gap-4">
         <RiffGrid
           riff={riff}
           rows={rows}
@@ -257,6 +262,18 @@ export default function RiffLabPage() {
           onFlag={toggleFlag}
           onDrum={toggleDrum}
         />
+        {drumsOn && drumId !== 'none' ? (
+          <div className="mt-3 w-full max-w-sm space-y-1">
+            <DrumKit
+              names={DRUM_PART_NAMES}
+              strikes={grooveStrikes(riff.drums, player.playing ? active : null, { twoFeet: drumId === 'double' })}
+              label="리프와 함께 치는 드럼 부품과 손발이 색으로 표시되는 드럼 세트 그림"
+            />
+            <LimbLegend limbs={drumId === 'double' ? ['rh', 'lh', 'rf', 'lf'] : ['rh', 'lh', 'rf']} />
+            <p className="faint text-xs">재생하면 드럼에서 지금 치는 부품이 맡은 손발의 색으로 바뀝니다. 부품 이름과 치는 법은 드럼 기초 화면에서 자세히 볼 수 있습니다.</p>
+          </div>
+        ) : null}
+        </div>
         <p className="faint mt-1 text-xs">
           칸 하나가 16분음표이고 굵은 세로선이 한 박입니다. 음 칸을 누르면 그 음이 들어가고 다시 누르면 쉼이 됩니다. 파워, 뮤트, 강세는 음이 있는 칸에서만 켤 수 있습니다.
         </p>
@@ -357,7 +374,7 @@ function RiffGrid({ riff, rows, active, onNote, onFlag, onDrum }: GridProps) {
   const cell = 'block h-6 w-6 text-[10px] leading-6';
   const noteRows = rows.map((row, r) => ({ row, r })).reverse();
   return (
-    <div className="mt-3 overflow-x-auto pb-1">
+    <div className="mt-3 max-w-full overflow-x-auto pb-1">
       <table className="border-collapse text-xs" aria-label="리프 입력 격자">
         <thead>
           <tr>

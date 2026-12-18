@@ -4,6 +4,7 @@
  * - 재생 중인 칸을 강조하고 지판에 현재 위치를 표시한다
  * - 기타 소리는 FluidR3_GM 사운드폰트 샘플이며, 설정에서 기타 종류를 고를 수 있다
  */
+import { BpmInput } from '@/components/BpmInput';
 import { useState } from 'react';
 import { Fretboard, posKey } from './Fretboard';
 import type { KeyMark } from '@/components/piano/Piano';
@@ -52,17 +53,7 @@ export function TabView({ phrase, fretboard = true }: { phrase: TabPhrase; fretb
         <button type="button" className="btn btn-sm" onClick={player.stop} disabled={!player.playing}>
           정지
         </button>
-        <label className="flex items-center gap-1 text-sm">
-          <span className="muted">BPM</span>
-          <input
-            type="number"
-            className="input w-20"
-            min={40}
-            max={240}
-            value={bpm}
-            onChange={(e) => changeBpm(Number(e.target.value))}
-          />
-        </label>
+        <BpmInput label="BPM" value={bpm} onChange={changeBpm} min={40} max={240} />
         <GuitarToneSelect loading={player.loading} />
         <span className="faint text-xs">튜닝 {tuning.name}</span>
       </div>

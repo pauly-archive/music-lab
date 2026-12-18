@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { BpmInput } from '@/components/BpmInput';
 import { Fretboard, posKey } from '@/components/guitar/Fretboard';
 import { BassToneSelect } from '@/components/guitar/ToneSelect';
 import type { KeyMark } from '@/components/piano/Piano';
@@ -78,21 +79,18 @@ export default function BassPage() {
               ))}
             </select>
           </label>
-          <label>
+          <div>
             <span className="label">BPM</span>
-            <input
-              type="number"
-              className="input w-24"
+            <BpmInput
+              value={bpm}
               min={50}
               max={200}
-              value={bpm}
-              onChange={(e) => {
-                const v = Math.max(50, Math.min(200, Math.round(Number(e.target.value)) || bpm));
+              onChange={(v) => {
                 setBpm(v);
                 restart(pattern, prog, v);
               }}
             />
-          </label>
+          </div>
           <BassToneSelect loading={player.loading} />
         </div>
         <div className="mt-3">

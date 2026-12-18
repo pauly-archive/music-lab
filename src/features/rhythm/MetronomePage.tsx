@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { BpmInput } from '@/components/BpmInput';
 import { Field, More, PageHeader, Segmented, cn } from '@/components/ui';
 import type { ScheduledEvent } from '@/engine/audio/engine';
 import { usePlayer } from '@/hooks/useAudio';
@@ -77,6 +78,7 @@ export default function MetronomePage() {
         <div className="text-center">
           <div className="text-4xl font-semibold tabular-nums">{p.bpm}</div>
           <div className="faint text-xs">BPM</div>
+          <BpmInput className="mt-1" value={p.bpm} onChange={(v) => apply({ bpm: v })} min={30} max={260} step={10} />
         </div>
         <button className="btn" onClick={() => apply({ bpm: p.bpm + 1 })} aria-label="1 빠르게">
           +1

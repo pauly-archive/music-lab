@@ -3,6 +3,7 @@
  * 마디마다 코드를 고르고, 피아노 롤에 멜로디를 찍고, 반주 패턴을 골라 함께 들어 본다.
  * 작업은 이 브라우저에 저장하고 JSON 이나 MIDI 파일로 내보낼 수 있다.
  */
+import { BpmInput } from '@/components/BpmInput';
 import { useEffect, useState } from 'react';
 import { More, Note, PageHeader, Section, Segmented, cn } from '@/components/ui';
 import { fmtSymbol } from '@/engine/theory/chords/build';
@@ -161,10 +162,10 @@ export default function CompositionPage() {
               { value: 'minor', label: '단조' },
             ]}
           />
-          <label>
+          <div>
             <span className="label">빠르기 (BPM)</span>
-            <input type="number" className="input w-24" min={40} max={200} value={c.bpm} onChange={(e) => update({ bpm: Math.max(40, Math.min(200, Number(e.target.value) || c.bpm)) })} />
-          </label>
+            <BpmInput value={c.bpm} onChange={(v) => update({ bpm: v })} min={40} max={200} />
+          </div>
           <label>
             <span className="label">마디 수</span>
             <select className="input" value={c.bars} onChange={(e) => (player.stop(), setC(resizeBars(c, Number(e.target.value))))}>

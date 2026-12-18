@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { BpmInput } from '@/components/BpmInput';
 import { Field, More, Note, PageHeader, Section, Segmented, Tabs, cn } from '@/components/ui';
 import { RhythmStaff } from '@/components/sheet-music/RhythmStaff';
 import { audio, type LoopHandle } from '@/engine/audio/engine';
@@ -50,9 +51,10 @@ export default function RhythmTrainingPage() {
               ))}
             </select>
           </Field>
-          <Field label="빠르기 (BPM)">
-            <input type="number" className="input w-24" min={40} max={160} value={bpm} onChange={(e) => setBpm(Math.max(40, Math.min(160, Number(e.target.value) || bpm)))} />
-          </Field>
+          <div>
+            <span className="label">빠르기 (BPM)</span>
+            <BpmInput value={bpm} onChange={setBpm} min={40} max={160} />
+          </div>
         </div>
       ) : null}
       {mode === 'dictation' ? <Dictation key={`d${level}`} level={level} sigs={lv.sigs} bpm={bpm} /> : null}

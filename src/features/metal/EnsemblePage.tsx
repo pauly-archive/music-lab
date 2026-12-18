@@ -5,6 +5,7 @@
  * - 찬양팀, 즉흥 연주, 음감, 귀로 카피하기, 합주에서 듣는 법
  * 편곡 패턴은 직접 만든 기본형이며 특정 곡의 편곡이 아니다.
  */
+import { BpmInput } from '@/components/BpmInput';
 import { useState } from 'react';
 import { KV, More, Note, PageHeader, Planned, Section, TextLink, cn } from '@/components/ui';
 import { fmt } from '@/engine/theory/notes';
@@ -104,10 +105,10 @@ export default function EnsemblePage() {
               ))}
             </select>
           </label>
-          <label>
+          <div>
             <span className="label">BPM</span>
-            <input type="number" className="input w-24" min={50} max={200} value={bpm} onChange={(e) => changeBpm(Number(e.target.value))} />
-          </label>
+            <BpmInput value={bpm} onChange={changeBpm} min={50} max={200} />
+          </div>
           <GuitarToneSelect />
           <BassToneSelect loading={player.loading} />
         </div>
