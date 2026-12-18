@@ -18,11 +18,17 @@ export interface ChordSlot {
 
 /**
  * 채보의 한 줄을 재생 길이로 바꾼다.
- * 채보에는 코드 길이가 없으므로, 코드가 하나면 4박, 여럿이면 코드마다 2박으로 고정한다.
- * 한 줄에 코드가 많아도 코드가 빨리 지나가지 않게 하려는 것이다.
+ * 채보에는 코드 길이가 없으므로 코드 하나를 같은 길이로 재생한다. 기본은 한 마디(4/4에서 4박)이다.
+ * 대부분의 가요 채보는 코드 하나가 한 마디 안팎이라, 코드가 바뀔 때만 짧게 넘어가면 원곡보다 훨씬 빠르게 들린다.
  */
-export function flattenBars(bars: string[][]): ChordSlot[] {
-  return bars.flatMap((chords, bar) => chords.map((symbol) => ({ symbol, bar, beats: chords.length === 1 ? 4 : 2 })));
+export function flattenBars(bars: string[][], beatsPerChord = 4): ChordSlot[] {
+  return bars.flatMap((chords, bar) => chords.map((symbol) => ({ symbol, bar, beats: beatsPerChord })));
+}
+
+/** 코드 하나의 박 수. 6/8은 점4분음표 두 박이 한 마디다 */
+export function chordBeats(meter: Meter = '4/4', unit: 'bar' | 'half' = 'bar'): number {
+  const bar = METER[meter].beatsPerBar;
+  return unit === 'bar' ? bar : bar / 2;
 }
 
 export type Meter = '4/4' | '6/8';

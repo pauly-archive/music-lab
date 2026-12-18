@@ -12,7 +12,7 @@ import { fmtSymbol } from '@/engine/theory/chords/build';
 import { parseChordSymbol } from '@/engine/theory/chords/parse';
 import { fmt } from '@/engine/theory/notes';
 import { analyzeChordInKey, nashvilleOf, voiceLead } from '@/engine/theory/progression';
-import { capoOptions, capoShape, flattenBars, plainLabel, songEvents, songQuestion, strumEvents, transposeBars, transposeKey } from '@/engine/theory/song';
+import { capoOptions, capoShape, chordBeats, flattenBars, plainLabel, songEvents, songQuestion, strumEvents, transposeBars, transposeKey } from '@/engine/theory/song';
 import { ARTISTS, SONG_MAP } from '@/content/songs';
 import { FULL_SONGS } from '@/content/songs/full';
 import type { Song } from '@/content/songs/types';
@@ -127,6 +127,8 @@ function SongDetail({ song }: { song: Song }) {
   const [accomp, setAccomp] = useState<Accomp>('guitar');
   const [capo, setCapo] = useState(0);
   const [click, setClick] = useState(false);
+  const [unit, setUnit] = useState<'bar' | 'half'>('bar');
+  const per = chordBeats(song.meter, unit);
   const [playing, setPlaying] = useState<number | null>(null);
 
   const sections = song.sections.map((sec) => {
@@ -138,7 +140,7 @@ function SongDetail({ song }: { song: Song }) {
   const playSection = (i: number, loop: boolean) => {
     const sec = sections[i];
     const make = accomp === 'guitar' ? strumEvents : songEvents;
-    const { events, length } = make(flattenBars(sec.bars), sec.key, song.mode, bpm, click, song.meter);
+    const { events, length } = make(flattenBars(sec.bars, per), sec.key, song.mode, bpm, click, song.meter);
     setPlaying(i);
     if (loop) void player.loop(events, length);
     else void player.run(events);
@@ -157,7 +159,7 @@ function SongDetail({ song }: { song: Song }) {
     let offset = 0;
     let count = 0;
     for (const part of fullParts) {
-      const slots = flattenBars(part.bars);
+      const slots = flattenBars(part.bars, per);
       const { events, length } = make(slots, part.key, song.mode, bpm, click, song.meter);
       for (const e of events) all.push({ ...e, time: e.time + offset, index: e.index === undefined ? undefined : e.index + count });
       offset += length;
@@ -177,7 +179,7 @@ function SongDetail({ song }: { song: Song }) {
     if (a) void playNotes(voiceLead(a.chord, null), 1.2, accomp === 'guitar' ? 'guitar-acoustic' : 'piano');
   };
   const labLink = (bars: string[][], key: string) => {
-    const slots = flattenBars(bars);
+    const slots = flattenBars(bars, per);
     const q = new URLSearchParams({ chords: slots.map((s) => s.symbol).join(','), key, mode: song.mode, bpm: String(bpm) });
     // 마디 안 코드 수가 다르면 박 수를 맞출 수 없으므로 가장 흔한 길이로 보낸다
     const beats = Math.max(1, Math.round(slots.reduce((sum, s) => sum + s.beats, 0) / slots.length));
@@ -249,15 +251,35 @@ function SongDetail({ song }: { song: Song }) {
             <span className="label">빠르기 (BPM)</span>
             <input type="number" className="input w-24" min={40} max={200} value={bpm} onChange={(e) => setBpm(Math.max(40, Math.min(200, Number(e.target.value) || bpm)))} />
           </label>
+          <label>
+            <span className="label">코드 길이</span>
+            <select
+              className="input"
+              value={unit}
+              onChange={(e) => {
+                stop();
+                setUnit(e.target.value as 'bar' | 'half');
+              }}
+            >
+              <option value="bar">한 마디</option>
+              <option value="half">반 마디</option>
+            </select>
+          </label>
           {song.bpm && bpm !== song.bpm ? (
             <button type="button" className="btn btn-sm" onClick={() => setBpm(song.bpm ?? bpm)}>
               원곡 빠르기
+            </button>
+          ) : null}
+          {full ? (
+            <button type="button" className="btn btn-primary" onClick={playFull}>
+              전곡 재생
             </button>
           ) : null}
           <button type="button" className="btn" onClick={stop} disabled={!player.playing}>
             정지
           </button>
           {player.loading ? <span className="faint text-sm">악기 소리 불러오는 중</span> : null}
+          {playing === -1 && active !== null ? <span className="faint text-sm">전곡 {fullPartAt(fullParts, active)} 재생 중</span> : null}
         </div>
         <p className="muted mt-2 text-sm">
           {accomp === 'guitar'
@@ -386,7 +408,7 @@ function SongDetail({ song }: { song: Song }) {
             );
           })}
         </div>
-        <p className="faint mt-2 text-xs">세로선 하나는 채보의 한 줄입니다. 채보에 코드 길이가 없어서, 재생은 줄에 코드가 하나면 4박, 여럿이면 코드마다 2박으로 맞췄습니다.</p>
+        <p className="faint mt-2 text-xs">세로선 하나는 채보의 한 줄입니다. 채보에는 코드마다 몇 박을 끄는지 적혀 있지 않아서, 코드 하나를 한 마디로 재생합니다. 원곡에서 코드가 더 빨리 바뀌는 곳은 코드 길이를 반 마디로 바꿔 들어 보세요.</p>
         <More summary="도수와 로마 숫자 읽는 법">
           <ul className="list-disc space-y-1 pl-5 text-sm">
             <li>도수는 코드의 근음이 그 조의 으뜸음에서 몇 번째 음인지를 나타냅니다. F 장조라면 F가 1도, Bb이 4도, C가 5도입니다.</li>
@@ -440,7 +462,7 @@ function SongDetail({ song }: { song: Song }) {
       {full ? (
         <Section title="전곡 모드 (참고용)">
           <p className="muted text-sm">
-            채보에 적힌 순서대로 곡 전체의 코드를 처음부터 끝까지 이어서 재생합니다. 가사는 싣지 않았습니다. 투표 {full.votes}개를 받은 Ultimate Guitar 사용자 채보를 옮긴 것이라 실제 음원의 구성, 반복 횟수, 코드 길이와 다를 수 있습니다. 위에서 고른 반주 악기, 빠르기, 조, 메트로놈 설정을 그대로 씁니다.
+            채보에 적힌 순서대로 곡 전체의 코드를 처음부터 끝까지 이어서 재생합니다. 가사는 싣지 않았습니다. 투표 {full.votes}개를 받은 Ultimate Guitar 사용자 채보를 옮긴 것이라 실제 음원의 구성, 반복 횟수, 코드 길이와 다를 수 있습니다. 위에서 고른 반주 악기, 빠르기, 코드 길이, 조, 메트로놈 설정을 그대로 씁니다. 위쪽 재생 버튼 옆의 전곡 재생도 같은 기능입니다.
           </p>
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <button type="button" className="btn btn-primary" onClick={playFull}>
@@ -529,7 +551,7 @@ function SongQuiz({ song, bpm, onRecord }: QuizProps) {
   const playBlank = () => {
     if (q.section === undefined) return;
     const sec = song.sections[q.section];
-    const { events, length } = songEvents(flattenBars(sec.bars), sec.key ?? song.key, song.mode, bpm, false, song.meter);
+    const { events, length } = songEvents(flattenBars(sec.bars, chordBeats(song.meter)), sec.key ?? song.key, song.mode, bpm, false, song.meter);
     void player.loop(events, length);
   };
 

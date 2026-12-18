@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { analyzeChordInKey, nashvilleOf } from '@/engine/theory/progression';
 import { parseChordSymbol } from '@/engine/theory/chords/parse';
 import { ALL_TRACKS, bandEvents, TRACKS } from '@/engine/theory/ensemble';
-import { flattenBars, rng, songEvents, songQuestion, strumEvents, transposeBars, transposeKey } from '@/engine/theory/song';
+import { chordBeats, flattenBars, rng, songEvents, songQuestion, strumEvents, transposeBars, transposeKey } from '@/engine/theory/song';
 import { ALL_SONGS, ARTISTS, ARTIST_OF, SONG_MAP } from '@/content/songs';
 
 describe('내슈빌 넘버', () => {
@@ -46,11 +46,13 @@ describe('합주 편곡 엔진', () => {
 });
 
 describe('곡 분석 엔진', () => {
-  it('코드가 하나인 줄은 4박, 여럿인 줄은 코드마다 2박으로 재생한다', () => {
+  it('코드 하나를 한 마디로 재생하고, 반 마디로 바꿀 수 있다', () => {
     const slots = flattenBars([['F'], ['Bb', 'Bbm'], ['F', 'Am', 'A']]);
-    expect(slots.map((s) => s.beats)).toEqual([4, 2, 2, 2, 2, 2]);
+    expect(slots.map((s) => s.beats)).toEqual([4, 4, 4, 4, 4, 4]);
+    expect(chordBeats('4/4', 'half')).toBe(2);
+    expect(chordBeats('6/8', 'bar')).toBe(2);
     const { length, events } = songEvents(slots, 'F', 'major', 60);
-    expect(length).toBeCloseTo(14, 5);
+    expect(length).toBeCloseTo(24, 5);
     expect(events.filter((e) => e.index !== undefined)).toHaveLength(6);
   });
   it('조 옮기기', () => {
@@ -134,7 +136,7 @@ describe('반주 박자', () => {
     const times = events.filter((e) => e.midis.length).map((e) => e.time);
     for (let i = 1; i < times.length; i++) expect(times[i] - times[i - 1]).toBeGreaterThanOrEqual(eighth - 1e-9);
     for (const t of times) expect(Math.abs(t / eighth - Math.round(t / eighth))).toBeLessThan(1e-9);
-    expect(length).toBeCloseTo((4 + 4 + 8) * 0.5);
+    expect(length).toBeCloseTo(7 * 4 * 0.5);
   });
   it('6/8박자는 점4분음표 한 박을 8분음표 세 칸으로 나누어 친다', () => {
     const bpm = 60;
