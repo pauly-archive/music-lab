@@ -234,7 +234,15 @@ export function Layout() {
       </main>
       <footer className="border-t border-[var(--border)]">
         <div className="container-ml faint flex flex-wrap justify-between gap-2 py-4 text-xs">
-          <span>Music Lab. 학습 기록은 이 브라우저에 저장되며, 구글 로그인을 하면 내 구글 드라이브와 동기화됩니다. 피아노는 퍼블릭 도메인 그랜드 피아노 녹음 샘플이고, 그 밖의 소리는 브라우저에서 만든 학습용 합성 음원입니다.</span>
+          <span>Music Lab. 학습 기록은 이 브라우저에 저장되며, 구글 로그인을 하면 내 구글 드라이브와 동기화됩니다. 피아노는 퍼블릭 도메인 그랜드 피아노 녹음 샘플입니다. 기타와 베이스는{' '}
+            <a className="link" href="https://github.com/gleitz/midi-js-soundfonts" target="_blank" rel="noreferrer noopener">
+              FluidR3_GM 사운드폰트
+            </a>
+            (
+            <a className="link" href="https://creativecommons.org/licenses/by/3.0/us/" target="_blank" rel="noreferrer noopener">
+              CC BY 3.0
+            </a>
+            ) 샘플이며, 드럼과 메트로놈은 브라우저에서 만든 합성음입니다.</span>
           <a className="link" href="https://github.com/pauly-archive/music-lab" target="_blank" rel="noreferrer">
             GitHub
           </a>
