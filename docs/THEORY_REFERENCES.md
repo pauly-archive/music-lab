@@ -100,6 +100,8 @@
 
 - [Tonal](https://github.com/tonaljs/tonal): 음, 음정, 음계, 코드 계산의 기반 라이브러리
 - [VexFlow](https://github.com/vexflow/vexflow): 오선 악보 그리기
+- [smplr](https://github.com/danigb/smplr): 피아노 샘플 재생 라이브러리, MIT 라이선스
+- [Splendid Grand Piano](https://github.com/sfzinstruments/SplendidGrandPiano): 피아노 녹음 샘플. Akai가 퍼블릭 도메인으로 공개한 스타인웨이 그랜드 피아노 녹음
 - [MDN Web Audio API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API): 소리 합성
 - [MDN Autoplay guide](https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Autoplay): 사용자 동작 뒤에 소리를 시작하는 이유
 - [web.dev A tale of two clocks](https://web.dev/articles/audio-scheduling): 미리 예약하는 재생 방식
