@@ -136,6 +136,23 @@ describe('반주 박자', () => {
     for (const t of times) expect(Math.abs(t / eighth - Math.round(t / eighth))).toBeLessThan(1e-9);
     expect(length).toBeCloseTo((4 + 4 + 8) * 0.5);
   });
+  it('6/8박자는 점4분음표 한 박을 8분음표 세 칸으로 나누어 친다', () => {
+    const bpm = 60;
+    const { events, length } = strumEvents(flattenBars([['F']]), 'F', 'major', bpm, true, '6/8');
+    const third = 1 / 3;
+    const hits = events.filter((e) => e.midis.length).map((e) => e.time);
+    for (const t of hits) expect(Math.abs(t / third - Math.round(t / third))).toBeLessThan(1e-9);
+    expect(hits).toHaveLength(12);
+    const accents = events.filter((e) => e.instrument === 'click-accent').map((e) => e.time);
+    expect(accents).toEqual([0, 2]);
+    expect(length).toBeCloseTo(4);
+  });
+  it('템포를 여러 자료로 확인한 곡은 그 값을 쓴다', () => {
+    const byId = (id: string) => ALL_SONGS.find((x) => x.id === id)!;
+    expect(byId('congratulations').bpm).toBe(90);
+    expect(byId('seasons').bpm).toBe(61);
+    expect(byId('for-lovers-who-hesitate').meter).toBe('6/8');
+  });
   it('피아노 반주는 한 박에 한 번 화음을 치고 왼손 베이스를 낮게 둔다', () => {
     const { events } = songEvents(flattenBars([['F']]), 'F', 'major', 120);
     const lh = events.find((e) => e.index === 0)!;

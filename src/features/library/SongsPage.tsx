@@ -126,7 +126,7 @@ function SongDetail({ song }: { song: Song }) {
   const playSection = (i: number, loop: boolean) => {
     const sec = sections[i];
     const make = accomp === 'guitar' ? strumEvents : songEvents;
-    const { events, length } = make(flattenBars(sec.bars), sec.key, song.mode, bpm, click);
+    const { events, length } = make(flattenBars(sec.bars), sec.key, song.mode, bpm, click, song.meter);
     setPlaying(i);
     if (loop) void player.loop(events, length);
     else void player.run(events);
@@ -173,7 +173,7 @@ function SongDetail({ song }: { song: Song }) {
         <KV
           rows={[
             ['키', `${fmt(song.key)} ${song.mode === 'major' ? '장조' : '단조'}`],
-            ['템포', song.bpm ? `${song.bpm} BPM` : '확인 안 됨'],
+            ['템포', song.bpm ? `${song.bpm} BPM${song.meter === '6/8' ? ', 6/8박자' : ''}` : '확인 안 됨'],
             [
               '듣기',
               <span key="l" className="flex flex-wrap gap-3">
@@ -218,6 +218,11 @@ function SongDetail({ song }: { song: Song }) {
             <span className="label">빠르기 (BPM)</span>
             <input type="number" className="input w-24" min={40} max={200} value={bpm} onChange={(e) => setBpm(Math.max(40, Math.min(200, Number(e.target.value) || bpm)))} />
           </label>
+          {song.bpm && bpm !== song.bpm ? (
+            <button type="button" className="btn btn-sm" onClick={() => setBpm(song.bpm ?? bpm)}>
+              원곡 빠르기
+            </button>
+          ) : null}
           <button type="button" className="btn" onClick={stop} disabled={!player.playing}>
             정지
           </button>
@@ -435,7 +440,7 @@ function SongQuiz({ song, bpm, onRecord }: QuizProps) {
   const playBlank = () => {
     if (q.section === undefined) return;
     const sec = song.sections[q.section];
-    const { events, length } = songEvents(flattenBars(sec.bars), sec.key ?? song.key, song.mode, bpm);
+    const { events, length } = songEvents(flattenBars(sec.bars), sec.key ?? song.key, song.mode, bpm, false, song.meter);
     void player.loop(events, length);
   };
 

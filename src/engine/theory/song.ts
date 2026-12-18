@@ -1,6 +1,6 @@
 /**
  * 곡 분석 화면용 계산
- * - 구간 재생 이벤트 (한 마디 = 4박, 마디 안의 코드는 똑같이 나눈다)
+ * - 구간 재생 이벤트 (4/4와 6/8 박자, 마디 안의 코드는 똑같이 나눈다)
  * - 조 옮기기
  * - 곡 데이터에서 화성 문제 만들기 (seed 로 결정되는 순수 함수)
  */
@@ -25,8 +25,19 @@ export function flattenBars(bars: string[][]): ChordSlot[] {
   return bars.flatMap((chords, bar) => chords.map((symbol) => ({ symbol, bar, beats: chords.length === 1 ? 4 : 2 })));
 }
 
-const clickEvents = (length: number, beat: number): ScheduledEvent[] =>
-  Array.from({ length: Math.round(length / beat) }, (_, b) => ({ time: b * beat, midis: [], duration: 0.04, instrument: b % 4 === 0 ? 'click-accent' : 'click', velocity: 0.6 }) as ScheduledEvent);
+export type Meter = '4/4' | '6/8';
+
+/** 박자마다 한 마디의 박 수와 한 박을 몇 칸으로 쪼개는지. 6/8은 점4분음표 두 박이고 한 박을 8분음표 세 칸으로 나눈다 */
+const METER = {
+  '4/4': { beatsPerBar: 4, sub: 2, pattern: new Map<number, 'D' | 'U'>([[0, 'D'], [2, 'D'], [3, 'U'], [5, 'U'], [6, 'D'], [7, 'U']]), cycle: 8 },
+  '6/8': { beatsPerBar: 2, sub: 3, pattern: new Map<number, 'D' | 'U'>([[0, 'D'], [1, 'D'], [2, 'U'], [3, 'D'], [4, 'D'], [5, 'U']]), cycle: 6 },
+} as const;
+
+const clickEvents = (length: number, beat: number, meter: Meter = '4/4'): ScheduledEvent[] =>
+  Array.from(
+    { length: Math.round(length / beat) },
+    (_, b) => ({ time: b * beat, midis: [], duration: 0.04, instrument: b % METER[meter].beatsPerBar === 0 ? 'click-accent' : 'click', velocity: 0.6 }) as ScheduledEvent,
+  );
 
 export function transposeBars(bars: string[][], from: string, to: string): string[][] {
   if (from === to) return bars;
@@ -41,7 +52,7 @@ export function transposeKey(key: string, from: string, to: string): string {
 /**
  * 피아노 반주. 왼손은 코드의 베이스음을 옥타브로 길게 누르고, 오른손은 화음을 한 박에 한 번씩 친다.
  */
-export function songEvents(slots: ChordSlot[], key: string, mode: KeyMode, bpm: number, click = false): { events: ScheduledEvent[]; length: number } {
+export function songEvents(slots: ChordSlot[], key: string, mode: KeyMode, bpm: number, click = false, meter: Meter = '4/4'): { events: ScheduledEvent[]; length: number } {
   const beat = 60 / bpm;
   const events: ScheduledEvent[] = [];
   let t = 0;
@@ -60,7 +71,7 @@ export function songEvents(slots: ChordSlot[], key: string, mode: KeyMode, bpm: 
     } else events.push({ time: t, midis: [], duration: 0, index: i });
     t += dur;
   });
-  if (click) events.push(...clickEvents(t, beat));
+  if (click) events.push(...clickEvents(t, beat, meter));
   return { events, length: t };
 }
 
@@ -209,20 +220,21 @@ export function capoOptions(bars: string[][], maxCapo = 7): { capo: number; open
 }
 
 /**
- * 통기타 스트로크 반주. 4박을 8분음표 8칸으로 나누어 "다운, 다운 업, 업 다운 업" 패턴으로 친다.
- * 패턴은 코드가 바뀌어도 4박 단위로 이어지므로 빠르기가 흔들리지 않는다. 코드가 바뀌는 칸은 항상 다운으로 친다.
+ * 통기타 스트로크 반주. 4/4는 4박을 8분음표 8칸으로 나누어 "다운, 다운 업, 업 다운 업" 패턴으로 친다.
+ * 6/8은 점4분음표 한 박을 8분음표 세 칸으로 나누어 "다운 다운 업"을 박마다 친다.
+ * 패턴은 코드가 바뀌어도 마디 단위로 이어지므로 빠르기가 흔들리지 않는다. 코드가 바뀌는 칸은 항상 다운으로 친다.
  * 다운은 낮은 줄부터, 업은 높은 줄부터 소리가 나도록 음 순서를 바꾼다.
  */
-export function strumEvents(slots: ChordSlot[], key: string, mode: KeyMode, bpm: number, click = false): { events: ScheduledEvent[]; length: number } {
+export function strumEvents(slots: ChordSlot[], key: string, mode: KeyMode, bpm: number, click = false, meter: Meter = '4/4'): { events: ScheduledEvent[]; length: number } {
   const beat = 60 / bpm;
-  const eighth = beat / 2;
-  const PATTERN = new Map<number, 'D' | 'U'>([[0, 'D'], [2, 'D'], [3, 'U'], [5, 'U'], [6, 'D'], [7, 'U']]);
+  const { sub, pattern: PATTERN, cycle } = METER[meter];
+  const eighth = beat / sub;
   const events: ScheduledEvent[] = [];
   let cell = 0;
   let prev: number[] | null = null;
   slots.forEach((slot, i) => {
     const a = analyzeChordInKey(slot.symbol, key, mode);
-    const cells = Math.round(slot.beats * 2);
+    const cells = Math.round(slot.beats * sub);
     if (!a) {
       events.push({ time: cell * eighth, midis: [], duration: 0, index: i });
       cell += cells;
@@ -234,7 +246,7 @@ export function strumEvents(slots: ChordSlot[], key: string, mode: KeyMode, bpm:
     const notes = [low, ...upper.filter((m) => m > low)];
     const hits: [number, 'D' | 'U'][] = [];
     for (let c = cell; c < cell + cells; c++) {
-      const dir = c === cell ? 'D' : PATTERN.get(c % 8);
+      const dir = c === cell ? 'D' : PATTERN.get(c % cycle);
       if (dir) hits.push([c, dir]);
     }
     hits.forEach(([c, dir], h) => {
@@ -245,6 +257,6 @@ export function strumEvents(slots: ChordSlot[], key: string, mode: KeyMode, bpm:
     cell += cells;
   });
   const length = cell * eighth;
-  if (click) events.push(...clickEvents(length, beat));
+  if (click) events.push(...clickEvents(length, beat, meter));
   return { events, length };
 }

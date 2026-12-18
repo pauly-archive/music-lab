@@ -4,7 +4,7 @@
  * 채보가 카포를 쓰면 실제로 소리 나는 높이로 옮겼다. 멜로디는 싣지 않고, 가사는 구간 위치를 찾기 위한 첫머리 몇 단어만 적는다.
  */
 import type { Artist } from './types';
-import { AUTO_BPM, songBpm, ugChart, wiki } from './sources';
+import { AUTO_BPM, songBpm, ugChart, wiki, chordU } from './sources';
 
 const KOWIKI = wiki('잔나비 (밴드)', 'ko', '잔나비_(밴드)');
 const ENWIKI = wiki('Jannabi (band)', 'en', 'Jannabi_(band)');
@@ -27,7 +27,8 @@ export const JANNABI: Artist = {
       key: 'Bb',
       mode: 'major',
       bpm: 74,
-      bpmNote: `SongBPM 값은 74입니다. ${AUTO_BPM}`,
+      meter: '6/8',
+      bpmNote: '6/8박자 곡이라 한 마디를 점4분음표 두 박으로 셉니다. SongBPM은 74, UkuTabs는 6/8박자에 약 68로 안내합니다. ChordU 자동 분석은 두 배인 148로 잡았습니다.',
       keyNote: 'Ultimate Guitar 채보(카포 3, G 모양)와 SongBPM 모두 Bb',
       capo: '출처 채보는 3프렛에 카포를 끼우고 G 모양으로 칩니다. 여기서는 실제로 소리 나는 Bb 장조로 옮겨 적었습니다. 카포 3을 고르면 채보의 모양이 보입니다.',
       dataNote: 'Ultimate Guitar 사용자 채보(투표 40개)를 실제 음높이로 옮겼습니다. 채보의 한 줄을 한 마디로 재생합니다.',
@@ -75,7 +76,7 @@ export const JANNABI: Artist = {
           text: '1절 끝의 Cm, F는 ii에서 V로 가는 진행입니다. 딸림화음 F가 다음 구간 첫 Bb으로 이끕니다.',
         },
       ],
-      sources: [ugChart('For Lovers Who Hesitate', '2845853', '카포 3'), songBpm('For Lovers Who Hesitate', '@jannabi/for-lovers-who-hesitate'), KOWIKI, ENWIKI],
+      sources: [ugChart('For Lovers Who Hesitate', '2845853', '카포 3'), songBpm('For Lovers Who Hesitate', '@jannabi/for-lovers-who-hesitate'), { label: 'UkuTabs: For Lovers Who Hesitate (6/8박자 안내)', url: 'https://ukutabs.com/pt/j/jannabi/for-lovers-who-hesitate-%EC%A3%BC%EC%A0%80%ED%95%98%EB%8A%94-%EC%97%B0%EC%9D%B8%EB%93%A4%EC%9D%84-%EC%9C%84%ED%95%B4/' }, chordU('주저하는 연인들을 위해 MV', 'mv-jannabi-잔나비-for-lovers-who-hesitate-주저하는-연인들을-위해--id_GdoNGNe5CSg'), KOWIKI, ENWIKI],
     },
     {
       id: 'autumn-night',

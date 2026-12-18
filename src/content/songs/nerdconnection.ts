@@ -4,7 +4,7 @@
  * 채보가 카포를 쓰면 실제로 소리 나는 높이로 옮겼다. 멜로디는 싣지 않고, 가사는 구간 위치를 찾기 위한 첫머리 몇 단어만 적는다.
  */
 import type { Artist } from './types';
-import { AUTO_BPM, songBpm, ugChart, wiki } from './sources';
+import { AUTO_BPM, songBpm, ugChart, wiki, chordU } from './sources';
 
 const KOWIKI = wiki('너드커넥션', 'ko', '너드커넥션');
 const ENWIKI = wiki('Nerd Connection', 'en', 'Nerd_Connection');
@@ -26,7 +26,7 @@ export const NERDCONNECTION: Artist = {
       key: 'D',
       mode: 'major',
       bpm: 130,
-      bpmNote: `SongBPM 값은 130입니다. ${AUTO_BPM}`,
+      bpmNote: 'SongBPM은 130, ChordU는 절반인 65로 잡아 자동 분석 값끼리 두 배 차이가 납니다. 여기서는 130으로 재생합니다. 너무 빠르게 들리면 빠르기를 65로 낮춰 보세요.',
       keyNote: 'Ultimate Guitar 채보(카포 2, C 모양)와 SongBPM 모두 D',
       capo: '출처 채보는 2프렛에 카포를 끼우고 C 모양으로 칩니다. 여기서는 실제로 소리 나는 D 장조로 옮겨 적었습니다. 카포 2를 고르면 채보의 모양이 보입니다.',
       dataNote: 'Ultimate Guitar 사용자 채보(투표 20개)를 실제 음높이로 옮겼습니다. 채보가 한 줄에 네 마디씩 적어 코드 하나를 한 마디로 재생합니다.',
@@ -61,7 +61,7 @@ export const NERDCONNECTION: Artist = {
           text: '브리지는 Bm을 유지한 채 근음 B 위의 한 음만 B, A#, A로 내려갑니다. 화음 이름은 바뀌지만 다른 음은 그대로라 같은 자리에서 색만 천천히 변합니다.',
         },
       ],
-      sources: [ugChart('좋은 밤 좋은 꿈', '4255321', '카포 2'), songBpm('Good Night Good Dream', '@nerd-connection/good-night-good-dream-fpGDlaCP8D'), KOWIKI, ENWIKI],
+      sources: [ugChart('좋은 밤 좋은 꿈', '4255321', '카포 2'), songBpm('Good Night Good Dream', '@nerd-connection/good-night-good-dream-fpGDlaCP8D'), chordU('좋은 밤 좋은 꿈 음원', 'audio-nerd-connection-너드커넥션-좋은-밤-좋은-꿈-gngd--id_H2ncCtw2YxA'), KOWIKI, ENWIKI],
     },
     {
       id: 'if-i-have-you-only',

@@ -4,7 +4,7 @@
  * 멜로디는 싣지 않고, 가사는 구간 위치를 찾기 위한 첫머리 몇 단어만 적는다.
  */
 import type { Artist } from './types';
-import { AUTO_BPM, songBpm, ugChart, wiki } from './sources';
+import { AUTO_BPM, songBpm, ugChart, wiki, chordU } from './sources';
 
 const KOWIKI = wiki('최유리 (가수)', 'ko', '최유리_(가수)');
 const ENWIKI = wiki('Choi Yu-ree', 'en', 'Choi_Yu-ree');
@@ -27,7 +27,7 @@ export const CHOIYUREE: Artist = {
       key: 'D',
       mode: 'major',
       bpm: 114,
-      bpmNote: `SongBPM 값은 114입니다. ${AUTO_BPM}`,
+      bpmNote: 'SongBPM과 ChordU 자동 분석이 모두 114입니다.',
       keyNote: 'Ultimate Guitar 채보와 SongBPM 모두 D',
       dataNote: 'Ultimate Guitar 사용자 채보를 옮겼습니다. 투표가 아직 없는 채보라 실제 음원과 다를 수 있습니다. 마디 길이가 출처에 없어 코드 하나를 한 마디로 재생합니다.',
       sections: [
@@ -71,7 +71,7 @@ export const CHOIYUREE: Artist = {
           text: '후렴는 Gm6로 끝납니다. D 단조에서 빌린 iv이며, G 장화음의 B가 Bb으로 내려가 한 번 그늘을 만든 뒤 다시 D로 돌아갑니다.',
         },
       ],
-      sources: [ugChart('숲 Forest', '6291527'), songBpm('Forest', '@choi-yuree/forest-trQUooup63'), KOWIKI, ENWIKI],
+      sources: [ugChart('숲 Forest', '6291527'), songBpm('Forest', '@choi-yuree/forest-trQUooup63'), chordU('숲 가사 영상', 'lyric-video-최유리-숲--id_7ihLv8_Vd-4'), KOWIKI, ENWIKI],
     },
     {
       id: 'ocean',

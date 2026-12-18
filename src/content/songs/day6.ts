@@ -4,7 +4,7 @@
  * 채보가 카포를 쓰면 실제로 소리 나는 높이로 옮겼다. 멜로디는 싣지 않고, 가사는 구간 위치를 찾기 위한 첫머리 몇 단어만 적는다.
  */
 import type { Artist } from './types';
-import { AUTO_BPM, songBpm, ugChart, wiki } from './sources';
+import { songBpm, ugChart, wiki, karaokeVersion, chordU } from './sources';
 
 const KOWIKI = wiki('DAY6', 'ko', 'DAY6');
 const ENWIKI = wiki('Day6', 'en', 'Day6');
@@ -24,8 +24,8 @@ export const DAY6: Artist = {
       release: '2015년 데뷔 EP The Day 타이틀곡',
       key: 'Eb',
       mode: 'major',
-      bpm: 180,
-      bpmNote: `SongBPM 값은 180입니다. ${AUTO_BPM}`,
+      bpm: 90,
+      bpmNote: 'Karaoke Version의 원곡 템포 반주 음원이 90이고, ChordU 자동 분석도 89.85입니다. SongBPM은 두 배인 180으로 잡았습니다.',
       keyNote: 'Ultimate Guitar 채보(카포 1, D 모양)와 SongBPM 모두 Eb',
       capo: '출처 채보는 1프렛에 카포를 끼우고 D 모양으로 칩니다. 여기서는 실제로 소리 나는 Eb 장조로 옮겨 적었습니다.',
       dataNote: 'Ultimate Guitar 사용자 채보(투표 103개)를 실제 음높이로 옮겼습니다. 채보의 한 줄을 한 마디로 재생합니다.',
@@ -63,7 +63,7 @@ export const DAY6: Artist = {
           text: '2절 첫 마디는 Eb 다음에 Bb이 아니라 Bbm7이 옵니다. 딸림화음의 3음 D가 Db으로 내려간 단조 v7입니다. 이끔음이 사라져 같은 진행이 덜 밝고 차분하게 들립니다.',
         },
       ],
-      sources: [ugChart('Congratulations', 'day6/congratulations-chords-1769598', '카포 1'), songBpm('Congratulations', '@day6/congratulations-4qxrRXIfz1'), KOWIKI, ENWIKI],
+      sources: [ugChart('Congratulations', 'day6/congratulations-chords-1769598', '카포 1'), songBpm('Congratulations', '@day6/congratulations-4qxrRXIfz1'), karaokeVersion('Congratulations', 'day6/congratulations'), chordU('Congratulations 노래방 반주', 'tj노래방-congratulations-데이식스-congratulations-day6-tj-karaoke-id_qaGWsZje0Fc'), KOWIKI, ENWIKI],
     },
     {
       id: 'time-of-our-life',
@@ -74,7 +74,7 @@ export const DAY6: Artist = {
       key: 'Eb',
       mode: 'major',
       bpm: 175,
-      bpmNote: `SongBPM 값은 175입니다. ${AUTO_BPM}`,
+      bpmNote: 'SongBPM과 ChordU 자동 분석이 모두 175입니다.',
       keyNote: 'Ultimate Guitar 채보(카포 1, D 모양)는 Eb, SongBPM은 Ab로 서로 다릅니다. 여기서는 채보를 따라 Eb으로 분석합니다',
       capo: '출처 채보는 1프렛에 카포를 끼우고 D 모양으로 칩니다. 여기서는 실제로 소리 나는 Eb 장조로 옮겨 적었습니다.',
       dataNote: 'Ultimate Guitar 사용자 채보(투표 33개)를 실제 음높이로 옮겼습니다. 채보의 한 줄을 한 마디로 재생합니다. 1절 끝의 파워코드 연결은 뺐습니다. 채보의 Bb 모양은 Eb 장조에 맞게 Cb으로 적었습니다.',
@@ -124,7 +124,7 @@ export const DAY6: Artist = {
           text: '후렴는 Cm 쪽으로 자주 돌아갑니다. G는 Eb 장조 밖의 B를 가진 V/vi라서 다음 Cm을 잠시 으뜸처럼 들리게 합니다. 이 때문에 후렴는 같은 조인데도 단조처럼 들립니다.',
         },
       ],
-      sources: [ugChart('Time Of Our Life', 'day6/time-of-our-life-chords-2765686', '카포 1'), songBpm('Time of Our Life', '@day6/time-of-our-life-rkPaD1_Gh4'), KOWIKI, ENWIKI],
+      sources: [ugChart('Time Of Our Life', 'day6/time-of-our-life-chords-2765686', '카포 1'), songBpm('Time of Our Life', '@day6/time-of-our-life-rkPaD1_Gh4'), chordU('한 페이지가 될 수 있게 반주', 'clean-instrumental-day6-데이식스-time-of-our-life-한-페이지가-될-수-있게--id_MOFlOIScLi4'), KOWIKI, ENWIKI],
     },
   ],
 };

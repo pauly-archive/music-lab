@@ -20,4 +20,14 @@ export const wiki = (label: string, lang: 'ko' | 'en', page: string): Source => 
   url: `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(page).replace(/%2F/g, '/')}`,
 });
 
+export const karaokeVersion = (title: string, path: string): Source => ({
+  label: `Karaoke Version: ${title} (원곡 템포와 조로 만든 반주 음원)`,
+  url: `https://www.karaoke-version.com/custombackingtrack/${path}.html`,
+});
+
+export const chordU = (title: string, slug: string): Source => ({
+  label: `ChordU: ${title} (자동 분석 템포)`,
+  url: `https://chordu.com/chords-tabs--${encodeURIComponent(slug).replace(/%2B/g, '+')}`,
+});
+
 export const AUTO_BPM = '자동 분석 값이라 실제 박의 두 배나 절반으로 잡혔을 수 있습니다.';

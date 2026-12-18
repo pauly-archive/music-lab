@@ -4,7 +4,7 @@
  * 멜로디는 싣지 않고, 가사는 구간 위치를 찾기 위한 첫머리 몇 단어만 적는다.
  */
 import type { Artist } from './types';
-import { AUTO_BPM, songBpm, ugChart, wiki } from './sources';
+import { AUTO_BPM, songBpm, ugChart, wiki, karaokeVersion } from './sources';
 
 const KOWIKI = wiki('웨이브 투 어스', 'ko', '웨이브_투_어스');
 const ENWIKI = wiki('Wave to Earth', 'en', 'Wave_to_Earth');
@@ -24,9 +24,9 @@ export const WAVETOEARTH: Artist = {
       release: '발매 정보 확인 안 됨',
       key: 'D',
       mode: 'major',
-      bpm: 60,
-      bpmNote: `SongBPM 값은 60입니다. ${AUTO_BPM}`,
-      keyNote: 'Ultimate Guitar 채보는 D, SongBPM은 G로 서로 다릅니다. 채보가 D로 시작해 D로 끝나므로 여기서는 D로 분석합니다',
+      bpm: 61,
+      bpmNote: 'Karaoke Version의 원곡 템포 반주 음원이 61이고, SongBPM 자동 분석은 60입니다.',
+      keyNote: 'Ultimate Guitar 채보와 Karaoke Version의 원곡 조는 D이고, SongBPM만 G로 봅니다',
       dataNote: 'Ultimate Guitar 사용자 채보(투표 307개)를 옮겼습니다. 채보의 한 줄을 한 마디로 재생합니다.',
       sections: [
         {
@@ -84,7 +84,7 @@ export const WAVETOEARTH: Artist = {
           text: '후렴 끝에서 근음이 F#, F, E로 반음씩 내려갑니다. 가운데 Fdim7은 두 화음을 잇는 경과 화음입니다. 그다음 A7add13이 딸림 역할을 하며 처음의 Dmaj7로 돌아갑니다.',
         },
       ],
-      sources: [ugChart('Seasons', 'wave-to-earth/seasons-chords-4149694'), songBpm('seasons', '@wave-to-earth/seasons'), KOWIKI, ENWIKI],
+      sources: [ugChart('Seasons', 'wave-to-earth/seasons-chords-4149694'), songBpm('seasons', '@wave-to-earth/seasons'), karaokeVersion('seasons', 'wave-to-earth/seasons'), KOWIKI, ENWIKI],
     },
     {
       id: 'love',

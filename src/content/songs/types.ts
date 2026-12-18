@@ -38,6 +38,8 @@ export interface Song {
   /** 확인된 템포. 없으면 null */
   bpm: number | null;
   bpmNote: string;
+  /** 박자. 없으면 4/4. 6/8이면 bpm은 점4분음표 기준이다 */
+  meter?: '4/4' | '6/8';
   keyNote: string;
   capo?: string;
   /** 코드 데이터가 어떤 자료에서 왔는지 */
