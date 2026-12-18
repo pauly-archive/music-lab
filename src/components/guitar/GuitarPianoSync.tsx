@@ -48,8 +48,8 @@ export function GuitarPianoSync({ tuning, frets = 15, marks, spellings = [], sho
       <p className="muted my-2 min-h-6 text-sm" aria-live="polite">
         {sel ? (
           <>
-            선택한 음: <b className="text-[var(--fg)]">{fmt(selName)}</b> ({solfegeOf(selName)}, MIDI {sel.midi})
-            {sel.from === 'guitar' && sel.string !== undefined ? ` ${stringNumber(tuning, sel.string)}번 줄 ${sel.fret}프렛.` : '.'}
+            선택한 음은 <b className="text-[var(--fg)]">{fmt(selName)}</b>({solfegeOf(selName)}, MIDI {sel.midi})이다.
+            {sel.from === 'guitar' && sel.string !== undefined ? ` 지판에서는 ${stringNumber(tuning, sel.string)}번 줄 ${sel.fret}프렛이다.` : ''}
             {' '}같은 음높이를 낼 수 있는 위치 {positions.length}곳을 노란색으로 표시했다.
           </>
         ) : (

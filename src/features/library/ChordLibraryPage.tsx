@@ -14,7 +14,7 @@ export default function ChordLibraryPage() {
   const s = q.trim().toLowerCase();
   return (
     <div>
-      <PageHeader title="코드 사전" desc={`코드 종류 ${CHORD_TYPES.length}개. 근음을 바꾸면 구성음이 다시 계산된다.`} />
+      <PageHeader title="코드 사전" desc={`코드 종류 ${CHORD_TYPES.length}개를 담았습니다. 근음을 바꾸면 구성음을 다시 계산합니다.`} />
       <div className="grid gap-3 md:grid-cols-[1fr_auto] md:items-end">
         <RootPicker value={root} onChange={setRoot} />
         <input className="input w-full md:w-56" placeholder="검색 (maj7, 반감 등)" value={q} onChange={(e) => setQ(e.target.value)} aria-label="코드 검색" />

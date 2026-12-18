@@ -17,7 +17,7 @@ export default function LearnIndexPage() {
     <div>
       <PageHeader
         title={focus ? `레벨 ${focus}` : '학습'}
-        desc={focus ? undefined : `레벨 1부터 12까지의 커리큘럼. 작성된 레슨 ${LESSONS.length}개 중 ${done}개 완료.`}
+        desc={focus ? undefined : `레벨 1부터 12까지의 커리큘럼입니다. 작성된 레슨 ${LESSONS.length}개 가운데 ${done}개를 마쳤습니다.`}
         actions={
           focus ? (
             <Link to="/learn" className="btn btn-sm">

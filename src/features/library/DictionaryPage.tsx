@@ -23,7 +23,7 @@ export default function DictionaryPage() {
 
   return (
     <div>
-      <PageHeader title="음악 사전" desc={`용어 ${TERMS.length}개. 용어마다 관련 레슨과 확인할 수 있는 도구를 연결했다.`} />
+      <PageHeader title="음악 사전" desc={`용어 ${TERMS.length}개를 담았고, 용어마다 관련 레슨과 확인할 수 있는 도구를 연결했습니다.`} />
       {termId && !term ? <p className="muted mb-4 text-sm">"{termId}" 용어를 찾을 수 없습니다.</p> : null}
       {term ? <TermDetail term={term} /> : null}
       <div className="flex flex-wrap items-center gap-2">

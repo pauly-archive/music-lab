@@ -15,7 +15,7 @@ export default function ScaleLibraryPage() {
   const player = usePlayer();
   return (
     <div>
-      <PageHeader title="음계 사전" desc={`음계 ${SCALE_TYPES.length}개. W는 온음, H는 반음이다.`} />
+      <PageHeader title="음계 사전" desc={`음계 ${SCALE_TYPES.length}개를 담았습니다. W는 온음, H는 반음입니다.`} />
       <RootPicker value={root} onChange={setRoot} label="으뜸음" />
       {CATS.map((cat) => {
         const types = SCALE_TYPES.filter((t) => t.category === cat);

@@ -1,3 +1,9 @@
+import { TECHNIQUES } from '@/content/metal/techniques';
+import { GENRES } from '@/content/metal/genres';
+import { ARTISTS } from '@/content/metal/artists';
+import { GEAR } from '@/content/metal/gear';
+import { SCALE_TYPES } from '@/engine/theory/scales/catalog';
+import { INTERVAL_NOTES } from '@/engine/theory/intervals';
 import { describe, expect, it } from 'vitest';
 import { LESSONS, LESSON_MAP } from '@/content/lessons';
 import { TERMS, TERM_MAP } from '@/content/dictionary';
@@ -135,6 +141,30 @@ describe('용어 사전 문장', () => {
       for (const text of [t.short, t.body, t.usage])
         for (const sentence of (text ?? '').split(/(?<=\.)\s+/).filter(Boolean))
           if (!/[다요]\.$/.test(sentence.trim())) bad.push(`${t.id}: ${sentence}`);
+    expect(bad).toEqual([]);
+  });
+});
+
+describe('콘텐츠 문장', () => {
+  // 사전 밖의 설명 글도 같은 규칙을 지킨다. 마침표로 끝나는 문장은 서술어로 끝나야 한다.
+  // 마침표가 없는 짧은 낱말 목록(쓰임, 리듬, 음계 칸 등)은 문장이 아니므로 검사하지 않는다.
+  const collect = (v: unknown, out: string[]) => {
+    if (typeof v === 'string') out.push(v);
+    else if (Array.isArray(v)) for (const x of v) collect(x, out);
+    else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) if (k !== 'sources' && k !== 'tab' && k !== 'url') collect(x, out);
+  };
+  it('레슨, 메탈과 기타, 코드, 음계, 음정 설명에 조각 문장이 없다', () => {
+    const texts: string[] = [];
+    collect([LESSONS, TECHNIQUES, GENRES, ARTISTS, GEAR, CHORD_TYPES, SCALE_TYPES, INTERVAL_NOTES], texts);
+    const bad: string[] = [];
+    for (const text of texts) {
+      if (!/[가-힣]/.test(text)) continue;
+      for (const s of text.split(/(?<=\.)\s+/)) {
+        const x = s.trim();
+        // Mr. 나 Floyd D. 처럼 약자 뒤의 점은 문장 끝이 아니다.
+        if (x.endsWith('.') && !/[다요]\.$/.test(x) && !/(\bMr|\b[A-Z])\.$/.test(x)) bad.push(x);
+      }
+    }
     expect(bad).toEqual([]);
   });
 });

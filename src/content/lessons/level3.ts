@@ -27,7 +27,7 @@ export const LEVEL3: Lesson[] = [
     ],
     keyPoints: ['장음계 간격은 온온반온온온반이다.', '간격을 지키려고 붙는 임시표를 모은 것이 조표이다.', '7음(이끎음)은 으뜸음과 반음 차이이다.'],
     quiz: [
-      { q: 'D 장음계에 들어가는 샵은?', choices: ['F♯만', 'F♯, C♯', 'C♯, G♯', 'F♯, C♯, G♯'], answer: 1, explain: 'D E F♯ G A B C♯ D. 샵 두 개이다.' },
+      { q: 'D 장음계에 들어가는 샵은?', choices: ['F♯만', 'F♯, C♯', 'C♯, G♯', 'F♯, C♯, G♯'], answer: 1, explain: 'D 장음계는 D E F♯ G A B C♯ D이므로 샵이 두 개다.' },
       { q: '장음계에서 반음 간격이 있는 곳은?', choices: ['1-2, 5-6', '3-4, 7-8', '2-3, 6-7', '4-5, 7-8'], answer: 1, explain: '3음과 4음, 7음과 8음 사이가 반음이다.' },
     ],
     terms: ['major-scale', 'key-signature', 'tonic', 'leading-tone'],
@@ -49,7 +49,7 @@ export const LEVEL3: Lesson[] = [
       { type: 'note', text: '클래식 이론에서 가락단음계는 올라갈 때만 6, 7음을 올리고 내려올 때는 자연단음계를 쓴다. 재즈 이론의 멜로딕 마이너(Jazz minor)는 오르내림 모두 올린 형태를 쓴다.' },
       { type: 'tools', links: [{ to: '/explore/scales?root=A&type=natural-minor&cmp=harmonic-minor', label: '자연단음계와 화성단음계 비교' }] },
     ],
-    keyPoints: ['자연단음계: 온반온온반온온.', '화성단음계는 7음을 올려 이끎음을 만든다.', '가락단음계는 6, 7음을 올려 증2도를 없앤다.'],
+    keyPoints: ['자연단음계: 온반온온반온온이다.', '화성단음계는 7음을 올려 이끎음을 만든다.', '가락단음계는 6, 7음을 올려 증2도를 없앤다.'],
     quiz: [
       { q: 'E 화성단음계의 7음은?', choices: ['D', 'D♯', 'E♭', 'C♯'], answer: 1, explain: 'E 자연단음계의 7음 D를 반음 올린 D♯이다. 글자는 D를 유지한다.' },
       { q: 'C장조의 나란한조는?', choices: ['C단조', 'A단조', 'E단조', 'G장조'], answer: 1, explain: '조표가 같은 단조는 장조의 6음에서 시작한다.' },
@@ -85,7 +85,7 @@ export const LEVEL3: Lesson[] = [
       { type: 'note', text: '"느낌"은 학습을 돕는 일반적인 설명일 뿐이다. 같은 선법도 리듬과 화음에 따라 다르게 들린다.' },
       { type: 'tools', links: [{ to: '/explore/scales?root=C&type=ionian&cmp=lydian', label: 'C 이오니안과 C 리디안 비교' }] },
     ],
-    keyPoints: ['선법은 장음계를 다른 음에서 시작한 것이다.', '같은 으뜸음으로 비교하면 특징음이 보인다.', '도리안은 ♮6, 프리지안은 ♭2, 리디안은 ♯4, 믹솔리디안은 ♭7.'],
+    keyPoints: ['선법은 장음계를 다른 음에서 시작한 것이다.', '같은 으뜸음으로 비교하면 특징음이 보인다.', '특징음은 도리안이 ♮6, 프리지안이 ♭2, 리디안이 ♯4, 믹솔리디안이 ♭7이다.'],
     quiz: [
       { q: 'C 믹솔리디안에서 C 장음계와 다른 음은?', choices: ['F♯', 'B♭', 'E♭', 'A♭'], answer: 1, explain: '믹솔리디안은 장음계에서 7음을 반음 내린다.' },
       { q: 'E 프리지안의 2음은?', choices: ['F♯', 'F', 'E♯', 'G♭'], answer: 1, explain: '프리지안은 ♭2를 가진다. E에서 단2도 위는 F이다.' },
@@ -109,7 +109,7 @@ export const LEVEL3: Lesson[] = [
       { type: 'note', text: '기타에서는 마이너 펜타토닉 모양을 가장 먼저 익히는 경우가 많다. 기타 기초의 지판에서 E 마이너 펜타토닉을 바로 볼 수 있다.' },
       { type: 'tools', links: [{ to: '/metal/guitar', label: '기타 지판' }, { to: '/explore/scales?root=A&type=minor-pentatonic&cmp=blues', label: '펜타토닉과 블루스 비교' }] },
     ],
-    keyPoints: ['메이저 펜타토닉: 1 2 3 5 6.', '마이너 펜타토닉: 1 ♭3 4 5 ♭7.', '블루스 스케일은 마이너 펜타토닉 + ♭5.'],
+    keyPoints: ['메이저 펜타토닉은 1 2 3 5 6으로 이루어진다.', '마이너 펜타토닉은 1 ♭3 4 5 ♭7로 이루어진다.', '블루스 스케일은 마이너 펜타토닉에 ♭5를 더한 음계다.'],
     quiz: [
       { q: 'E 마이너 펜타토닉의 구성음은?', choices: ['E F♯ G A B', 'E G A B D', 'E G♯ B C♯ D', 'E G A B♭ D'], answer: 1, explain: '1 ♭3 4 5 ♭7 = E G A B D.' },
     ],

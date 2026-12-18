@@ -105,7 +105,7 @@ export function intervalNameQuestion(rng: Rng): Question {
     prompt: `${fmt(pcOf(from))}에서 위로 ${fmt(pcOf(to))}까지의 음정은?`,
     choices,
     answer,
-    explain: `글자 수로 도수를, 반음 수로 성질을 정한다. ${fmt(pcOf(from))}-${fmt(pcOf(to))}는 ${correct}.`,
+    explain: `글자 수로 도수를, 반음 수로 성질을 정한다. ${fmt(pcOf(from))}에서 ${fmt(pcOf(to))}까지는 ${correct}이다.`,
     notes: [from, to],
     link: `/explore/intervals?a=${encodeURIComponent(from)}&b=${encodeURIComponent(to)}`,
   };

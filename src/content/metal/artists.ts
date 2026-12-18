@@ -25,10 +25,10 @@ export const ARTISTS: Artist[] = [
     start: 1984,
     startLabel: '1984년 결성',
     genres: ['power-metal', 'speed-metal'],
-    summary: '1984년 함부르크에서 결성된 파워 메탈 밴드. 1980년대 유럽 헤비메탈에서 가장 영향력 있는 밴드 중 하나로 꼽힌다.',
+    summary: '1984년 함부르크에서 결성된 파워 메탈 밴드다. 1980년대 유럽 헤비메탈에서 가장 영향력 있는 밴드 중 하나로 꼽힌다.',
     traits: ['유럽식 선율 중심 파워 메탈의 출발점으로 꼽힌다', '고음역 클린 보컬과 빠른 트윈 기타'],
     members: [
-      { name: 'Kai Hansen', role: '보컬, 기타', note: '원년 멤버. 1989년 탈퇴 후 Gamma Ray 결성' },
+      { name: 'Kai Hansen', role: '보컬, 기타', note: '원년 멤버다. 1989년 탈퇴한 뒤 Gamma Ray를 결성했다.' },
       { name: 'Michael Weikath', role: '기타', note: '원년 멤버' },
       { name: 'Markus Grosskopf', role: '베이스', note: '원년 멤버' },
       { name: 'Ingo Schwichtenberg', role: '드럼', note: '원년 멤버' },
@@ -59,7 +59,7 @@ export const ARTISTS: Artist[] = [
     start: 1987,
     startLabel: '1987년 결성 (1989년 Deicide로 개명)',
     genres: ['death-metal'],
-    summary: '플로리다 탬파의 데스 메탈 밴드. Carnage, Amon을 거쳐 1989년 Deicide로 이름을 바꾸었다.',
+    summary: '플로리다 탬파의 데스 메탈 밴드다. Carnage, Amon을 거쳐 1989년 Deicide로 이름을 바꾸었다.',
     traits: ['초기 세 장의 앨범이 데스 메탈 고전으로 평가된다', '반기독교, 신성모독적 가사로 논란이 많았다'],
     members: [
       { name: 'Glen Benton', role: '베이스, 보컬' },
@@ -67,7 +67,7 @@ export const ARTISTS: Artist[] = [
       { name: 'Eric Hoffman', role: '기타', note: '결성 멤버' },
       { name: 'Brian Hoffman', role: '기타', note: '결성 멤버' },
     ],
-    membersNote: '결성 당시 편성. 이후 변동은 출처 참고.',
+    membersNote: '결성 당시 편성이다. 이후 바뀐 편성은 출처에서 확인할 수 있다.',
     albums: [
       { title: 'Deicide', year: 1990 },
       { title: 'Legion', year: 1992 },
@@ -88,7 +88,7 @@ export const ARTISTS: Artist[] = [
     start: 1960,
     startLabel: '1960년생',
     genres: ['hard-rock', 'progressive-metal'],
-    summary: '기타리스트, 작곡가, 프로듀서. Frank Zappa의 채보가로 시작해 1980 ~ 1983년 Zappa 밴드에서 연주했고 1983년부터 솔로로 활동했다.',
+    summary: '기타리스트, 작곡가, 프로듀서다. Frank Zappa의 채보가로 시작해 1980 ~ 1983년 Zappa 밴드에서 연주했고 1983년부터 솔로로 활동했다.',
     traits: [
       '투핸드 태핑, 웜미 바, 스윕 피킹, 얼터네이트 피킹, 레가토, 원형 비브라토 등을 독특하게 쓴다',
       'Alcatrazz, David Lee Roth, Whitesnake와 녹음, 투어를 했다',
@@ -121,18 +121,18 @@ export const ARTISTS: Artist[] = [
     start: 1995,
     startLabel: '1995년 결성',
     genres: ['alternative-rock'],
-    summary: '대한민국의 모던 록 밴드. 1995년 PC 통신 하이텔의 모던록 감상 모임 "모소모"를 중심으로 결성되었다.',
-    traits: ['메탈 밴드가 아니라 한국 모던 록(얼터너티브 록) 밴드로 분류된다', '결성 당시 김민규는 U2, R.E.M. 같은 음악을 하려 한다는 모집 글을 올렸다'],
+    summary: '대한민국의 모던 록 밴드다. 1995년 PC 통신 하이텔의 모던록 감상 모임 "모소모"를 중심으로 결성되었다.',
+    traits: ['메탈 밴드가 아니라 한국 모던 록(얼터너티브 록) 밴드로 분류된다', '결성 당시 김민규는 U2, R.E.M이다. 같은 음악을 하려 한다는 모집 글을 올렸다'],
     members: [
       { name: '김민규', role: '기타, 보컬', note: '리더' },
       { name: '윤준호', role: '베이스, 보컬' },
       { name: '서상준', role: '드럼', note: '객원' },
     ],
-    membersNote: '한국어 위키백과의 현재 멤버 기준.',
+    membersNote: '한국어 위키백과의 현재 멤버 기준이다.',
     albums: [
       { title: 'Deli Spice', year: 1997 },
       { title: 'Welcome To The Delihouse', year: 1999 },
-      { title: '슬프지만 진실...', year: 2000 },
+      { title: '슬프지만 진실..이다.', year: 2000 },
       { title: 'Drrr..', year: 2001 },
       { title: 'Espresso', year: 2003 },
       { title: 'Bombom', year: 2006 },
@@ -156,7 +156,7 @@ export const ARTISTS: Artist[] = [
     start: 1981,
     startLabel: '1981년 결성',
     genres: ['thrash-metal', 'heavy-metal'],
-    summary: '1981년 James Hetfield와 Lars Ulrich가 결성한 밴드. 스래시 메탈 Big Four 중 하나.',
+    summary: '1981년 James Hetfield와 Lars Ulrich가 결성한 밴드다. 스래시 메탈 Big Four 중 하나다.',
     traits: ['빠른 템포, 기악곡, 진보적인 곡 구조', 'Master of Puppets(1986)가 메탈 명반으로 자주 꼽힌다', '1991년 앨범 Metallica로 큰 전환점을 맞았다'],
     members: [
       { name: 'James Hetfield', role: '보컬, 기타', note: '결성 멤버' },
@@ -192,7 +192,7 @@ export const ARTISTS: Artist[] = [
     start: 1983,
     startLabel: '1983년 결성',
     genres: ['thrash-metal', 'heavy-metal'],
-    summary: 'Metallica에서 나온 Dave Mustaine이 1983년 결성한 밴드. 스래시 메탈 Big Four 중 하나.',
+    summary: 'Metallica에서 나온 Dave Mustaine이 1983년 결성한 밴드다. 스래시 메탈 Big Four 중 하나다.',
     traits: ['기술적으로 복잡한 기타', '복잡한 편곡, 빠른 리듬 섹션, 듀얼 리드 기타', '초기에는 파워코드, 트레몰로 피킹, 스타카토 리프를 썼다'],
     members: [
       { name: 'Dave Mustaine', role: '보컬, 기타', note: '결성 멤버' },
@@ -225,7 +225,7 @@ export const ARTISTS: Artist[] = [
     start: 1981,
     startLabel: '1981년 결성',
     genres: ['thrash-metal'],
-    summary: '빠르고 공격적인 스타일의 스래시 메탈 밴드. Big Four 중 하나.',
+    summary: '빠르고 공격적인 스타일의 스래시 메탈 밴드다. Big Four 중 하나다.',
     traits: ['낮게 튜닝한 리듬', 'Kerry King과 Jeff Hanneman의 혼돈스러운 듀얼 솔로', '초기 음악은 King과 Hanneman이 모두 작곡했다'],
     members: [
       { name: 'Kerry King', role: '기타', note: '결성 멤버' },
@@ -260,7 +260,7 @@ export const ARTISTS: Artist[] = [
     start: 1981,
     startLabel: '1981년 결성',
     genres: ['thrash-metal', 'speed-metal', 'groove-metal', 'alternative-metal'],
-    summary: 'Scott Ian과 Dan Lilker가 1981년 뉴욕에서 결성한 밴드. 동부 해안에서 나온 초기 스래시 밴드이자 Big Four 중 하나.',
+    summary: 'Scott Ian과 Dan Lilker가 1981년 뉴욕에서 결성한 밴드다. 동부 해안에서 나온 초기 스래시 밴드이자 Big Four 중 하나다.',
     traits: ['동부 해안 스래시의 대표', 'Scott Ian이 유일한 고정 멤버'],
     members: [
       { name: 'Scott Ian', role: '리듬 기타', note: '결성 멤버' },
@@ -293,7 +293,7 @@ export const ARTISTS: Artist[] = [
     start: 1975,
     startLabel: '1975년 결성',
     genres: ['nwobhm', 'traditional-heavy-metal', 'heavy-metal'],
-    summary: '베이시스트이자 주 작곡가 Steve Harris가 1975년 결성한 밴드. NWOBHM의 선구자.',
+    summary: '베이시스트이자 주 작곡가 Steve Harris가 1975년 결성한 밴드다. NWOBHM의 선구자다.',
     traits: ['Dave Murray와 Adrian Smith의 기타 하모니, 갤럽 리프, 긴 기타 솔로', 'Steve Harris의 베이스 연주가 밴드 특유의 갤럽 스타일의 바탕이 된다', '1999년 Dickinson과 Smith의 복귀 이후 다시 크게 성공했다'],
     members: [
       { name: 'Steve Harris', role: '베이스', note: '결성 멤버, 주 작곡가' },
@@ -330,7 +330,7 @@ export const ARTISTS: Artist[] = [
     start: 1969,
     startLabel: '1969년 결성',
     genres: ['traditional-heavy-metal', 'heavy-metal', 'nwobhm'],
-    summary: '1969년 버밍엄에서 결성된 헤비메탈 밴드. 블루스 색을 덜어낸 헤비메탈로 이후 장르 전개에 영향을 주었다.',
+    summary: '1969년 버밍엄에서 결성된 헤비메탈 밴드다. 블루스 색을 덜어낸 헤비메탈로 이후 장르 전개에 영향을 주었다.',
     traits: ['1980년 British Steel로 대중적 성공', '두 대의 기타(Downing, Tipton) 편성', '스피드, 스래시, 파워 메탈의 형성에 영향'],
     members: [
       { name: 'Rob Halford', role: '보컬', note: '1973년 합류' },
@@ -338,7 +338,7 @@ export const ARTISTS: Artist[] = [
       { name: 'Glenn Tipton', role: '기타', note: '1974년 합류' },
       { name: 'Ian Hill', role: '베이스', note: '1970년 합류' },
     ],
-    membersNote: '출처에서 핵심 멤버로 소개된 네 사람. 원년 멤버는 모두 초기에 바뀌었다.',
+    membersNote: '출처에서 핵심 멤버로 소개된 네 사람이다. 원년 멤버는 모두 초기에 바뀌었다.',
     albums: [
       { title: 'Sad Wings of Destiny', year: 1976 },
       { title: 'British Steel', year: 1980 },
@@ -363,7 +363,7 @@ export const ARTISTS: Artist[] = [
     start: 1968,
     startLabel: '1968년 결성',
     genres: ['heavy-metal', 'doom-metal', 'traditional-heavy-metal'],
-    summary: 'Tony Iommi, Bill Ward, Geezer Butler, Ozzy Osbourne이 1968년 버밍엄에서 결성한 밴드. 초기 앨범들이 헤비메탈 발전의 선구작으로 꼽힌다.',
+    summary: 'Tony Iommi, Bill Ward, Geezer Butler, Ozzy Osbourne이 1968년 버밍엄에서 결성한 밴드다. 초기 앨범들이 헤비메탈 발전의 선구작으로 꼽힌다.',
     traits: ['오컬트 주제와 낮게 튜닝한 기타', 'Iommi는 공장 사고 이후 튜닝을 낮추고 파워코드를 더 많이 썼다', '둠 메탈의 원형'],
     members: [
       { name: 'Tony Iommi', role: '기타', note: '결성 멤버' },
@@ -397,7 +397,7 @@ export const ARTISTS: Artist[] = [
     start: 1968,
     startLabel: '1968년 결성',
     genres: ['hard-rock', 'heavy-metal', 'symphonic-metal'],
-    summary: '1968년 런던에서 결성된 록 밴드. 헤비메탈과 현대 하드 록의 선구자로 꼽힌다.',
+    summary: '1968년 런던에서 결성된 록 밴드다. 헤비메탈과 현대 하드 록의 선구자로 꼽힌다.',
     traits: ['사이키델릭, 프로그레시브 록에서 출발해 1970년 In Rock부터 무거운 소리로 바뀌었다', '오케스트라와 협연한 초기 시도', 'Rainbow, Whitesnake 등 파생 밴드'],
     members: [
       { name: 'Ritchie Blackmore', role: '기타', note: '결성 멤버' },
@@ -432,7 +432,7 @@ export const ARTISTS: Artist[] = [
     start: 1975,
     startLabel: '1975년 결성',
     genres: ['hard-rock', 'heavy-metal', 'neoclassical-metal'],
-    summary: 'Ritchie Blackmore가 Deep Purple을 처음 떠난 뒤 1975년 캘리포니아에서 결성한 영국 하드 록 밴드.',
+    summary: 'Ritchie Blackmore가 Deep Purple을 처음 떠난 뒤 1975년 캘리포니아에서 결성한 영국 하드 록 밴드다.',
     traits: ['초기에는 신비주의적 가사의 하드 록, 헤비메탈', 'Dio 탈퇴 후 팝 록 쪽으로 이동'],
     members: [
       { name: 'Ritchie Blackmore', role: '기타', note: '결성' },
@@ -465,7 +465,7 @@ export const ARTISTS: Artist[] = [
     start: 1981,
     startLabel: '1981년 결성',
     genres: ['groove-metal'],
-    summary: 'Vinnie Paul과 "Dimebag" Darrell Abbott 형제가 1981년 결성한 밴드. 1990년대 그루브 메탈을 발전시키고 대중화했다.',
+    summary: 'Vinnie Paul과 "Dimebag" Darrell Abbott 형제가 1981년 결성한 밴드다. 1990년대 그루브 메탈을 발전시키고 대중화했다.',
     traits: ['글램 메탈로 시작해 Phil Anselmo 합류 후 더 무거운 소리로 바뀌었다', 'Dimebag의 레가토, 슬라이드, 벤딩, 팜 뮤트, 웜미 바 활용'],
     members: [
       { name: 'Phil Anselmo', role: '보컬', note: '1986년 합류' },
@@ -473,7 +473,7 @@ export const ARTISTS: Artist[] = [
       { name: 'Rex Brown', role: '베이스' },
       { name: 'Vinnie Paul', role: '드럼', note: '결성 멤버' },
     ],
-    membersNote: '가장 오래 유지된 편성.',
+    membersNote: '가장 오래 유지된 편성이다.',
     albums: [
       { title: 'Power Metal', year: 1988 },
       { title: 'Cowboys from Hell', year: 1990 },
@@ -499,7 +499,7 @@ export const ARTISTS: Artist[] = [
     startLabel: '1983년 결성',
     end: '2001년 Chuck Schuldiner 사망 후 해체',
     genres: ['death-metal', 'technical-death-metal'],
-    summary: 'Chuck Schuldiner가 이끈 데스 메탈 선구 밴드. 1987년 데뷔작은 초기 데스 메탈 음반으로 꼽힌다.',
+    summary: 'Chuck Schuldiner가 이끈 데스 메탈 선구 밴드다. 1987년 데뷔작은 초기 데스 메탈 음반으로 꼽힌다.',
     traits: ['거친 초기 사운드에서 점점 복잡한 구조로 발전', 'Schuldiner는 셋잇단음표, 디미니시드 아르페지오, 레가토를 자주 썼다', '테크니컬 데스 메탈 Big Four 중 하나'],
     members: [
       { name: 'Chuck Schuldiner', role: '기타, 보컬', note: '결성, 유일한 고정 멤버' },
@@ -532,16 +532,16 @@ export const ARTISTS: Artist[] = [
     start: 1988,
     startLabel: '1988년 결성',
     genres: ['death-metal'],
-    summary: '1988년 버펄로에서 결성된 데스 메탈 밴드. 거의 모든 경력을 Metal Blade Records에서 보냈다.',
+    summary: '1988년 버펄로에서 결성된 데스 메탈 밴드다. 거의 모든 경력을 Metal Blade Records에서 보냈다.',
     traits: ['데뷔작은 스래시 영향이 남은 초기 데스 메탈, 2집부터 본격적인 데스 메탈', '라디오, TV 노출 없이 컬트 팬층을 만들었다'],
-    membersNote: '멤버 구성은 공식 사이트와 출처를 참고.',
+    membersNote: '멤버 구성은 공식 사이트와 출처에서 확인할 수 있다.',
     albums: [
       { title: 'Eaten Back to Life', year: 1990 },
       { title: 'Butchered at Birth', year: 1991 },
       { title: 'Tomb of the Mutilated', year: 1992 },
       { title: 'Chaos Horrific', year: 2023 },
     ],
-    influence: '2015년 기준 전체 앨범 판매 200만 장. SoundScan 시대 가장 많이 팔린 데스 메탈 밴드로 언급된다.',
+    influence: '2015년 기준으로 전체 앨범이 200만 장 팔렸다. SoundScan 시대 가장 많이 팔린 데스 메탈 밴드로 언급된다.',
     related: ['deicide', 'death'],
     site: 'http://www.cannibalcorpse.net',
     wikidata: 'Q485231',
@@ -557,7 +557,7 @@ export const ARTISTS: Artist[] = [
     start: 1985,
     startLabel: '1985년 결성',
     genres: ['progressive-metal'],
-    summary: '버클리 음대에 다니던 John Petrucci, John Myung, Mike Portnoy가 Majesty라는 이름으로 결성한 프로그레시브 메탈 밴드.',
+    summary: '버클리 음대에 다니던 John Petrucci, John Myung, Mike Portnoy가 Majesty라는 이름으로 결성한 프로그레시브 메탈 밴드다.',
     traits: ['긴 곡 구성과 변박', '높은 연주 기술', 'Petrucci와 Myung은 결성 이후 계속 활동'],
     members: [
       { name: 'John Petrucci', role: '기타', note: '결성 멤버' },
@@ -593,16 +593,16 @@ export const ARTISTS: Artist[] = [
     startLabel: '1993년 결성 (Inearthed)',
     end: '2019년 해체',
     genres: ['melodic-death-metal', 'neoclassical-metal'],
-    summary: '1993년 Inearthed라는 이름으로 결성된 멜로딕 데스 메탈 밴드. 2019년 마지막 공연 후 해체했다.',
+    summary: '1993년 Inearthed라는 이름으로 결성된 멜로딕 데스 메탈 밴드다. 2019년 마지막 공연 후 해체했다.',
     traits: ['Alexi Laiho의 네오클래시컬, 글램 메탈 영향을 받은 슈레드 기타', '기타와 키보드의 주고받는 솔로'],
     members: [
-      { name: 'Alexi Laiho', role: '보컬, 기타', note: '결성 멤버, 주 작곡가. 2020년 12월 사망' },
+      { name: 'Alexi Laiho', role: '보컬, 기타', note: '결성 멤버이자 주 작곡가다. 2020년 12월 세상을 떠났다.' },
       { name: 'Jaska Raatikainen', role: '드럼' },
       { name: 'Henkka Seppälä', role: '베이스' },
       { name: 'Janne Wirman', role: '키보드' },
       { name: 'Daniel Freyberg', role: '기타' },
     ],
-    membersNote: '해체 당시 마지막 편성.',
+    membersNote: '해체 당시 마지막 편성이다.',
     albums: [
       { title: 'Something Wild', year: 1997 },
       { title: 'Hatebreeder', year: 1999 },
@@ -627,7 +627,7 @@ export const ARTISTS: Artist[] = [
     start: 1995,
     startLabel: '1995년 결성',
     genres: ['melodic-death-metal'],
-    summary: 'Carcass의 기타리스트였던 Michael Amott이 Johan Liiva와 함께 결성한 멜로딕 데스 메탈 밴드. 처음에는 여러 밴드 출신으로 이루어진 슈퍼그룹이었다.',
+    summary: 'Carcass의 기타리스트였던 Michael Amott이 Johan Liiva와 함께 결성한 멜로딕 데스 메탈 밴드다. 처음에는 여러 밴드 출신으로 이루어진 슈퍼그룹이었다.',
     traits: ['보컬이 여러 차례 바뀌었다', '선율적인 리드 기타'],
     members: [
       { name: 'Michael Amott', role: '기타', note: '결성' },
@@ -644,7 +644,7 @@ export const ARTISTS: Artist[] = [
       { title: 'Deceivers', year: 2022 },
     ],
     songs: ['War Eternal', 'The World Is Yours'],
-    influence: '1990년대 후반 ~ 2000년대 초 등장한 대표적인 멜로딕 데스 메탈 밴드 중 하나.',
+    influence: '1990년대 후반 ~ 2000년대 초 등장한 대표적인 멜로딕 데스 메탈 밴드 중 하나다.',
     related: ['in-flames', 'children-of-bodom'],
     site: 'http://archenemy.net',
     wikidata: 'Q163989',
@@ -660,7 +660,7 @@ export const ARTISTS: Artist[] = [
     start: 1990,
     startLabel: '1990년 결성',
     genres: ['melodic-death-metal', 'alternative-metal'],
-    summary: '예테보리 메탈 씬을 개척한 밴드 중 하나. 2002년 Reroute to Remain부터 얼터너티브 메탈에 가까운 방향으로 바뀌었다.',
+    summary: '예테보리 메탈 씬을 개척한 밴드 중 하나다. 2002년 Reroute to Remain부터 얼터너티브 메탈에 가까운 방향으로 바뀌었다.',
     traits: ['예테보리 사운드', '선율적인 트윈 기타', '2000년대 이후 스타일 변화'],
     members: [
       { name: 'Anders Fridén', role: '보컬', note: '1995년부터' },
@@ -690,7 +690,7 @@ export const ARTISTS: Artist[] = [
     start: 1996,
     startLabel: '1996년 결성',
     genres: ['symphonic-metal', 'power-metal', 'gothic-metal'],
-    summary: '키보디스트 Tuomas Holopainen, 기타리스트 Emppu Vuorinen, 보컬 Tarja Turunen이 결성한 심포닉 메탈 밴드.',
+    summary: '키보디스트 Tuomas Holopainen, 기타리스트 Emppu Vuorinen, 보컬 Tarja Turunen이 결성한 심포닉 메탈 밴드다.',
     traits: ['오케스트라 편곡과 클래식 발성의 여성 보컬', '심포닉 메탈과 파워 메탈, 고딕 메탈 요소의 결합'],
     members: [
       { name: 'Tuomas Holopainen', role: '키보드', note: '결성' },
@@ -700,7 +700,7 @@ export const ARTISTS: Artist[] = [
       { name: 'Floor Jansen', role: '보컬', note: '2013년 합류' },
       { name: 'Troy Donockley', role: '멀티 악기', note: '2013년 정식 합류' },
     ],
-    membersNote: '최근 편성 변동은 공식 사이트에서 확인.',
+    membersNote: '최근 편성 변동은 공식 사이트에서 확인할 수 있다.',
     albums: [
       { title: 'Angels Fall First', year: 1997 },
       { title: 'Oceanborn', year: 1998 },
@@ -725,7 +725,7 @@ export const ARTISTS: Artist[] = [
     start: 1984,
     startLabel: '1984년 결성 (Lucifer\'s Heritage)',
     genres: ['power-metal', 'speed-metal'],
-    summary: '1984년 Lucifer\'s Heritage로 결성된 독일 파워 메탈 밴드. 파워 메탈, 스피드 메탈에서 영향력 있는 밴드로 꼽힌다.',
+    summary: '1984년 Lucifer\'s Heritage로 결성된 독일 파워 메탈 밴드다. 파워 메탈, 스피드 메탈에서 영향력 있는 밴드로 꼽힌다.',
     traits: ['겹겹이 쌓은 합창 보컬', '판타지 문학을 다룬 가사'],
     members: [
       { name: 'Hansi Kürsch', role: '보컬', note: '결성 당시 베이스 겸임' },
@@ -741,7 +741,7 @@ export const ARTISTS: Artist[] = [
       { title: 'The God Machine', year: 2022 },
     ],
     songs: ['Mirror Mirror', 'The Bard\'s Song (In the Forest)', 'Bright Eyes'],
-    influence: '1980년대 중반 형성된 독일 헤비메탈 씬의 핵심 밴드.',
+    influence: '1980년대 중반 형성된 독일 헤비메탈 씬의 핵심 밴드다.',
     related: ['helloween'],
     site: 'https://www.blind-guardian.com',
     wikidata: 'Q152540',
@@ -756,7 +756,7 @@ export const ARTISTS: Artist[] = [
     start: 1984,
     startLabel: '1984년 결성 (Black Water)',
     genres: ['power-metal', 'neoclassical-metal'],
-    summary: '1984년 Black Water로 결성되어 1985년 이름을 바꾼 핀란드 파워 메탈 밴드. 네오클래시컬 요소를 받아들인 유럽 파워 메탈의 예로 꼽힌다.',
+    summary: '1984년 Black Water로 결성되어 1985년 이름을 바꾼 핀란드 파워 메탈 밴드다. 네오클래시컬 요소를 받아들인 유럽 파워 메탈의 예로 꼽힌다.',
     traits: ['키보드와 기타의 빠른 유니즌, 솔로', '네오클래시컬 선율'],
     members: [
       { name: 'Tuomo Lassila', role: '보컬, 드럼', note: '결성, 1995년 탈퇴' },
@@ -764,7 +764,7 @@ export const ARTISTS: Artist[] = [
       { name: 'Timo Kotipelto', role: '보컬', note: '1994년 합류' },
       { name: 'Jens Johansson', role: '키보드' },
     ],
-    membersNote: '결성 멤버는 모두 떠났다. 현재 편성은 공식 사이트 참고.',
+    membersNote: '결성 멤버는 모두 떠났다. 현재 편성은 공식 사이트에서 확인할 수 있다.',
     albums: [
       { title: 'Fright Night', year: 1989 },
       { title: 'Dreamspace', year: 1994 },
@@ -789,7 +789,7 @@ export const ARTISTS: Artist[] = [
     start: 1999,
     startLabel: '1999년 결성',
     genres: ['power-metal', 'speed-metal'],
-    summary: '길고 빠른 기타 솔로와 비디오 게임풍 사운드로 알려진 런던의 파워 메탈 밴드. 스스로 "extreme power metal"이라 부른다.',
+    summary: '길고 빠른 기타 솔로와 비디오 게임풍 사운드로 알려진 런던의 파워 메탈 밴드다. 스스로 "extreme power metal"이라 부른다.',
     traits: ['Herman Li와 Sam Totman의 고속 듀얼 기타', '하모닉 마이너, 프리지안 도미넌트, 웜미 바, 스윕, 태핑 활용(Herman Li)'],
     members: [
       { name: 'Herman Li', role: '기타', note: '결성 멤버' },
@@ -798,7 +798,7 @@ export const ARTISTS: Artist[] = [
       { name: 'ZP Theart', role: '보컬', note: '전 멤버' },
       { name: 'Vadim Pruzhanov', role: '키보드', note: '전 멤버' },
     ],
-    membersNote: '현재 편성은 공식 사이트 참고.',
+    membersNote: '현재 편성은 공식 사이트에서 확인할 수 있다.',
     albums: [
       { title: 'Valley of the Damned', year: 2003 },
       { title: 'Sonic Firestorm', year: 2004 },
@@ -824,7 +824,7 @@ export const ARTISTS: Artist[] = [
     start: 1993,
     startLabel: '1993년 결성 (Thundercross)',
     genres: ['power-metal', 'symphonic-metal', 'neoclassical-metal'],
-    summary: '기타리스트 Luca Turilli와 키보디스트 Alex Staropoli가 결성한 심포닉 파워 메탈 밴드. 상표 문제로 2006년 Rhapsody에서 이름을 바꾸었다.',
+    summary: '기타리스트 Luca Turilli와 키보디스트 Alex Staropoli가 결성한 심포닉 파워 메탈 밴드다. 상표 문제로 2006년 Rhapsody에서 이름을 바꾸었다.',
     traits: ['판타지 콘셉트 앨범 연작', '오케스트라 편곡과 네오클래시컬 기타'],
     members: [
       { name: 'Alex Staropoli', role: '키보드', note: '결성' },
@@ -855,7 +855,7 @@ export const ARTISTS: Artist[] = [
     start: 1963,
     startLabel: '1963년생',
     genres: ['neoclassical-metal', 'heavy-metal'],
-    summary: '1980년대 헤비메탈의 네오클래시컬 연주 스타일로 알려진 기타리스트. 23장의 스튜디오 앨범을 냈다.',
+    summary: '1980년대 헤비메탈의 네오클래시컬 연주 스타일로 알려진 기타리스트다. 23장의 스튜디오 앨범을 냈다.',
     traits: ['Paganini, Bach 등 클래식 음악의 영향', '블루스에는 영향을 받지 않았다고 직접 밝혔다', '1988년 Fender 시그니처 스트라토캐스터 출시'],
     albums: [
       { title: 'Trilogy', year: 1986 },
@@ -880,7 +880,7 @@ export const ARTISTS: Artist[] = [
     start: 1956,
     startLabel: '1956년생',
     genres: ['hard-rock', 'progressive-metal'],
-    summary: '록 기타리스트, 작곡가. 기타 강사로 일하며 Steve Vai, Kirk Hammett 등을 가르쳤고, 가장 많이 팔린 기악 록 기타리스트로 꼽힌다.',
+    summary: '록 기타리스트, 작곡가다. 기타 강사로 일하며 Steve Vai, Kirk Hammett 등을 가르쳤고, 가장 많이 팔린 기악 록 기타리스트로 꼽힌다.',
     traits: ['빠른 구간에서 레가토를 선호한다', '투핸드 태핑, 하모닉스, 웜미 바, 얼터네이트, 스윕 피킹', '1995년 G3 투어를 시작했다'],
     albums: [
       { title: 'Not of This Earth', year: 1986 },
@@ -905,7 +905,7 @@ export const ARTISTS: Artist[] = [
     start: 1966,
     startLabel: '1966년생',
     genres: ['hard-rock', 'heavy-metal'],
-    summary: '하드 록, 헤비메탈 기타리스트. Mr. Big의 공동 창립자이며 Racer X에서도 활동했다. 1996년부터 솔로로 활동.',
+    summary: '하드 록, 헤비메탈 기타리스트다. Mr. Big의 공동 창립자이며 Racer X에서도 활동했다. 1996년부터 솔로로 활동했다.',
     traits: ['매우 빠른 얼터네이트 피킹', '한 프레이즈 안에서 피킹과 레가토를 섞는다', '스트링 스키핑 시퀀스'],
     albums: [
       { title: 'Get Out of My Yard', year: 1997 },
@@ -929,7 +929,7 @@ export const ARTISTS: Artist[] = [
     start: 1967,
     startLabel: '1967년생',
     genres: ['progressive-metal'],
-    summary: 'Dream Theater 창립 멤버이자 기타리스트. 1999년 이후 Dream Theater 앨범을 프로듀싱했다.',
+    summary: 'Dream Theater 창립 멤버이자 기타리스트다. 1999년 이후 Dream Theater 앨범을 프로듀싱했다.',
     traits: ['7현 기타를 자주 쓴다', '얼터네이트, 스윕 피킹을 다룬 교본(Rock Discipline)', '빠른 연주와 느리고 감정적인 솔로를 함께 쓴다'],
     albums: [
       { title: 'Suspended Animation', year: 2005 },

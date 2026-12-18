@@ -270,7 +270,7 @@ function ProgressionsTab() {
 
 const PIANO_LABEL: Record<PianoSampleState, string> = {
   idle: '소리를 한 번 내면 녹음 샘플을 불러온다',
-  loading: '녹음 샘플을 불러오는 중. 그동안 합성 피아노로 재생',
+  loading: '녹음 샘플을 불러오는 동안 합성 피아노로 재생',
   ready: '그랜드 피아노 녹음 샘플',
   failed: '샘플을 불러오지 못해 합성 피아노로 재생',
 };

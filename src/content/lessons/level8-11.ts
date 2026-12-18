@@ -53,7 +53,7 @@ export const LEVEL8: Lesson[] = [
       { type: 'p', text: '[[term:roman-numeral|로마 숫자]]는 조와 상관없이 코드의 위치를 나타낸다. 대문자는 메이저, 소문자는 마이너, °는 감화음이다. G장조에서 I-IV-V는 G-C-D이고, C장조에서는 C-F-G이다.' },
       { type: 'tools', links: [{ to: '/explore/scales?root=C&type=major', label: '다이어토닉 표 보기' }, { to: '/lab/progression', label: '진행 실험실' }] },
     ],
-    keyPoints: ['장조의 다이어토닉 3화음: I ii iii IV V vi vii°.', '대문자는 메이저, 소문자는 마이너.', '로마 숫자는 조를 바꿔도 같은 관계를 나타낸다.'],
+    keyPoints: ['장조의 다이어토닉 3화음: I ii iii IV V vi vii°이다.', '대문자는 메이저, 소문자는 마이너다.', '로마 숫자는 조를 바꿔도 같은 관계를 나타낸다.'],
     quiz: [
       { q: 'G장조의 vi 코드는?', choices: ['Em', 'E', 'Am', 'Bm'], answer: 0, explain: 'G장음계 6번째 음 E 위의 3화음은 E G B, Em이다.' },
       { q: 'C장조에서 유일한 감화음은?', choices: ['Dm', 'Bdim', 'Em', 'G7'], answer: 1, explain: 'B D F는 단3도 + 단3도이다.' },
@@ -120,7 +120,7 @@ export const LEVEL9: Lesson[] = [
     ],
     keyPoints: ['진행은 로마 숫자와 기능으로 기억한다.', 'ii-V-I은 재즈의 기본 단위이다.', '종지는 정격, 변격, 반, 거짓종지로 나눈다.'],
     quiz: [
-      { q: 'F장조의 ii-V-I은?', choices: ['Gm7 C7 Fmaj7', 'Dm7 G7 Cmaj7', 'Gm7 C7 F7', 'Am7 D7 Gmaj7'], answer: 0, explain: 'F장조 2음 G, 5음 C, 1음 F.' },
+      { q: 'F장조의 ii-V-I은?', choices: ['Gm7 C7 Fmaj7', 'Dm7 G7 Cmaj7', 'Gm7 C7 F7', 'Am7 D7 Gmaj7'], answer: 0, explain: 'F장조 2음 G, 5음 C, 1음 F이다.' },
       { q: 'V 다음에 I 대신 vi가 오는 종지는?', choices: ['정격종지', '변격종지', '반종지', '거짓종지'], answer: 3, explain: '기대한 I 대신 vi로 가서 거짓종지(위종지)라고 한다.' },
     ],
     terms: ['cadence', 'roman-numeral', 'harmonic-function'],
@@ -272,9 +272,9 @@ export const METAL_LESSONS: Lesson[] = [
       { type: 'note', text: '파워코드가 메탈 전용은 아니다. 펑크, 그런지, 하드록에서도 기본 재료이고, 반대로 메탈에서도 3화음과 확장 화음을 많이 쓴다.' },
       { type: 'tools', links: [{ to: '/metal/harmony', label: '메탈과 화성학' }, { to: '/metal/riff-lab', label: '리프 실험실' }, { to: '/explore/chords?c=E5', label: 'E5 탐색' }] },
     ],
-    keyPoints: ['파워코드 = 근음 + 완전5도.', '3음이 없어 메이저도 마이너도 아니다.', '완전5도는 디스토션에서도 선명하다.'],
+    keyPoints: ['파워코드 = 근음 + 완전5도다.', '3음이 없어 메이저도 마이너도 아니다.', '완전5도는 디스토션에서도 선명하다.'],
     quiz: [
-      { q: 'A5의 구성음은?', choices: ['A C♯ E', 'A C E', 'A E', 'A D'], answer: 2, explain: 'A와 완전5도 위 E.' },
+      { q: 'A5의 구성음은?', choices: ['A C♯ E', 'A C E', 'A E', 'A D'], answer: 2, explain: 'A와 그 완전5도 위의 E로 이루어진다.' },
       { q: '파워코드가 장단을 갖지 않는 이유는?', choices: ['5음이 없어서', '3음이 없어서', '근음이 없어서', '7음이 없어서'], answer: 1, explain: '장단은 근음과 3음의 거리로 정해진다.' },
     ],
     terms: ['power-chord', 'fifth'],
