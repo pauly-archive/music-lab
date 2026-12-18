@@ -60,4 +60,8 @@ export interface Artist {
   summary: string;
   sources: Source[];
   songs: Song[];
+  /** 곡이 많을 때 목록 위에 먼저 보일 곡 id. 나머지는 더보기 안에 둔다 */
+  featured?: string[];
+  /** 공식 발매곡이지만 공개 채보를 찾지 못해 코드 없이 목록만 두는 곡 */
+  uncharted?: { title: string; titleEn?: string; release: string; sources: Source[] }[];
 }

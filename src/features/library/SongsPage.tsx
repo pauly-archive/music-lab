@@ -16,7 +16,7 @@ import { beatsLabel, capoOptions, capoShape, chordBeats, flattenBars, plainLabel
 import { ARTISTS, SONG_MAP } from '@/content/songs';
 import { FULL_SONGS } from '@/content/songs/full';
 import { FULL_BEATS } from '@/content/songs/beats';
-import type { Song } from '@/content/songs/types';
+import type { Artist, Song } from '@/content/songs/types';
 import type { ScheduledEvent } from '@/engine/audio/engine';
 import { playNotes, usePlayer } from '@/hooks/useAudio';
 import { useProgress } from '@/store/progress';
@@ -107,6 +107,81 @@ export default function SongsPage() {
   return song ? <SongDetail key={song.id} song={song} /> : <SongList />;
 }
 
+function SongTable({ songs }: { songs: Song[] }) {
+  return (
+    <div className="mt-3 overflow-x-auto">
+      <table className="table-ml text-sm">
+        <thead>
+          <tr>
+            <th>곡</th>
+            <th>발매</th>
+            <th>키</th>
+            <th>템포</th>
+            <th>살펴볼 화성</th>
+          </tr>
+        </thead>
+        <tbody>
+          {songs.map((s) => (
+            <tr key={s.id}>
+              <td className="whitespace-nowrap">
+                <Link className="link font-medium" to={`/library/songs/${s.id}`}>
+                  {s.title}
+                </Link>
+              </td>
+              <td className="muted">{s.release}</td>
+              <td className="whitespace-nowrap">
+                {fmt(s.key)} {s.mode === 'major' ? '장조' : '단조'}
+              </td>
+              <td className="whitespace-nowrap">{s.bpm ? `${s.bpm} BPM` : '확인 안 됨'}</td>
+              <td className="muted">{s.points.map((p) => p.title).join(', ')}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+/** 공식 발매곡이지만 공개 채보를 찾지 못한 곡. 코드를 지어내지 않고 발매 정보만 보여 준다 */
+function Uncharted({ items }: { items: NonNullable<Artist['uncharted']> }) {
+  return (
+    <div className="mt-4">
+      <p className="text-sm">
+        아래 곡은 공식 음원으로 발매되었지만 옮길 만한 공개 채보를 찾지 못해 코드를 싣지 않았습니다. 확인되지 않은 코드를 지어내지 않기 위해서입니다. 채보를 알고 계시면 GitHub 이슈로 알려 주세요.
+      </p>
+      <div className="mt-2 overflow-x-auto">
+        <table className="table-ml text-sm">
+          <thead>
+            <tr>
+              <th>곡</th>
+              <th>발매</th>
+              <th>참고 자료</th>
+            </tr>
+          </thead>
+          <tbody>
+            {items.map((u) => (
+              <tr key={u.title}>
+                <td className="whitespace-nowrap font-medium">
+                  {u.title}
+                  {u.titleEn ? <span className="faint ml-1 text-xs">{u.titleEn}</span> : null}
+                </td>
+                <td className="muted">{u.release}</td>
+                <td>
+                  {u.sources.map((x) => (
+                    <a key={x.url} className="link mr-3 text-xs" href={x.url} target="_blank" rel="noreferrer">
+                      {x.label}
+                    </a>
+                  ))}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
 function SongList() {
   return (
     <div>
@@ -121,36 +196,17 @@ function SongList() {
       {ARTISTS.map((a) => (
         <Section key={a.id} id={a.id} title={`${a.name} (${a.nameEn})`}>
           <p className="text-sm">{a.summary}</p>
-          <div className="mt-3 overflow-x-auto">
-            <table className="table-ml text-sm">
-              <thead>
-                <tr>
-                  <th>곡</th>
-                  <th>발매</th>
-                  <th>키</th>
-                  <th>템포</th>
-                  <th>살펴볼 화성</th>
-                </tr>
-              </thead>
-              <tbody>
-                {a.songs.map((s) => (
-                  <tr key={s.id}>
-                    <td className="whitespace-nowrap">
-                      <Link className="link font-medium" to={`/library/songs/${s.id}`}>
-                        {s.title}
-                      </Link>
-                    </td>
-                    <td className="muted">{s.release}</td>
-                    <td className="whitespace-nowrap">
-                      {fmt(s.key)} {s.mode === 'major' ? '장조' : '단조'}
-                    </td>
-                    <td className="whitespace-nowrap">{s.bpm ? `${s.bpm} BPM` : '확인 안 됨'}</td>
-                    <td className="muted">{s.points.map((p) => p.title).join(', ')}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          {a.featured ? (
+            <>
+              <SongTable songs={a.featured.map((id) => SONG_MAP[id])} />
+              <More summary={`나머지 ${a.songs.length - a.featured.length + (a.uncharted?.length ?? 0)}곡 더보기`}>
+                <SongTable songs={a.songs.filter((s) => !a.featured?.includes(s.id))} />
+                {a.uncharted?.length ? <Uncharted items={a.uncharted} /> : null}
+              </More>
+            </>
+          ) : (
+            <SongTable songs={a.songs} />
+          )}
           <Sources items={a.sources} />
         </Section>
       ))}
@@ -499,7 +555,7 @@ function SongDetail({ song }: { song: Song }) {
       {full ? (
         <Section title="전곡 모드 (참고용)">
           <p className="muted text-sm">
-            채보에 적힌 순서대로 곡 전체의 코드를 처음부터 끝까지 이어서 재생합니다. 가사는 싣지 않았습니다. 투표 {full.votes}개를 받은 Ultimate Guitar 사용자 채보를 옮긴 것이라 실제 음원의 구성이나 반복 횟수와 다를 수 있습니다. {hasBeats ? '코드 길이는 ChordU 자동 분석으로 맞췄습니다.' : '코드 길이 자료가 없어 코드 하나를 한 마디로 재생합니다.'} 위에서 고른 반주 악기, 빠르기, 조, 메트로놈 설정을 그대로 씁니다. 위쪽 재생 버튼 옆의 전곡 재생도 같은 기능입니다.
+            채보에 적힌 순서대로 곡 전체의 코드를 처음부터 끝까지 이어서 재생합니다. 가사는 싣지 않았습니다. {full.votes ? `투표 ${full.votes}개를 받은` : '아직 투표가 없는'} Ultimate Guitar 사용자 채보를 옮긴 것이라 실제 음원의 구성이나 반복 횟수와 다를 수 있습니다. {hasBeats ? '코드 길이는 ChordU 자동 분석으로 맞췄습니다.' : '코드 길이 자료가 없어 코드 하나를 한 마디로 재생합니다.'} 위에서 고른 반주 악기, 빠르기, 조, 메트로놈 설정을 그대로 씁니다. 위쪽 재생 버튼 옆의 전곡 재생도 같은 기능입니다.
           </p>
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <button type="button" className="btn btn-primary" onClick={playFull}>

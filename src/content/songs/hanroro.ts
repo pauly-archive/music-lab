@@ -7,6 +7,7 @@
  */
 import type { Source } from '@/content/metal/types';
 import type { Artist, Song } from './types';
+import { HANRORO_MORE, HANRORO_UNCHARTED } from './hanroro-more';
 
 const KOWIKI: Source = { label: '한국어 위키백과: 한로로', url: 'https://ko.wikipedia.org/wiki/%ED%95%9C%EB%A1%9C%EB%A1%9C' };
 const ENWIKI: Source = { label: 'Wikipedia: Hanroro', url: 'https://en.wikipedia.org/wiki/Hanroro' };
@@ -178,4 +179,5 @@ const SONGS: Song[] = [
   },
 ];
 
-export const HANRORO: Artist = { ...INFO, songs: SONGS };
+// 위의 세 곡을 목록 위에 두고, 나머지 곡은 더보기 안에 둔다
+export const HANRORO: Artist = { ...INFO, songs: [...SONGS, ...HANRORO_MORE], featured: ['landing-in-love', 'ipchun'], uncharted: HANRORO_UNCHARTED };

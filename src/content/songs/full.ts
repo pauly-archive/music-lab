@@ -5,6 +5,8 @@
  * 카포를 쓴 채보는 실제로 소리 나는 높이로 옮겼고, 표기는 곡 분석 구간과 같은 철자를 쓴다. 가사는 싣지 않는다.
  * 채보의 한 줄을 한 마디로 재생하며, 코드 하나를 한 마디로 적은 채보는 코드마다 한 마디로 나누었다.
  */
+import { HANRORO_MORE_FULL } from './hanroro-more';
+
 export interface FullPart {
   name: string;
   key?: string;
@@ -20,6 +22,7 @@ export interface FullSong {
 }
 
 export const FULL_SONGS: Record<string, FullSong> = {
+  ...HANRORO_MORE_FULL,
   'ipchun': {
     votes: 6,
     parts: [

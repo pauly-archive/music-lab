@@ -296,3 +296,15 @@ describe('코드 길이', () => {
     expect(length).toBeCloseTo((sec.beats!.reduce((a, b) => a + b, 0) * 60) / 120, 5);
   });
 });
+
+describe('한로로 전곡', () => {
+  it('본인이 부른 공식 발매곡을 모두 두고 제외한 곡은 넣지 않는다', () => {
+    const a = ARTISTS.find((x) => x.id === 'hanroro')!;
+    const titles = [...a.songs.map((s) => s.title), ...(a.uncharted ?? []).map((u) => u.title)];
+    expect(titles.length).toBe(33);
+    expect(new Set(titles).size).toBe(titles.length);
+    for (const t of ['잔혹한 천사의 테제', '안녕', 'Like My Groove', 'Do What You Like', 'Cutie Pie']) expect(titles).not.toContain(t);
+    expect(a.featured).toEqual(['landing-in-love', 'ipchun']);
+    for (const id of a.featured ?? []) expect(SONG_MAP[id]?.artist).toBe('한로로');
+  });
+});
