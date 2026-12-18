@@ -57,7 +57,7 @@ export const NAV: NavGroup[] = [
     items: [
       { path: '/lab/progression', label: '코드 진행 실험실', status: 'ready' },
       { path: '/lab/metronome', label: '메트로놈', status: 'ready' },
-      { path: '/lab/composition', label: '작곡 실험실', status: 'planned' },
+      { path: '/lab/composition', label: '작곡 실험실', status: 'ready' },
     ],
   },
   {
@@ -101,9 +101,4 @@ export const NAV: NavGroup[] = [
 ];
 
 export const PLANNED_INFO: Record<string, { title: string; phase: string; items: string[] }> = {
-  '/lab/composition': {
-    title: '작곡 실험실',
-    phase: 'Phase 4 (실전 음악 도구)',
-    items: ['멜로디 입력과 피아노 롤', '코드 진행 위 멜로디 배치', '기초 반주 패턴', '조성 변경', 'MIDI 내보내기', '작업 저장과 불러오기'],
-  },
 };

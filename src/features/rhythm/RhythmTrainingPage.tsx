@@ -125,7 +125,7 @@ function Dictation({ level, sigs, bpm }: { level: number; sigs: TimeSig[]; bpm: 
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
         {choices.map((bar, i) => {
-          const state = picked === null ? '' : i === answer ? 'border-[var(--good)]' : i === picked ? 'border-[var(--bad)]' : '';
+          const state = picked === null ? '' : i === answer ? 'border-[var(--ok)]' : i === picked ? 'border-[var(--bad)]' : '';
           return (
             <div key={i} className={cn('panel p-2', state)}>
               <RhythmStaff bar={bar} sig={sig} label={`보기 ${i + 1}`} />

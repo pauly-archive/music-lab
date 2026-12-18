@@ -22,7 +22,7 @@ const LessonPage = lazy(() => import('@/features/learning/LessonPage'));
 const MyLearningPage = lazy(() => import('@/features/my/MyLearningPage'));
 const LoginPage = lazy(() => import('@/features/my/LoginPage'));
 const RhythmTrainingPage = lazy(() => import('@/features/rhythm/RhythmTrainingPage'));
-const PlannedPage = lazy(() => import('@/features/planned/PlannedPage'));
+const CompositionPage = lazy(() => import('@/features/composition/CompositionPage'));
 const NotFoundPage = lazy(() => import('@/features/planned/NotFoundPage'));
 
 const MetalHubPage = lazy(() => import('@/features/metal/MetalHubPage'));
@@ -58,7 +58,7 @@ export function App() {
           <Route path="practice/rhythm" element={<RhythmTrainingPage />} />
           <Route path="lab/progression" element={<ProgressionLabPage />} />
           <Route path="lab/metronome" element={<MetronomePage />} />
-          <Route path="lab/composition" element={<PlannedPage />} />
+          <Route path="lab/composition" element={<CompositionPage />} />
           <Route path="library/dictionary" element={<DictionaryPage />} />
           <Route path="library/dictionary/:termId" element={<DictionaryPage />} />
           <Route path="library/chords" element={<ChordLibraryPage />} />
