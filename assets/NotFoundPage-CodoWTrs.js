@@ -1,0 +1,1 @@
+import{S as e,g as t,l as n}from"./index-0QBH1IW7.js";var r=t();function i(){return r.jsxs(`div`,{children:[r.jsx(n,{title:`페이지를 찾을 수 없습니다`,desc:`주소가 바뀌었거나 없는 페이지입니다.`}),r.jsx(e,{className:`link`,to:`/`,children:`홈으로`})]})}export{i as default};
