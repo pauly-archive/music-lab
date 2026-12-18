@@ -48,14 +48,14 @@ git merge-base --is-ancestor origin/main HEAD && git push origin main
 
 ## 4. 커밋 메시지
 
-Conventional Commits 형식을 쓰고, type은 영어로, 설명은 한국어로 씁니다.
+`<type>: <설명>` 형식으로 씁니다. type은 영어로, 설명은 한국어로 쓰고, type 뒤에 괄호로 범위를 붙이지 않습니다.
 
 ```text
-feat(songs): 한로로 곡으로 배우는 화성 분석과 테스트 추가
-fix(metal): 장비 항목 출처 보강과 확인되지 않은 설명 수정
-test(riff): 리프 분석 테스트 추가
+feat: 한로로 곡으로 배우는 화성 분석과 테스트 추가
+fix: 장비 항목 출처 보강과 확인되지 않은 설명 수정
+test: 리프 분석 테스트 추가
 docs: 작업 규칙 AGENTS.md와 보고서형 README 추가
-ci(deploy): Pages 빌드 요청과 배포 완료 확인 단계 추가
+ci: Pages 빌드 요청과 배포 완료 확인 단계 추가
 ```
 
 | type | 쓰는 때 |

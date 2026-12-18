@@ -4,7 +4,7 @@
 import { execFileSync } from 'node:child_process';
 
 const TYPES = ['feat', 'fix', 'docs', 'style', 'refactor', 'perf', 'test', 'build', 'ci', 'chore', 'revert'];
-const PATTERN = new RegExp(`^(${TYPES.join('|')})(\\([a-z0-9-]+\\))?!?: \\S.*`);
+const PATTERN = new RegExp(`^(${TYPES.join('|')})!?: \\S.*`);
 // git이 자동으로 만드는 메시지는 예외로 둔다.
 const AUTO = [/^Merge /, /^Revert "/];
 
@@ -37,7 +37,7 @@ for (const line of lines) {
 
 if (bad.length) {
   console.error('Conventional Commits 형식이 아닌 커밋이 있습니다.');
-  console.error('형식: <type>(<scope>): <설명>  예) feat(guitar): 인터랙티브 기타 지판 구현');
+  console.error('형식: <type>: <설명>  예: feat: 인터랙티브 기타 지판 구현. type 뒤에 괄호 범위를 붙이지 않습니다.');
   console.error(`허용 type: ${TYPES.join(', ')}`);
   for (const b of bad) console.error(`  ${b}`);
   process.exit(1);

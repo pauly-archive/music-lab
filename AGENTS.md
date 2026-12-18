@@ -92,9 +92,9 @@ CLAUDE.md 같은 도구별 파일은 이 파일을 불러오기만 하고, 규�
 
 ### 커밋 메시지
 
-- 형식은 Conventional Commits입니다. `<type>(<scope>): <description>`
+- 형식은 `<type>: <description>`입니다. 괄호로 범위를 붙이지 않습니다. `feat(riff):`가 아니라 `feat:`로 씁니다.
 - type은 feat, fix, docs, style, refactor, perf, test, build, ci, chore, revert 중 하나를 영어로 씁니다.
-- 설명과 본문은 한국어로 짧게 씁니다. 예: `feat(riff): 리프 실험실 추가`
+- 설명과 본문은 한국어로 짧게 씁니다. 예: `feat: 리프 실험실 추가`
 - 의미 있는 단위로 나누어 커밋합니다.
 - scripts/check-commits.mjs가 형식을 검사합니다. CI에서도 같은 검사를 합니다.
 
