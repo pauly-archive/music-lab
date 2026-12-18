@@ -12,7 +12,7 @@ import { fmtSymbol } from '@/engine/theory/chords/build';
 import { parseChordSymbol } from '@/engine/theory/chords/parse';
 import { fmt } from '@/engine/theory/notes';
 import { analyzeChordInKey, nashvilleOf, voiceLead } from '@/engine/theory/progression';
-import { flattenBars, songEvents, songQuestion, transposeBars, transposeKey } from '@/engine/theory/song';
+import { capoOptions, capoShape, flattenBars, plainLabel, songEvents, songQuestion, strumEvents, transposeBars, transposeKey } from '@/engine/theory/song';
 import { ARTIST_INFO, HANRORO_SONGS, SONG_MAP } from '@/content/songs/hanroro';
 import type { Song } from '@/content/songs/types';
 import { playNotes, usePlayer } from '@/hooks/useAudio';
@@ -20,7 +20,8 @@ import { useProgress } from '@/store/progress';
 import { Sources } from '@/features/metal/common';
 
 const KEYS = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
-type View = 'chord' | 'roman' | 'nashville';
+type View = 'plain' | 'chord' | 'roman' | 'nashville';
+type Accomp = 'guitar' | 'piano';
 
 const show = (symbol: string) => {
   const p = parseChordSymbol(symbol);
@@ -101,7 +102,9 @@ function SongDetail({ song }: { song: Song }) {
   const recordAnswer = useProgress((s) => s.recordAnswer);
   const [target, setTarget] = useState(song.key);
   const [bpm, setBpm] = useState(song.bpm ?? 80);
-  const [view, setView] = useState<View>('roman');
+  const [view, setView] = useState<View>('plain');
+  const [accomp, setAccomp] = useState<Accomp>('guitar');
+  const [capo, setCapo] = useState(0);
   const [click, setClick] = useState(false);
   const [playing, setPlaying] = useState<number | null>(null);
 
@@ -113,7 +116,8 @@ function SongDetail({ song }: { song: Song }) {
 
   const playSection = (i: number, loop: boolean) => {
     const sec = sections[i];
-    const { events, length } = songEvents(flattenBars(sec.bars), sec.key, song.mode, bpm, click);
+    const make = accomp === 'guitar' ? strumEvents : songEvents;
+    const { events, length } = make(flattenBars(sec.bars), sec.key, song.mode, bpm, click);
     setPlaying(i);
     if (loop) void player.loop(events, length);
     else void player.run(events);
@@ -126,9 +130,11 @@ function SongDetail({ song }: { song: Song }) {
     stop();
     setTarget(k);
   };
+  const allBars = sections.flatMap((sec) => sec.bars);
+  const capoList = capoOptions(allBars).filter((c) => c.capo > 0).slice(0, 3);
   const hear = (symbol: string, key: string) => {
     const a = analyzeChordInKey(symbol, key, song.mode);
-    if (a) void playNotes(voiceLead(a.chord, null), 1.2);
+    if (a) void playNotes(voiceLead(a.chord, null), 1.2, accomp === 'guitar' ? 'guitar-acoustic' : 'piano');
   };
   const labLink = (bars: string[][], key: string) => {
     const slots = flattenBars(bars);
@@ -186,11 +192,37 @@ function SongDetail({ song }: { song: Song }) {
             <span className="label">재생 BPM</span>
             <input type="number" className="input w-24" min={40} max={200} value={bpm} onChange={(e) => setBpm(Math.max(40, Math.min(200, Number(e.target.value) || bpm)))} />
           </label>
+          <label>
+            <span className="label">반주</span>
+            <select
+              className="select"
+              value={accomp}
+              onChange={(e) => {
+                stop();
+                setAccomp(e.target.value as Accomp);
+              }}
+            >
+              <option value="guitar">통기타 스트로크</option>
+              <option value="piano">피아노</option>
+            </select>
+          </label>
+          <label>
+            <span className="label">카포</span>
+            <select className="select" value={capo} onChange={(e) => setCapo(Number(e.target.value))}>
+              <option value={0}>없음</option>
+              {[1, 2, 3, 4, 5, 6, 7].map((c) => (
+                <option key={c} value={c}>
+                  {c}프렛
+                </option>
+              ))}
+            </select>
+          </label>
           <Segmented
             label="아래 줄 표기"
             value={view}
             onChange={setView}
             options={[
+              { value: 'plain', label: '도수' },
               { value: 'roman', label: '로마 숫자' },
               { value: 'nashville', label: '내슈빌' },
               { value: 'chord', label: '코드만' },
@@ -206,8 +238,20 @@ function SongDetail({ song }: { song: Song }) {
         </div>
         <p className="faint mt-2 text-xs">
           색: <span style={{ color: FN_COLOR.T }}>으뜸</span>, <span style={{ color: FN_COLOR.SD }}>버금딸림</span>, <span style={{ color: FN_COLOR.D }}>딸림</span>,{' '}
-          <span style={{ color: 'var(--role-tension)' }}>조 밖에서 빌려 온 화음</span>. 피아노와 베이스 녹음 샘플로 재생합니다.
+          <span style={{ color: 'var(--role-tension)' }}>조 밖에서 빌려 온 화음</span>. 통기타와 피아노, 베이스 모두 녹음 샘플로 재생합니다.
         </p>
+        <div className="mt-3">
+          <Note>
+            카포를 끼우면 같은 소리를 다른 코드 모양으로 칠 수 있어서, 기타 커버 영상이나 악보의 코드 이름은 아래 표와 다르게 보일 수 있습니다. 카포를 고르면 코드 이름 아래에 그때 잡는 모양이
+            나타납니다.
+            {capoList.length ? (
+              <>
+                {' '}
+                이 곡은 개방현 모양이 많아지는 {capoList.map((c) => `${c.capo}프렛`).join(', ')} 카포를 생각해 볼 수 있습니다.
+              </>
+            ) : null}
+          </Note>
+        </div>
 
         <div className="mt-3 space-y-4">
           {sections.map((sec, i) => {
@@ -247,9 +291,10 @@ function SongDetail({ song }: { song: Song }) {
                             title={a ? `${a.roman}, ${a.kind}` : undefined}
                           >
                             <div className="font-medium">{show(sym)}</div>
+                            {capo ? <div className="faint text-xs">모양 {show(capoShape(sym, capo))}</div> : null}
                             {view !== 'chord' ? (
                               <div className="text-xs" style={{ color: on ? undefined : color }}>
-                                {view === 'roman' ? (a?.roman ?? '?') : nashvilleOf(sym, sec.key)}
+                                {view === 'plain' ? plainLabel(sym, sec.key, song.mode) : view === 'roman' ? (a?.roman ?? '?') : nashvilleOf(sym, sec.key)}
                               </div>
                             ) : null}
                           </button>
@@ -263,7 +308,15 @@ function SongDetail({ song }: { song: Song }) {
             );
           })}
         </div>
-        <p className="faint mt-2 text-xs">세로선 하나가 한 마디. 코드를 누르면 그 화음을 들을 수 있다. 한 마디에 코드가 여럿이면 박을 똑같이 나누어 재생한다.</p>
+        <p className="faint mt-2 text-xs">세로선 하나가 한 마디다. 코드를 누르면 그 화음을 들을 수 있다. 한 마디에 코드가 여럿이면 박을 똑같이 나누어 재생한다.</p>
+        <More summary="도수와 로마 숫자 읽는 법">
+          <ul className="list-disc space-y-1 pl-5 text-sm">
+            <li>도수는 코드의 근음이 그 조의 으뜸음에서 몇 번째 음인지를 나타낸다. F 장조라면 F가 1도, Bb이 4도, C가 5도다.</li>
+            <li>조 안에서 자연스럽게 나오는 화음은 도수만 적었다. 조 안의 음만으로는 만들 수 없는 화음은 장화음, 단화음 같은 성질과 함께 조 밖이라고 적었다.</li>
+            <li>로마 숫자는 같은 내용을 대문자(장화음)와 소문자(단화음)로 적는 방식이다. V/V는 5도 화음으로 향하는 딸림화음, iv는 4도 단화음이라는 뜻이다.</li>
+            <li>조를 옮기면 코드 이름은 바뀌어도 도수는 그대로다. 그래서 도수로 보면 어느 조에서든 같은 진행으로 읽힌다.</li>
+          </ul>
+        </More>
       </Section>
 
       <Section title="화성 포인트">

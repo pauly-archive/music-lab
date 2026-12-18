@@ -31,7 +31,7 @@ export const HANRORO_SONGS: Song[] = [
     bpm: 80,
     bpmNote: 'Shazam 80, Chordify 81',
     keyNote: 'Ultimate Guitar와 Chordify 모두 F',
-    dataNote: 'Ultimate Guitar 사용자 채보 1개 버전을 옮겼다. 투표 수가 적어 실제 음원과 다를 수 있다.',
+    dataNote: 'Ultimate Guitar에 올라온 사용자 채보 하나(투표 6개)를 옮겼다. 다른 공개 채보가 없어 교차 확인하지 못했으므로 실제 음원과 다를 수 있다.',
     sections: [
       { name: '인트로', bars: [['F'], ['F'], ['G'], ['Am'], ['Bb', 'C']] },
       { name: '프리코러스', bars: [['F'], ['G'], ['Am'], ['Bb', 'C']] },

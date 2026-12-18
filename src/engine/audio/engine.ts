@@ -19,7 +19,7 @@ interface SampledPiano {
   stop(): void;
 }
 
-export type Instrument = 'piano' | 'guitar' | 'guitar-mute' | 'bass' | 'click' | 'click-accent' | 'kick' | 'snare' | 'hat';
+export type Instrument = 'piano' | 'guitar' | 'guitar-mute' | 'guitar-acoustic' | 'bass' | 'click' | 'click-accent' | 'kick' | 'snare' | 'hat';
 
 /** 기타 소리 종류. 'guitar' 와 'guitar-mute' 는 지금 고른 종류의 샘플로 재생된다. */
 export type GuitarTone = 'distortion' | 'overdrive' | 'clean' | 'acoustic' | 'nylon';
@@ -241,6 +241,7 @@ class AudioEngine {
     const names = new Set<string>();
     for (const i of instruments) {
       if (i === 'guitar' || i === 'guitar-mute') names.add(GUITAR_TONE_SAMPLE[this.guitarTone]);
+      else if (i === 'guitar-acoustic') names.add(GUITAR_TONE_SAMPLE.acoustic);
       else if (i === 'bass') names.add(BASS_TONE_SAMPLE[this.bassTone]);
     }
     if (!names.size) return;
@@ -262,6 +263,7 @@ class AudioEngine {
     let name: string | null = null;
     if (instrument === 'guitar') name = GUITAR_TONE_SAMPLE[this.guitarTone];
     else if (instrument === 'guitar-mute') name = GUITAR_TONE_SAMPLE[this.guitarTone];
+    else if (instrument === 'guitar-acoustic') name = GUITAR_TONE_SAMPLE.acoustic;
     else if (instrument === 'bass') name = BASS_TONE_SAMPLE[this.bassTone];
     if (!name) return null;
     const e = this.sampled.get(name);
@@ -444,7 +446,7 @@ class AudioEngine {
       out.gain.linearRampToValueAtTime(level, start + 0.006);
       out.gain.setTargetAtTime(level * 0.22, start + 0.006, decay);
       release = 0.12;
-    } else if (instrument === 'guitar' || instrument === 'guitar-mute') {
+    } else if (instrument === 'guitar' || instrument === 'guitar-mute' || instrument === 'guitar-acoustic') {
       const muted = instrument === 'guitar-mute';
       const pre = ctx.createGain();
       pre.gain.value = 0.9 / Math.sqrt(Math.max(1, midis.length));

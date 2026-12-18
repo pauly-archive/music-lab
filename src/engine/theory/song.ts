@@ -5,7 +5,9 @@
  * - 곡 데이터에서 화성 문제 만들기 (seed 로 결정되는 순수 함수)
  */
 import type { ScheduledEvent } from '../audio/engine';
+import { Interval, Note } from 'tonal';
 import { analyzeChordInKey, bassMidi, transposeSymbol, voiceLead, type KeyMode } from './progression';
+import { midiOf, pcOf } from './notes';
 
 export interface ChordSlot {
   symbol: string;
@@ -151,4 +153,84 @@ export function songQuestion(song: SongLike, seed: number): SongQuestion {
     section: it.si,
     slot: it.k,
   };
+}
+
+const DEGREE: Record<number, string> = { 0: '1', 1: '♭2', 2: '2', 3: '♭3', 4: '3', 5: '4', 6: '♯4', 7: '5', 8: '♭6', 9: '6', 10: '♭7', 11: '7' };
+
+/** 근음이 조의 으뜸음에서 몇 반음 위인지 */
+function semis(root: string, key: string): number {
+  return (((midiOf(`${pcOf(root)}4`) - midiOf(`${pcOf(key)}4`)) % 12) + 12) % 12;
+}
+
+/**
+ * 로마 숫자 대신 쓰는 쉬운 표기. 예: "1도", "4도 단화음", "2도 장화음, 조 밖".
+ * 조 안의 기본 화음은 도수만 적고, 조 안에서 원래 나오는 화음과 장단이 다르면 그 사실을 적는다.
+ */
+export function plainLabel(symbol: string, key: string, mode: KeyMode): string {
+  const a = analyzeChordInKey(symbol, key, mode);
+  if (!a) return '?';
+  const deg = `${DEGREE[semis(a.chord.root, key)]}도`;
+  if (a.diatonic) return deg;
+  const minor = a.chord.tones.some((t) => t.token === 'b3');
+  const seventh = a.chord.tones.some((t) => t.token === 'b7');
+  const q = minor ? '단화음' : seventh ? '7화음' : '장화음';
+  return `${deg} ${q}, 조 밖`;
+}
+
+/** 카포를 capo 프렛에 끼웠을 때 같은 소리를 내는 코드 모양 */
+export function capoShape(symbol: string, capo: number): string {
+  if (!capo) return symbol;
+  const to = Note.transpose('C4', Interval.fromSemitones(-capo));
+  return transposeSymbol(symbol, 'C', pcOf(to));
+}
+
+const OPEN_SHAPES = new Set(['C', 'D', 'E', 'G', 'A', 'Am', 'Em', 'Dm', 'C7', 'D7', 'E7', 'G7', 'A7', 'B7', 'Am7', 'Em7', 'Dm7', 'Cmaj7', 'Fmaj7', 'Dsus4', 'Asus4', 'Esus4', 'Dsus2', 'Asus2']);
+
+/** 카포 0 ~ 7 가운데 개방현 코드 모양이 많은 순서. 같으면 낮은 프렛을 앞에 둔다. */
+export function capoOptions(bars: string[][], maxCapo = 7): { capo: number; open: number; total: number }[] {
+  const chords = [...new Set(bars.flat())];
+  const out = [];
+  for (let capo = 0; capo <= maxCapo; capo++) {
+    const open = chords.filter((c) => OPEN_SHAPES.has(capoShape(c, capo))).length;
+    out.push({ capo, open, total: chords.length });
+  }
+  return out.sort((x, y) => y.open - x.open || x.capo - y.capo);
+}
+
+/**
+ * 통기타 스트로크 반주. 한 박을 8분음표 둘로 나누어 "다운, 다운 업, 업 다운 업" 패턴으로 친다.
+ * 다운은 낮은 줄부터, 업은 높은 줄부터 소리가 나도록 음 순서를 바꾼다.
+ */
+export function strumEvents(slots: ChordSlot[], key: string, mode: KeyMode, bpm: number, click = false): { events: ScheduledEvent[]; length: number } {
+  const beat = 60 / bpm;
+  const eighth = beat / 2;
+  // 4박 기준 8분음표 8칸 가운데 치는 칸과 방향
+  const PATTERN: [number, 'D' | 'U'][] = [[0, 'D'], [2, 'D'], [3, 'U'], [5, 'U'], [6, 'D'], [7, 'U']];
+  const events: ScheduledEvent[] = [];
+  let t = 0;
+  let prev: number[] | null = null;
+  slots.forEach((slot, i) => {
+    const a = analyzeChordInKey(slot.symbol, key, mode);
+    const cells = Math.round(slot.beats * 2);
+    if (a) {
+      const upper = voiceLead(a.chord, prev, { floor: 52, maxNotes: 4 });
+      prev = upper;
+      const low = bassMidi(a.chord, a.bass);
+      const notes = [low, ...upper.filter((m) => m > low)];
+      // 코드 길이에 맞춰 패턴 앞부분만 쓴다. 2박이면 다운, 다운 업이다.
+      const hits = PATTERN.filter(([c]) => c < cells);
+      hits.forEach(([c, dir], h) => {
+        const next = hits[h + 1]?.[0] ?? cells;
+        const midis = dir === 'D' ? notes : [...notes].reverse().slice(0, 4);
+        events.push({ time: t + c * eighth, midis, duration: (next - c) * eighth * 0.98, instrument: 'guitar-acoustic', velocity: dir === 'D' ? 0.8 : 0.55, index: h === 0 ? i : undefined });
+      });
+      if (!hits.length) events.push({ time: t, midis: [], duration: 0, index: i });
+    } else events.push({ time: t, midis: [], duration: 0, index: i });
+    t += slot.beats * beat;
+  });
+  if (click) {
+    const beats = Math.round(t / beat);
+    for (let b = 0; b < beats; b++) events.push({ time: b * beat, midis: [], duration: 0.04, instrument: b % 4 === 0 ? 'click-accent' : 'click', velocity: 0.6 });
+  }
+  return { events, length: t };
 }
