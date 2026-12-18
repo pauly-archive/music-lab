@@ -5,6 +5,7 @@ import { audio } from '@/engine/audio/engine';
 import { useSettings, type Theme } from '@/store/settings';
 import { cn } from '@/components/ui';
 import { startAutoSync } from '@/store/cloud';
+import { startAccountSync } from '@/store/account';
 import { AccountButton } from '@/features/my/CloudSync';
 
 function useApplyTheme() {
@@ -24,10 +25,16 @@ function useApplyTheme() {
 function useAudioSettings() {
   const volume = useSettings((s) => s.volume);
   const muted = useSettings((s) => s.muted);
+  const guitarTone = useSettings((s) => s.guitarTone);
+  const bassTone = useSettings((s) => s.bassTone);
   useEffect(() => {
     audio.setVolume(volume);
     audio.setMuted(muted);
   }, [volume, muted]);
+  useEffect(() => {
+    audio.setGuitarTone(guitarTone);
+    audio.setBassTone(bassTone);
+  }, [guitarTone, bassTone]);
 }
 
 function isGroupActive(g: NavGroup, path: string) {
@@ -134,7 +141,6 @@ function HeaderControls() {
   const { theme, muted, set } = useSettings();
   return (
     <div className="flex items-center gap-1">
-      <AccountButton />
       <Link to="/library/dictionary" className="btn btn-ghost btn-sm" aria-label="사전 검색">
         검색
       </Link>
@@ -176,6 +182,7 @@ export function Layout() {
   }, [pathname]);
 
   useEffect(() => startAutoSync(), []);
+  useEffect(() => startAccountSync(), []);
 
   useEffect(() => {
     const onHide = () => document.visibilityState === 'hidden' && audio.stopAll();
@@ -208,6 +215,7 @@ export function Layout() {
             >
               {menu ? '닫기' : '메뉴'}
             </button>
+            <AccountButton />
           </div>
         </div>
         {menu ? (

@@ -1,0 +1,20 @@
+# Music Lab 이메일 계정 서버 설정 예시
+# 1. 이 파일을 wrangler.toml 로 복사한다.
+# 2. npx wrangler d1 create music-lab-auth 로 만든 database_id 를 아래에 넣는다.
+# 3. npx wrangler d1 execute music-lab-auth --remote --file=schema.sql 로 테이블을 만든다.
+# 4. 메일 발송 토큰은 npx wrangler secret put MAIL_TOKEN 으로만 넣고 이 파일에 쓰지 않는다.
+# 5. 비밀번호 해시 계산이 무료 플랜의 CPU 10ms를 넘으므로 Workers Paid 플랜이 필요하다.
+name = "music-lab-auth"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+
+[vars]
+ALLOWED_ORIGIN = "https://pauly-archive.github.io"
+SITE_URL = "https://pauly-archive.github.io/music-lab"
+# MAIL_ENDPOINT = "메일 발송 서비스의 HTTP API 주소"
+# MAIL_FROM = "보내는 사람 주소"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "music-lab-auth"
+database_id = "여기에 database_id"

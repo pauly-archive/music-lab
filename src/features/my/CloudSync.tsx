@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Note } from '@/components/ui';
 import { cloudAvailable, useCloud, type CloudStatus } from '@/store/cloud';
+import { useAccount } from '@/store/account';
 
 const STATUS_LABEL: Record<CloudStatus, string> = {
   off: '연결 안 됨',
@@ -16,25 +17,31 @@ function timeText(t: number | null) {
   return new Date(t).toLocaleString('ko-KR', { dateStyle: 'medium', timeStyle: 'short' });
 }
 
-/** 상단 메뉴의 계정 버튼 */
+/** 상단 메뉴 오른쪽 끝의 계정 버튼 */
 export function AccountButton() {
   const { enabled, status, connect } = useCloud();
-  if (!cloudAvailable()) return null;
-  if (!enabled && status !== 'connecting')
+  const accountEmail = useAccount((s) => s.email);
+  if (accountEmail)
     return (
-      <button type="button" className="btn btn-ghost btn-sm" onClick={() => void connect()}>
-        Google 로그인
-      </button>
+      <Link to="/login" className="btn btn-ghost btn-sm" title="계정">
+        {accountEmail.split('@')[0]}
+      </Link>
     );
-  if (status === 'reconnect')
+  if (cloudAvailable() && enabled && status === 'reconnect')
     return (
       <button type="button" className="btn btn-ghost btn-sm" onClick={() => void connect()}>
         다시 연결
       </button>
     );
+  if (cloudAvailable() && enabled)
+    return (
+      <Link to="/my/settings" className="btn btn-ghost btn-sm" title="동기화 설정">
+        {STATUS_LABEL[status]}
+      </Link>
+    );
   return (
-    <Link to="/my/settings" className="btn btn-ghost btn-sm" title="동기화 설정">
-      {STATUS_LABEL[status]}
+    <Link to="/login" className="btn btn-sm">
+      로그인
     </Link>
   );
 }

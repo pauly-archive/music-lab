@@ -20,6 +20,7 @@ const SongsPage = lazy(() => import('@/features/library/SongsPage'));
 const LearnIndexPage = lazy(() => import('@/features/learning/LearnIndexPage'));
 const LessonPage = lazy(() => import('@/features/learning/LessonPage'));
 const MyLearningPage = lazy(() => import('@/features/my/MyLearningPage'));
+const LoginPage = lazy(() => import('@/features/my/LoginPage'));
 const PlannedPage = lazy(() => import('@/features/planned/PlannedPage'));
 const NotFoundPage = lazy(() => import('@/features/planned/NotFoundPage'));
 
@@ -74,6 +75,7 @@ export function App() {
           <Route path="metal/ensemble" element={<EnsemblePage />} />
           <Route path="metal/history" element={<HistoryPage />} />
           <Route path="metal/harmony" element={<MetalHarmonyPage />} />
+          <Route path="login" element={<LoginPage />} />
           <Route path="my" element={<MyLearningPage />} />
           <Route path="my/:tab" element={<MyLearningPage />} />
           <Route path="*" element={<NotFoundPage />} />

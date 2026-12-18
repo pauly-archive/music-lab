@@ -12,7 +12,7 @@
     "typecheck": "tsc -b",
     "test": "vitest run",
     "test:watch": "vitest",
-    "lint": "oxlint --deny-warnings src",
+    "lint": "oxlint --deny-warnings src worker/src",
     "check": "npm run typecheck && npm run lint && npm test && npm run build",
     "prepare": "git config core.hooksPath .githooks || true"
   },
@@ -26,6 +26,7 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@noble/hashes": "^2.5.1",
     "@tailwindcss/vite": "^4.3.5",
     "@testing-library/react": "^16.3.3",
     "@types/node": "^26.6.12",
