@@ -301,9 +301,9 @@ describe('한로로 전곡', () => {
   it('본인이 부른 공식 발매곡을 모두 두고 제외한 곡은 넣지 않는다', () => {
     const a = ARTISTS.find((x) => x.id === 'hanroro')!;
     const titles = [...a.songs.map((s) => s.title), ...(a.uncharted ?? []).map((u) => u.title)];
-    expect(titles.length).toBe(33);
+    expect(titles.length).toBe(32);
     expect(new Set(titles).size).toBe(titles.length);
-    for (const t of ['잔혹한 천사의 테제', '안녕', 'Like My Groove', 'Do What You Like', 'Cutie Pie']) expect(titles).not.toContain(t);
+    for (const t of ['잔혹한 천사의 테제', '안녕', 'Like My Groove', 'Do What You Like', 'Cutie Pie', 'So Nice']) expect(titles).not.toContain(t);
     expect(a.featured).toEqual(['landing-in-love', 'ipchun']);
     for (const id of a.featured ?? []) expect(SONG_MAP[id]?.artist).toBe('한로로');
   });

@@ -199,7 +199,7 @@ function SongList() {
           {a.featured ? (
             <>
               <SongTable songs={a.featured.map((id) => SONG_MAP[id])} />
-              <More summary={`나머지 ${a.songs.length - a.featured.length + (a.uncharted?.length ?? 0)}곡 더보기`}>
+              <More summary="더보기">
                 <SongTable songs={a.songs.filter((s) => !a.featured?.includes(s.id))} />
                 {a.uncharted?.length ? <Uncharted items={a.uncharted} /> : null}
               </More>

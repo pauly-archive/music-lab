@@ -2,7 +2,7 @@
  * 한로로 곡 분석 2
  *
  * 2026년 12월 조사. 한로로가 직접 부른 공식 발매곡 가운데 hanroro.ts 의 세 곡을 뺀 나머지다.
- * 발매 정보는 MusicBrainz의 공식 디지털 발매 기록으로 확인했다. 리메이크 잔혹한 천사의 테제, 드라마 OST 안녕, Like My Groove, Do What You Like는 넣지 않았고,
+ * 발매 정보는 MusicBrainz의 공식 디지털 발매 기록으로 확인했다. 리메이크 잔혹한 천사의 테제, 드라마 OST 안녕, Like My Groove, Do What You Like, So Nice는 넣지 않았고,
  * 마루는 강쥐 OST의 Cutie Pie는 츄가 불러 넣지 않았다.
  * 코드는 Ultimate Guitar 사용자 채보를 h2 변환기로 옮겼다. 카포 채보는 실제 소리 높이로 옮겼다. 공개 채보를 찾지 못한 곡은 코드를 지어내지 않고 HANRORO_UNCHARTED 에 목록만 둔다.
  */
@@ -368,7 +368,6 @@ export const HANRORO_UNCHARTED: UnchartedSong[] = [
   { title: '놀이터', titleEn: 'Playground', release: '2024년 EP 집 수록', sources: [mb('놀이터', '3cd061ef-8738-4ab7-bb60-fe4be85f666a')] },
   { title: '재', titleEn: 'Ashes', release: '2024년 EP 집 수록', sources: [mb('재', '3cd061ef-8738-4ab7-bb60-fe4be85f666a')] },
   { title: '보수공사', titleEn: 'Restart!', release: '2024년 EP 집 수록', sources: [mb('보수공사', '3cd061ef-8738-4ab7-bb60-fe4be85f666a'), { label: 'ChordU: 보수공사 (자동 분석, 채보 아님)', url: 'https://chordu.com/chords-tabs--x-id_RWMIDk2e2U4' }] },
-  { title: 'So Nice', titleEn: 'GMF Theme Song', release: '2024년 디지털 싱글', sources: [mb('So Nice', '46088a99-9e49-4346-bf69-d45fb2f2ac1a')] },
   { title: '도망', release: '2025년 디지털 싱글, EP 자몽살구클럽 수록', sources: [mb('도망', '8ad42c13-7c11-452f-9015-2fd710fb187e')] },
   { title: '내일에서 온 티켓', release: '2025년 EP 자몽살구클럽 수록', sources: [mb('내일에서 온 티켓', 'd7741ccd-a702-47e1-a3d5-23bd5ae2259a')] },
   { title: '용의자', release: '2025년 EP 자몽살구클럽 수록', sources: [mb('용의자', 'd7741ccd-a702-47e1-a3d5-23bd5ae2259a')] },
