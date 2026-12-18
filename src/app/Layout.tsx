@@ -247,6 +247,9 @@ export function Layout() {
             <a className="link" href={`${import.meta.env.BASE_URL}privacy.html`}>
               개인정보처리방침
             </a>
+            <a className="link" href={`${import.meta.env.BASE_URL}terms.html`}>
+              이용 안내
+            </a>
             <a className="link" href="https://github.com/pauly-archive/music-lab" target="_blank" rel="noreferrer">
               GitHub
             </a>
