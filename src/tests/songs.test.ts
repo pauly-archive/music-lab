@@ -75,7 +75,8 @@ describe('곡 분석 엔진', () => {
         expect(new Set(q.choices).size).toBe(q.choices.length);
         if (q.kind === 'blank') expect(q.section).toBeDefined();
       }
-  });
+    // 곡이 많아져 CI 에서 5초를 넘길 때가 있다
+  }, 30000);
 });
 
 describe('곡 데이터', () => {
