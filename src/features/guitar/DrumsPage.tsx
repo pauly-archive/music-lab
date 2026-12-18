@@ -15,6 +15,19 @@ const ROWS: { id: Row; label: string }[] = [
 ];
 
 const PART_NAMES = Object.fromEntries(DRUM_PARTS.map((p) => [p.id, p.name])) as Record<DrumPart['id'], string>;
+/** 리듬 표의 step 번째 칸에서 치는 부품 */
+function grooveHits(p: DrumPattern, step: number | null): Set<DrumPart['id']> {
+  const out = new Set<DrumPart['id']>();
+  if (step === null) return out;
+  if (p.hat[step]) out.add('hihat');
+  if (p.snare[step]) out.add('snare');
+  if (p.kick[step]) {
+    out.add('kick');
+    out.add('kick-pedal');
+  }
+  return out;
+}
+
 const ORDERED = [...DRUM_PARTS].sort((a, b) => DRUM_NUMBER[a.id] - DRUM_NUMBER[b.id]);
 
 export default function DrumsPage() {
@@ -90,7 +103,7 @@ function KitSection() {
           })}
         </ol>
         <div className="order-1 md:order-2 md:sticky md:top-4 md:self-start">
-          <DrumKit selected={sel} onPick={pick} names={PART_NAMES} />
+          <DrumKit selected={sel} onPick={pick} names={PART_NAMES} label="드럼 세트 그림. 번호를 누르면 그 부품의 설명이 펼쳐집니다" />
           <p className="faint mt-1 text-xs">드럼 소리는 브라우저에서 만든 합성음이라 실제 드럼과 다르게 들립니다.</p>
         </div>
       </div>
@@ -158,7 +171,8 @@ function GrooveSection() {
           </button>
         ) : null}
       </div>
-      <div className="mt-3 overflow-x-auto">
+      <div className="mt-3 grid items-start gap-4 lg:grid-cols-[auto_minmax(0,30rem)]">
+      <div className="overflow-x-auto">
         <table className="text-xs" role="grid" aria-label="드럼 패턴, 칸을 눌러 켜고 끕니다">
           <thead>
             <tr>
@@ -194,6 +208,11 @@ function GrooveSection() {
           </tbody>
         </table>
       </div>
+        <div>
+          <DrumKit names={PART_NAMES} hits={grooveHits(pattern, player.playing ? player.step : null)} label="지금 치는 부품이 색으로 표시되는 드럼 세트 그림" />
+          <p className="faint text-xs">재생하면 지금 치는 부품이 색으로 바뀝니다.</p>
+        </div>
+      </div>
       <p className="faint mt-1 text-xs">한 칸은 16분음표이고 숫자는 박입니다. 칸을 눌러 켜고 끌 수 있습니다. 하이햇은 닫은 하이햇을 스틱으로 친 소리, 스네어는 스네어 드럼, 킥은 페달로 친 베이스 드럼이며 위 그림에서 각각 2번, 4번, 7번입니다. 드럼 소리는 브라우저에서 만든 합성음입니다.</p>
       {groove.source ? <Sources items={[groove.source]} note="리듬 패턴은 이 사이트에서 만든 연습용 예제입니다." /> : null}
     </Section>
@@ -204,6 +223,8 @@ function RudimentSection() {
   const player = usePlayer();
   const [bpm, setBpm] = useState(80);
   const [playingId, setPlayingId] = useState<string | null>(null);
+  const cur = RUDIMENTS.find((r) => r.id === playingId);
+  const stroke = player.playing && cur && player.step !== null ? cur.sticking.split(/\s+/)[player.step] : undefined;
   return (
     <Section title="루디먼트">
       <p className="max-w-3xl leading-7">
@@ -213,7 +234,8 @@ function RudimentSection() {
         <span className="muted">BPM</span>
         <input type="number" className="input w-20" min={40} max={200} value={bpm} onChange={(e) => setBpm(Math.max(40, Math.min(200, Math.round(Number(e.target.value)) || bpm)))} />
       </label>
-      <table className="table-ml mt-3 w-full text-sm">
+      <div className="mt-3 grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]">
+      <table className="table-ml w-full text-sm">
         <tbody>
           {RUDIMENTS.map((r) => {
             const strokes = r.sticking.split(/\s+/);
@@ -255,6 +277,11 @@ function RudimentSection() {
           })}
         </tbody>
       </table>
+        <div className="lg:sticky lg:top-4">
+          <DrumKit names={PART_NAMES} hits={stroke ? new Set(['snare']) : undefined} note={stroke ? { id: 'snare', text: stroke.startsWith('R') ? '오른손' : '왼손' } : null} label="루디먼트를 칠 때 스네어와 손을 보여 주는 드럼 세트 그림" />
+          <p className="faint text-xs">루디먼트는 스네어 드럼 하나로 연습합니다. 재생하면 지금 치는 손이 스네어 위에 나옵니다.</p>
+        </div>
+      </div>
       <p className="faint mt-1 text-xs">R은 오른손, L은 왼손입니다. 강세 표시가 있는 음은 세게 칩니다.</p>
       <Sources items={[SOURCES.rudiment]} />
     </Section>
