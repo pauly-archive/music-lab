@@ -29,6 +29,8 @@ interface AccountState {
   verify: (token: string) => Promise<string>;
   login: (email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
+  /** 비밀번호를 다시 확인하고 서버의 계정과 기록을 지운다. clearLocal 이면 이 브라우저의 학습 기록도 지운다. */
+  deleteAccount: (password: string, opts?: { clearLocal?: boolean }) => Promise<void>;
   syncNow: () => Promise<void>;
 }
 
@@ -118,6 +120,14 @@ export const useAccount = create<AccountState>()(
           const { token } = get();
           signedOut();
           if (token) await api('POST', '/auth/logout', undefined, token).catch(() => undefined);
+        },
+        deleteAccount: async (password, { clearLocal = false } = {}) => {
+          const { token } = get();
+          if (!token) throw new ApiError(401, '로그인이 필요합니다.');
+          // 실패하면 그대로 오류를 넘기고 로그인 상태를 유지한다.
+          await api('DELETE', '/auth/account', { password }, token);
+          signedOut();
+          if (clearLocal) useProgress.getState().resetAll();
         },
         syncNow: async () => {
           if (!get().token) return;

@@ -102,14 +102,9 @@ export function CloudSection() {
             <button className="btn" onClick={() => void disconnect()}>
               로그아웃
             </button>
-            <button
-              className="btn"
-              onClick={() => {
-                if (window.confirm('구글 드라이브에 저장된 학습 기록을 지우고 로그아웃할까요? 이 브라우저의 기록은 남습니다.')) void disconnect({ deleteRemote: true });
-              }}
-            >
-              드라이브 기록 삭제
-            </button>
+            <Link to="/login#withdraw" className="btn">
+              회원 탈퇴
+            </Link>
           </>
         )}
       </div>

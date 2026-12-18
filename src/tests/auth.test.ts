@@ -203,3 +203,15 @@ describe('비밀번호 해시', () => {
     expect(await isBreached('other', fake)).toBe(false);
   });
 });
+
+describe('브라우저의 회원 탈퇴', () => {
+  it('서버가 탈퇴를 처리하지 못하면 로그인 상태와 학습 기록을 그대로 둔다', async () => {
+    const { useAccount } = await import('@/store/account');
+    const { useProgress } = await import('@/store/progress');
+    useProgress.getState().replaceAll({ completed: { 'l1-semitone-whole': 1 } });
+    useAccount.setState({ email: 'a@gmail.com', token: 'x'.repeat(40), expiresAt: Date.now() + 1000 });
+    await expect(useAccount.getState().deleteAccount('pw', { clearLocal: true })).rejects.toThrow();
+    expect(useAccount.getState().token).toBe('x'.repeat(40));
+    expect(useProgress.getState().completed).toEqual({ 'l1-semitone-whole': 1 });
+  });
+});

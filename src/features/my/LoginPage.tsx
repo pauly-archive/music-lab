@@ -4,6 +4,7 @@ import { Note, PageHeader, Section, Segmented } from '@/components/ui';
 import { checkEmail, checkPassword, PASSWORD_MIN } from '@/auth/policy';
 import { accountAvailable, useAccount } from '@/store/account';
 import { cloudAvailable, useCloud } from '@/store/cloud';
+import { WithdrawSection } from './Withdraw';
 
 type Mode = 'login' | 'signup';
 
@@ -16,6 +17,7 @@ export default function LoginPage() {
       {verifyToken ? <VerifyBox token={verifyToken} onDone={() => setParams({}, { replace: true })} /> : null}
       <GoogleBox />
       <EmailBox />
+      <WithdrawSection />
     </div>
   );
 }

@@ -30,6 +30,8 @@ interface CloudState {
   connect: () => Promise<void>;
   syncNow: () => Promise<void>;
   disconnect: (opts?: { deleteRemote?: boolean }) => Promise<void>;
+  /** 탈퇴: 드라이브의 기록을 지우고 구글 접근 권한을 해제한다. clearLocal 이면 이 브라우저의 학습 기록도 지운다. */
+  withdraw: (opts?: { clearLocal?: boolean }) => Promise<void>;
 }
 
 const snapshot = (): ProgressData => {
@@ -165,6 +167,23 @@ export const useCloud = create<CloudState>()(
           if (token) revokeToken(token);
           saveToken(null);
           set({ enabled: false, email: '', name: '', lastRev: null, lastSyncedAt: null, token: null, status: 'off' });
+        },
+        withdraw: async ({ clearLocal = false } = {}) => {
+          let token = validToken();
+          if (!token) {
+            // 토큰이 만료되었으면 기록을 지우기 위해 한 번 더 구글 확인을 받는다.
+            const t = await requestToken(GOOGLE_CLIENT_ID, { silent: false, hint: get().email || undefined });
+            saveToken(t);
+            set({ token: t });
+            token = t.accessToken;
+          }
+          // 드라이브 기록을 지우지 못하면 탈퇴를 멈추고 오류를 넘긴다.
+          const id = await findSyncFile(fetch, token);
+          if (id) await deleteFile(fetch, token, id);
+          revokeToken(token);
+          saveToken(null);
+          set({ enabled: false, email: '', name: '', lastRev: null, lastSyncedAt: null, token: null, status: 'off', error: '' });
+          if (clearLocal) useProgress.getState().resetAll();
         },
       };
     },
