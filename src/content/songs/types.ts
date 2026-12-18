@@ -42,3 +42,14 @@ export interface Song {
   points: SongPoint[];
   sources: Source[];
 }
+
+export interface Artist {
+  id: string;
+  name: string;
+  nameEn: string;
+  /** 밴드인지 솔로인지 */
+  kind: 'band' | 'solo';
+  summary: string;
+  sources: Source[];
+  songs: Song[];
+}

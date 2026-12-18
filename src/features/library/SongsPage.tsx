@@ -7,13 +7,13 @@
  */
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { KV, More, Note, PageHeader, Section, Segmented, TextLink, cn } from '@/components/ui';
+import { KV, More, Note, PageHeader, Section, Segmented, TagList, TextLink, cn } from '@/components/ui';
 import { fmtSymbol } from '@/engine/theory/chords/build';
 import { parseChordSymbol } from '@/engine/theory/chords/parse';
 import { fmt } from '@/engine/theory/notes';
 import { analyzeChordInKey, nashvilleOf, voiceLead } from '@/engine/theory/progression';
 import { capoOptions, capoShape, flattenBars, plainLabel, songEvents, songQuestion, strumEvents, transposeBars, transposeKey } from '@/engine/theory/song';
-import { ARTIST_INFO, HANRORO_SONGS, SONG_MAP } from '@/content/songs/hanroro';
+import { ARTISTS, SONG_MAP } from '@/content/songs';
 import type { Song } from '@/content/songs/types';
 import { playNotes, usePlayer } from '@/hooks/useAudio';
 import { useProgress } from '@/store/progress';
@@ -56,43 +56,52 @@ function SongList() {
   return (
     <div>
       <PageHeader title="곡으로 배우기" desc="실제 곡의 코드 진행으로 화성학 개념을 확인하고 테스트합니다." />
-      <Section title={`${ARTIST_INFO.name} (${ARTIST_INFO.nameEn})`}>
-        <p className="text-sm">{ARTIST_INFO.summary}</p>
-        <div className="mt-3 overflow-x-auto">
-          <table className="table-ml text-sm">
-            <thead>
-              <tr>
-                <th>곡</th>
-                <th>발매</th>
-                <th>키</th>
-                <th>템포</th>
-                <th>살펴볼 화성</th>
-              </tr>
-            </thead>
-            <tbody>
-              {HANRORO_SONGS.map((s) => (
-                <tr key={s.id}>
-                  <td className="whitespace-nowrap">
-                    <Link className="link font-medium" to={`/library/songs/${s.id}`}>
-                      {s.title}
-                    </Link>
-                  </td>
-                  <td className="muted">{s.release}</td>
-                  <td className="whitespace-nowrap">
-                    {fmt(s.key)} {s.mode === 'major' ? '장조' : '단조'}
-                  </td>
-                  <td className="whitespace-nowrap">{s.bpm ? `${s.bpm} BPM` : '확인 안 됨'}</td>
-                  <td className="muted">{s.points.map((p) => p.title).join(', ')}</td>
+      <TagList>
+        {ARTISTS.map((a) => (
+          <a key={a.id} href={`#${a.id}`} className="tag tag-stone">
+            {a.name}
+          </a>
+        ))}
+      </TagList>
+      {ARTISTS.map((a) => (
+        <Section key={a.id} id={a.id} title={`${a.name} (${a.nameEn})`}>
+          <p className="text-sm">{a.summary}</p>
+          <div className="mt-3 overflow-x-auto">
+            <table className="table-ml text-sm">
+              <thead>
+                <tr>
+                  <th>곡</th>
+                  <th>발매</th>
+                  <th>키</th>
+                  <th>템포</th>
+                  <th>살펴볼 화성</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </Section>
+              </thead>
+              <tbody>
+                {a.songs.map((s) => (
+                  <tr key={s.id}>
+                    <td className="whitespace-nowrap">
+                      <Link className="link font-medium" to={`/library/songs/${s.id}`}>
+                        {s.title}
+                      </Link>
+                    </td>
+                    <td className="muted">{s.release}</td>
+                    <td className="whitespace-nowrap">
+                      {fmt(s.key)} {s.mode === 'major' ? '장조' : '단조'}
+                    </td>
+                    <td className="whitespace-nowrap">{s.bpm ? `${s.bpm} BPM` : '확인 안 됨'}</td>
+                    <td className="muted">{s.points.map((p) => p.title).join(', ')}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <Sources items={a.sources} />
+        </Section>
+      ))}
       <Note>
-        가사와 멜로디는 싣지 않고 코드 진행만 학습용으로 분석합니다. 코드는 사용자 채보 자료를 옮긴 것이라 공식 악보와 다를 수 있으며, 곡마다 출처를 적었습니다. 원곡은 공식 음원으로 들어 주세요.
+        가사와 멜로디는 싣지 않고 코드 진행만 학습용으로 분석합니다. 코드는 사용자 채보 자료를 옮긴 것이라 공식 악보와 다를 수 있으며, 곡마다 출처와 채보의 투표 수를 적었습니다. 템포는 대부분 Spotify 자동 분석 값이라 실제 박의 두 배나 절반으로 잡혔을 수 있습니다. 원곡은 공식 음원으로 들어 주세요.
       </Note>
-      <Sources items={ARTIST_INFO.sources} />
     </div>
   );
 }
@@ -359,7 +368,7 @@ function SongDetail({ song }: { song: Song }) {
         <SongQuiz song={song} bpm={bpm} onRecord={recordAnswer} />
       </Section>
 
-      <Sources items={song.sources} note="키와 템포는 두 곳 이상에서 맞는 값만 적었습니다. 코드 진행은 사용자 채보이므로 실제 음원과 다를 수 있습니다." />
+      <Sources items={song.sources} note="키와 템포를 어디서 확인했는지는 곡 정보에 적었습니다. 코드 진행은 사용자 채보이므로 실제 음원과 다를 수 있습니다." />
     </div>
   );
 }

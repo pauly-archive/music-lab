@@ -3,7 +3,7 @@ import { analyzeChordInKey, nashvilleOf } from '@/engine/theory/progression';
 import { parseChordSymbol } from '@/engine/theory/chords/parse';
 import { ALL_TRACKS, bandEvents, TRACKS } from '@/engine/theory/ensemble';
 import { flattenBars, rng, songEvents, songQuestion, transposeBars, transposeKey } from '@/engine/theory/song';
-import { HANRORO_SONGS, SONG_MAP } from '@/content/songs/hanroro';
+import { ALL_SONGS, ARTISTS, ARTIST_OF, SONG_MAP } from '@/content/songs';
 
 describe('내슈빌 넘버', () => {
   it('으뜸음을 1로 두고 단화음에 - 를 붙인다', () => {
@@ -58,12 +58,12 @@ describe('곡 분석 엔진', () => {
     expect(transposeKey('F#', 'F', 'G')).toBe('G#');
   });
   it('같은 seed 는 같은 문제를 만든다', () => {
-    const song = HANRORO_SONGS[0];
+    const song = ALL_SONGS[0];
     expect(songQuestion(song, 42)).toEqual(songQuestion(song, 42));
     expect(rng(1)()).toBe(rng(1)());
   });
   it('문제의 정답이 보기 안에 있고 보기는 중복이 없다', () => {
-    for (const song of HANRORO_SONGS)
+    for (const song of ALL_SONGS)
       for (let seed = 1; seed < 80; seed++) {
         const q = songQuestion(song, seed);
         expect(q.answer, `${song.id} ${seed}`).toBeGreaterThanOrEqual(0);
@@ -74,9 +74,9 @@ describe('곡 분석 엔진', () => {
   });
 });
 
-describe('한로로 곡 데이터', () => {
+describe('곡 데이터', () => {
   it('모든 코드를 해석할 수 있고 조 안에서 분석된다', () => {
-    for (const song of HANRORO_SONGS)
+    for (const song of ALL_SONGS)
       for (const sec of song.sections)
         for (const bar of sec.bars)
           for (const c of bar) {
@@ -85,7 +85,7 @@ describe('한로로 곡 데이터', () => {
           }
   });
   it('출처와 설명이 있다', () => {
-    for (const song of HANRORO_SONGS) {
+    for (const song of ALL_SONGS) {
       expect(song.sources.length).toBeGreaterThanOrEqual(2);
       for (const s of song.sources) expect(s.url.startsWith('https://')).toBe(true);
       expect(song.points.length).toBeGreaterThan(0);
@@ -93,7 +93,7 @@ describe('한로로 곡 데이터', () => {
     }
   });
   it('포인트에 나온 코드는 곡 안에 있다', () => {
-    for (const song of HANRORO_SONGS) {
+    for (const song of ALL_SONGS) {
       const all = new Set(song.sections.flatMap((s) => s.bars.flat()));
       for (const p of song.points) for (const c of p.chords ?? []) expect(all.has(c), `${song.id} ${c}`).toBe(true);
     }
@@ -103,5 +103,25 @@ describe('한로로 곡 데이터', () => {
     expect(analyzeChordInKey('B', 'G', 'major')?.roman).toBe('V/vi');
     expect(analyzeChordInKey('F#', 'A', 'major')?.roman).toBe('V/ii');
     expect(analyzeChordInKey('Dm7', 'A', 'major')?.roman).toBe('iv7');
+  });
+});
+
+describe('가수 목록', () => {
+  it('가수와 곡 id가 겹치지 않는다', () => {
+    expect(new Set(ARTISTS.map((a) => a.id)).size).toBe(ARTISTS.length);
+    expect(new Set(ALL_SONGS.map((s) => s.id)).size).toBe(ALL_SONGS.length);
+  });
+  it('가수마다 곡과 출처가 있고 곡의 가수 이름이 맞는다', () => {
+    for (const a of ARTISTS) {
+      expect(a.songs.length, a.id).toBeGreaterThan(0);
+      expect(a.sources.length, a.id).toBeGreaterThan(0);
+      for (const s of a.songs) {
+        expect(s.artist, s.id).toBe(a.name);
+        expect(ARTIST_OF[s.id]).toBe(a);
+      }
+    }
+  });
+  it('모든 곡이 채보 출처를 밝힌다', () => {
+    for (const s of ALL_SONGS) expect(s.sources.some((x) => /채보/.test(x.label)), s.id).toBe(true);
   });
 });

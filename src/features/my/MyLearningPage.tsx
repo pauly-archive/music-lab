@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Field, Note, PageHeader, Segmented, Tabs } from '@/components/ui';
 import { CURRICULUM } from '@/content/curriculum';
 import { LESSONS, lessonsOfLevel } from '@/content/lessons';
-import { SONG_MAP } from '@/content/songs/hanroro';
+import { SONG_MAP } from '@/content/songs';
 import { CloudSection } from './CloudSync';
 import { audio, type PianoSampleState } from '@/engine/audio/engine';
 import { TUNINGS } from '@/engine/theory/guitar';

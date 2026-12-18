@@ -6,20 +6,22 @@
  * 마디 길이가 출처에 없을 때는 출처의 한 줄을 한 마디로 보았다.
  */
 import type { Source } from '@/content/metal/types';
-import type { Song } from './types';
+import type { Artist, Song } from './types';
 
 const KOWIKI: Source = { label: '한국어 위키백과: 한로로', url: 'https://ko.wikipedia.org/wiki/%ED%95%9C%EB%A1%9C%EB%A1%9C' };
 const ENWIKI: Source = { label: 'Wikipedia: Hanroro', url: 'https://en.wikipedia.org/wiki/Hanroro' };
 
-export const ARTIST_INFO = {
+const INFO = {
+  id: 'hanroro',
   name: '한로로',
   nameEn: 'HANRORO',
+  kind: 'solo' as const,
   summary:
     '2022년 3월 싱글 입춘으로 데뷔한 대한민국의 싱어송라이터입니다. 인디 록, 팝 록, 얼터너티브 록을 바탕으로 청춘의 불안과 성장을 다룬 노랫말로 알려져 있습니다. EP로 이상비행(2023), 집(2024), 자몽살구클럽(2025)을 발표했습니다.',
   sources: [KOWIKI, ENWIKI],
 };
 
-export const HANRORO_SONGS: Song[] = [
+const SONGS: Song[] = [
   {
     id: 'ipchun',
     title: '입춘',
@@ -174,4 +176,4 @@ export const HANRORO_SONGS: Song[] = [
   },
 ];
 
-export const SONG_MAP: Record<string, Song> = Object.fromEntries(HANRORO_SONGS.map((s) => [s.id, s]));
+export const HANRORO: Artist = { ...INFO, songs: SONGS };
