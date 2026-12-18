@@ -2,7 +2,7 @@
  * 타브 악보 보기와 재생
  * - 칸 너비는 음 길이(16분음표 단위)에 비례한다
  * - 재생 중인 칸을 강조하고 지판에 현재 위치를 표시한다
- * - 소리는 Web Audio 로 합성한 학습용 음원이다
+ * - 기타 소리는 FluidR3_GM 사운드폰트 샘플이며, 설정에서 기타 종류를 고를 수 있다
  */
 import { useState } from 'react';
 import { Fretboard, posKey } from './Fretboard';
@@ -11,6 +11,7 @@ import { More, cn } from '@/components/ui';
 import { TUNING_MAP } from '@/engine/theory/guitar';
 import { TAB_MARK_LABEL, renderTab, tabEvents, type TabMark, type TabPhrase } from '@/engine/theory/tab';
 import { usePlayer } from '@/hooks/useAudio';
+import { GuitarToneSelect } from './ToneSelect';
 
 const CELL = 13;
 
@@ -62,7 +63,8 @@ export function TabView({ phrase, fretboard = true }: { phrase: TabPhrase; fretb
             onChange={(e) => changeBpm(Number(e.target.value))}
           />
         </label>
-        <span className="faint text-xs">튜닝 {tuning.name}, 학습용 합성 음원</span>
+        <GuitarToneSelect loading={player.loading} />
+        <span className="faint text-xs">튜닝 {tuning.name}</span>
       </div>
 
       <TabGrid phrase={phrase} active={player.step} />
@@ -75,7 +77,7 @@ export function TabView({ phrase, fretboard = true }: { phrase: TabPhrase; fretb
       {fretboard ? (
         <div className="mt-3 max-w-3xl">
           <Fretboard tuning={tuning} frets={Math.max(12, ...phrase.steps.flatMap((s) => s.notes.map((x) => x.f + 2)))} posMarks={posMarks} labels="letter" />
-          <p className="faint mt-1 text-xs">{current ? '노란색: 지금 연주하는 위치' : '회색: 이 패턴에서 쓰는 위치. 재생하면 현재 위치가 노란색으로 바뀐다.'}</p>
+          <p className="faint mt-1 text-xs">{current ? '노란색: 지금 연주하는 위치' : '회색: 이 패턴에서 쓰는 위치다. 재생하면 현재 위치가 노란색으로 바뀐다.'}</p>
         </div>
       ) : null}
 

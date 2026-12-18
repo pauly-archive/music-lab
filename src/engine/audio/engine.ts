@@ -6,9 +6,9 @@
  * - 페이지 이동, 탭 숨김 시 stopAll() 로 남은 소리와 예약된 재생을 모두 정리한다.
  * - 재생 중인 음(MIDI)을 구독할 수 있어 건반/지판에 현재 소리 나는 음을 표시한다.
  *
- * 피아노는 퍼블릭 도메인 그랜드 피아노 녹음 샘플을 쓴다. 샘플은 smplr 라이브러리가 불러오며,
- * 불러오는 동안이나 불러오지 못하면 합성 피아노로 대신 재생한다.
- * 기타, 베이스, 드럼, 클릭은 학습용 합성음이며 실제 악기 녹음과 다르다.
+ * 피아노는 퍼블릭 도메인 그랜드 피아노 녹음 샘플을 쓴다. 기타와 베이스는 FluidR3_GM 사운드폰트의
+ * 악기 샘플(CC BY 3.0)을 쓴다. 샘플은 smplr 라이브러리가 불러오며, 불러오는 동안이나 불러오지 못하면
+ * 합성음으로 대신 재생한다. 드럼과 클릭은 학습용 합성음이다.
  */
 import type { NoteHandle } from 'smplr';
 
@@ -20,6 +20,26 @@ interface SampledPiano {
 }
 
 export type Instrument = 'piano' | 'guitar' | 'guitar-mute' | 'bass' | 'click' | 'click-accent' | 'kick' | 'snare' | 'hat';
+
+/** 기타 소리 종류. 'guitar' 와 'guitar-mute' 는 지금 고른 종류의 샘플로 재생된다. */
+export type GuitarTone = 'distortion' | 'overdrive' | 'clean' | 'acoustic' | 'nylon';
+export type BassTone = 'finger' | 'pick' | 'acoustic';
+
+/** FluidR3_GM 사운드폰트의 General MIDI 악기 이름 */
+export const GUITAR_TONE_SAMPLE: Record<GuitarTone, string> = {
+  distortion: 'distortion_guitar',
+  overdrive: 'overdriven_guitar',
+  clean: 'electric_guitar_clean',
+  acoustic: 'acoustic_guitar_steel',
+  nylon: 'acoustic_guitar_nylon',
+};
+export const BASS_TONE_SAMPLE: Record<BassTone, string> = {
+  finger: 'electric_bass_finger',
+  pick: 'electric_bass_pick',
+  acoustic: 'acoustic_bass',
+};
+
+type SampledKey = string;
 
 export interface PlayOptions {
   /** 지금부터 몇 초 뒤에 시작할지 */
@@ -78,6 +98,11 @@ class AudioEngine {
   private pianoBus: GainNode | null = null;
   private pianoState: PianoSampleState = 'idle';
   private pianoListeners = new Set<Listener>();
+  private sampled = new Map<SampledKey, { state: PianoSampleState; inst: SampledPiano | null }>();
+  private sampleBus: GainNode | null = null;
+  private muteBus: BiquadFilterNode | null = null;
+  private guitarTone: GuitarTone = 'distortion';
+  private bassTone: BassTone = 'finger';
   private volume = 0.8;
   private muted = false;
 
@@ -140,6 +165,113 @@ class AudioEngine {
         this.setPianoState('ready');
       })
       .catch(() => this.setPianoState('failed'));
+  }
+
+  /** FluidR3_GM 악기 샘플을 필요할 때 한 번만 불러온다. */
+  private loadSoundfont(name: SampledKey) {
+    if (!this.ctx || !this.master || this.sampled.has(name)) return;
+    const ctx = this.ctx;
+    if (!this.sampleBus) {
+      this.sampleBus = ctx.createGain();
+      this.sampleBus.gain.value = 1;
+      this.sampleBus.connect(this.master);
+      // 팜 뮤트는 같은 샘플을 짧게 끊고 고음을 깎아 흉내 낸다.
+      this.muteBus = ctx.createBiquadFilter();
+      this.muteBus.type = 'lowpass';
+      this.muteBus.frequency.value = 1100;
+      this.muteBus.Q.value = 0.8;
+      this.muteBus.connect(this.sampleBus);
+    }
+    const entry: { state: PianoSampleState; inst: SampledPiano | null } = { state: 'loading', inst: null };
+    this.sampled.set(name, entry);
+    this.emitPiano();
+    import('smplr')
+      .then(async ({ Soundfont, CacheStorage }) => {
+        const storage = window.isSecureContext && 'caches' in window ? CacheStorage('music-lab-soundfont') : undefined;
+        const make = (dest: AudioNode) =>
+          Soundfont(ctx, { kit: 'FluidR3_GM', instrument: name, destination: dest, ...(storage ? { storage } : {}) });
+        const main = make(this.sampleBus!);
+        await main.ready;
+        entry.inst = main as unknown as SampledPiano;
+        if (name.includes('guitar')) {
+          const muted = make(this.muteBus!);
+          await muted.ready;
+          this.sampled.set(name + ':mute', { state: 'ready', inst: muted as unknown as SampledPiano });
+        }
+        entry.state = 'ready';
+        this.emitPiano();
+      })
+      .catch(() => {
+        entry.state = 'failed';
+        this.emitPiano();
+      });
+  }
+
+  private emitPiano() {
+    for (const l of this.pianoListeners) l();
+  }
+
+  setGuitarTone(t: GuitarTone) {
+    this.guitarTone = t;
+    if (this.ctx) this.loadSoundfont(GUITAR_TONE_SAMPLE[t]);
+  }
+
+  setBassTone(t: BassTone) {
+    this.bassTone = t;
+    if (this.ctx) this.loadSoundfont(BASS_TONE_SAMPLE[t]);
+  }
+
+  /** 기타나 베이스 샘플을 미리 불러온다. 소리를 켠 뒤에만 동작한다. */
+  preload(kind: 'guitar' | 'bass') {
+    if (!this.ctx) return;
+    this.loadSoundfont(kind === 'guitar' ? GUITAR_TONE_SAMPLE[this.guitarTone] : BASS_TONE_SAMPLE[this.bassTone]);
+  }
+
+  /** 기타나 베이스의 지금 고른 샘플 상태 */
+  getSampleState(kind: 'guitar' | 'bass'): PianoSampleState {
+    const name = kind === 'guitar' ? GUITAR_TONE_SAMPLE[this.guitarTone] : BASS_TONE_SAMPLE[this.bassTone];
+    return this.sampled.get(name)?.state ?? 'idle';
+  }
+
+  /**
+   * 재생할 악기의 샘플이 준비될 때까지 기다린다. 오래 걸리면 기다리지 않고 합성음으로 재생한다.
+   */
+  async prepare(instruments: Iterable<Instrument>, timeoutMs = 8000): Promise<void> {
+    if (!this.ctx) return;
+    const names = new Set<string>();
+    for (const i of instruments) {
+      if (i === 'guitar' || i === 'guitar-mute') names.add(GUITAR_TONE_SAMPLE[this.guitarTone]);
+      else if (i === 'bass') names.add(BASS_TONE_SAMPLE[this.bassTone]);
+    }
+    if (!names.size) return;
+    for (const n of names) this.loadSoundfont(n);
+    const done = () => [...names].every((n) => this.sampled.get(n)?.state !== 'loading');
+    if (done()) return;
+    await new Promise<void>((resolve) => {
+      const timer = setTimeout(finish, timeoutMs);
+      const off = this.subscribePiano(() => done() && finish());
+      function finish() {
+        clearTimeout(timer);
+        off();
+        resolve();
+      }
+    });
+  }
+
+  private sampleFor(instrument: Instrument): SampledPiano | null {
+    let name: string | null = null;
+    if (instrument === 'guitar') name = GUITAR_TONE_SAMPLE[this.guitarTone];
+    else if (instrument === 'guitar-mute') name = GUITAR_TONE_SAMPLE[this.guitarTone];
+    else if (instrument === 'bass') name = BASS_TONE_SAMPLE[this.bassTone];
+    if (!name) return null;
+    const e = this.sampled.get(name);
+    if (!e) {
+      this.loadSoundfont(name);
+      return null;
+    }
+    if (e.state !== 'ready') return null;
+    if (instrument === 'guitar-mute') return this.sampled.get(name + ':mute')?.inst ?? e.inst;
+    return e.inst;
   }
 
   private setPianoState(s: PianoSampleState) {
@@ -260,6 +392,21 @@ class AudioEngine {
       const vel = Math.round(40 + Math.min(1, Math.max(0, velocity)) * 80);
       const handles = midis.map((m) => this.piano!.start({ note: m, velocity: vel, time: start, duration: duration ?? null }));
       return this.finishVoice(out, nodes, track ? midis : [], start, end, 0.3, midis, (t) => {
+        for (const h of handles) h.stop(t);
+      });
+    }
+
+    const sample = midis.length ? this.sampleFor(instrument) : null;
+    if (sample) {
+      const mute = instrument === 'guitar-mute';
+      const dur = mute ? Math.min(duration ?? 0.15, 0.15) : duration ?? null;
+      const vel = Math.round(50 + Math.min(1, Math.max(0, velocity)) * 70);
+      // 코드는 아래 줄부터 아주 조금씩 늦게 쳐서 실제 스트로크처럼 들리게 한다.
+      const handles = midis.map((m, i) =>
+        sample.start({ note: m, velocity: vel, time: start + (instrument === 'bass' ? 0 : i * 0.008), duration: dur }),
+      );
+      const stopAt = dur === null ? end : start + dur;
+      return this.finishVoice(out, nodes, track ? midis : [], start, stopAt, 0.1, midis, (t) => {
         for (const h of handles) h.stop(t);
       });
     }
@@ -618,6 +765,7 @@ class AudioEngine {
     for (const v of [...this.voices]) v.stop();
     for (const k of [...this.held.keys()]) this.noteOff(k);
     this.piano?.stop();
+    for (const e of this.sampled.values()) e.inst?.stop();
     this.active.clear();
     this.emit();
   }

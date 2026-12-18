@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { AccidentalPref, LabelMode } from '@/engine/theory/notes';
+import type { BassTone, GuitarTone } from '@/engine/audio/engine';
 
 export type Theme = 'system' | 'light' | 'dark';
 
@@ -13,6 +14,8 @@ export interface Settings {
   showFrequency: boolean;
   showKeyHints: boolean;
   tuning: string;
+  guitarTone: GuitarTone;
+  bassTone: BassTone;
   set: <K extends keyof Omit<Settings, 'set' | 'reset'>>(key: K, value: Settings[K]) => void;
   reset: () => void;
 }
@@ -26,6 +29,8 @@ export const DEFAULT_SETTINGS = {
   showFrequency: true,
   showKeyHints: true,
   tuning: 'standard',
+  guitarTone: 'distortion' as GuitarTone,
+  bassTone: 'finger' as BassTone,
 };
 
 export const useSettings = create<Settings>()(

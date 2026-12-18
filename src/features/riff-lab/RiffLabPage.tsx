@@ -29,6 +29,7 @@ import {
 } from '@/engine/theory/riff';
 import { DRUM_MAP, DRUM_PRESETS, RIFF_PRESETS, RIFF_PRESET_MAP, RIFF_SCALES } from '@/content/metal/riffs';
 import { playNotes, usePlayer } from '@/hooks/useAudio';
+import { GuitarToneSelect } from '@/components/guitar/ToneSelect';
 import { useSettings } from '@/store/settings';
 
 type DrumRow = keyof DrumPattern;
@@ -207,6 +208,7 @@ export default function RiffLabPage() {
           </label>
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-3">
+          <GuitarToneSelect loading={player.loading} />
           <Segmented
             label="길이"
             size="sm"
@@ -242,7 +244,7 @@ export default function RiffLabPage() {
             음 지우기
           </button>
           <span className="faint text-xs">
-            {fmt(riff.root)} {SCALE_TYPE_MAP[riff.scale]?.nameKo}, {tuning.name}, {riff.bpm} BPM, 학습용 합성 음원
+            {fmt(riff.root)} {SCALE_TYPE_MAP[riff.scale]?.nameKo}, {tuning.name}, {riff.bpm} BPM
           </span>
         </div>
         {preset && !edited ? <p className="muted mt-2 text-sm">{preset.note}</p> : null}
@@ -266,7 +268,7 @@ export default function RiffLabPage() {
         <div className="mt-3 max-w-3xl">
           <Fretboard tuning={tuning} frets={maxFret} posMarks={posMarks} labels="letter" />
           <p className="faint mt-1 text-xs">
-            {currentText ? `지금: ${currentText}` : current ? '지금: 쉼' : '회색: 이 리프에서 쓰는 위치. 재생하면 지금 치는 위치가 노란색으로 바뀐다.'}
+            {currentText ? `지금: ${currentText}` : current ? '지금: 쉼' : '회색: 이 리프에서 쓰는 위치다. 재생하면 지금 치는 위치가 노란색으로 바뀐다.'}
           </p>
         </div>
       </Section>
@@ -318,7 +320,7 @@ export default function RiffLabPage() {
         </More>
         <More summary="이 실험실의 한계">
           <ul className="list-disc space-y-1 pl-5 text-sm">
-            <li>소리는 Web Audio로 합성한 학습용 음원이며 실제 앰프나 기타 소리와 다르다.</li>
+            <li>기타와 베이스는 FluidR3_GM 사운드폰트 녹음 샘플이고 드럼은 합성음이다. 실제 앰프 소리와는 차이가 있다.</li>
             <li>벤딩, 슬라이드, 하모닉스 같은 기법은 리프 실험실에서 입력하지 않는다. 기법별 예제는 연주 기법 화면에서 들을 수 있다.</li>
             <li>예제 리프는 모두 이 프로젝트에서 직접 만든 연습 패턴이며 실제 곡의 리프를 옮기지 않았다.</li>
           </ul>

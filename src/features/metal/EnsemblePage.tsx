@@ -13,6 +13,7 @@ import { parseChordSymbol } from '@/engine/theory/chords/parse';
 import { PROGRESSION_PRESETS, analyzeChordInKey, nashvilleOf, presetSymbols, type KeyMode } from '@/engine/theory/progression';
 import { ALL_TRACKS, TRACKS, bandEvents, type TrackId, type TrackSet } from '@/engine/theory/ensemble';
 import { usePlayer } from '@/hooks/useAudio';
+import { BassToneSelect, GuitarToneSelect } from '@/components/guitar/ToneSelect';
 import { Sources } from './common';
 
 const PRESETS = PROGRESSION_PRESETS.filter((p) => p.romans.length <= 8);
@@ -107,6 +108,8 @@ export default function EnsemblePage() {
             <span className="label">BPM</span>
             <input type="number" className="input w-24" min={50} max={200} value={bpm} onChange={(e) => changeBpm(Number(e.target.value))} />
           </label>
+          <GuitarToneSelect />
+          <BassToneSelect loading={player.loading} />
         </div>
 
         <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -116,7 +119,7 @@ export default function EnsemblePage() {
           <button type="button" className="btn btn-sm" onClick={player.stop} disabled={!player.playing}>
             정지
           </button>
-          <span className="faint text-xs">피아노는 녹음 샘플, 나머지는 학습용 합성 음원. 한 코드가 한 마디.</span>
+          <span className="faint text-xs">피아노, 기타, 베이스는 녹음 샘플이고 드럼은 합성음입니다. 한 코드가 한 마디입니다.</span>
         </div>
 
         <div className="mt-3 flex flex-wrap gap-1">
@@ -319,8 +322,8 @@ export default function EnsemblePage() {
       <Section title="상대음감과 절대음감">
         <KV
           rows={[
-            ['상대음감', '기준음과 비교해 음정을 듣고 음을 알아내거나 다시 내는 능력. 훈련으로 기를 수 있고 합주와 귀 카피에 바로 쓰인다.'],
-            ['절대음감', '기준음 없이 음 이름을 알아내는 능력. 1만 명 중 1명이라는 수치가 널리 알려져 있지만 정확하지 않을 수 있고, 2019년 리뷰에서는 음악 전공 학생 중 최소 4%로 보고되었다.'],
+            ['상대음감', '기준음과 비교해 음정을 듣고 음을 알아내거나 다시 내는 능력이다. 훈련으로 기를 수 있고 합주와 귀 카피에 바로 쓰인다.'],
+            ['절대음감', '기준음 없이 음 이름을 알아내는 능력이다. 1만 명 중 1명이라는 수치가 널리 알려져 있지만 정확하지 않을 수 있고, 2019년 리뷰에서는 음악 전공 학생 중 최소 4%로 보고되었다.'],
           ]}
         />
         <p className="mt-2 text-sm">
@@ -387,10 +390,10 @@ const ROLES: [string, string, string][] = [
 ];
 
 const FREESTYLE: [string, string, string][] = [
-  ['재즈', '테마 뒤의 솔로. 코드가 지나갈 때마다 그 코드의 음을 골라 선율을 만든다.', '코드 구성음과 가이드 톤(3음, 7음)'],
-  ['블루스', '12마디 형식 위의 솔로와 주고받기.', '마이너 펜타토닉, 블루스 음계'],
-  ['록', '기타 솔로, 라이브에서 늘어나는 간주와 잼.', '펜타토닉, 리프 변형'],
+  ['재즈', '테마 뒤의 솔로다. 코드가 지나갈 때마다 그 코드의 음을 골라 선율을 만든다.', '코드 구성음과 가이드 톤(3음, 7음)'],
+  ['블루스', '12마디 형식 위의 솔로와 주고받기다.', '마이너 펜타토닉, 블루스 음계'],
+  ['록', '기타 솔로, 라이브에서 늘어나는 간주와 잼이다.', '펜타토닉, 리프 변형'],
   ['메탈', '미리 짠 솔로와 즉흥 솔로가 곡에 따라 섞인다. 리프는 대부분 정해져 있다.', '자연단음계, 화성단음계, 펜타토닉'],
   ['찬양', '후렴 반복, 간주, 자유롭게 이어 부르는 구간에서 반주와 선율을 즉석에서 채운다.', '코드 구성음, 숫자 차트'],
-  ['클래식', '협주곡의 카덴차처럼 정해진 자리. 오늘날에는 악보로 적힌 카덴차를 연주하는 경우도 많다.', '작품 양식에 맞는 화성과 음형'],
+  ['클래식', '협주곡의 카덴차처럼 정해진 자리다. 오늘날에는 악보로 적힌 카덴차를 연주하는 경우도 많다.', '작품 양식에 맞는 화성과 음형'],
 ];

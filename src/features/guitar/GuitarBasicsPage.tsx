@@ -169,7 +169,7 @@ export default function GuitarBasicsPage() {
           ) : null}
         </div>
         <p className="faint mt-1 text-xs">
-          튜닝을 바꾸면 사이트 전체(음계, 코드 탐색기의 지판 보기 포함)에 적용됩니다. 소리는 학습용 합성 음원입니다.
+          튜닝을 바꾸면 사이트 전체(음계, 코드 탐색기의 지판 보기 포함)에 적용됩니다. 소리는 녹음된 기타 샘플이며, 기타 종류는 타브 재생 화면에서 고를 수 있습니다.
         </p>
       </Section>
 
@@ -337,7 +337,7 @@ function FretSemitone({ tuningId }: { tuningId: string }) {
           </tbody>
         </table>
       </div>
-      <KV rows={[['원리', '개방현 음높이 + 프렛 수(반음) = 그 위치의 음높이. 12프렛에서 옥타브가 됩니다.']]} />
+      <KV rows={[['원리', '개방현 음높이에 프렛 수만큼 반음을 더하면 그 위치의 음높이가 됩니다. 12프렛에서 옥타브가 됩니다.']]} />
     </div>
   );
 }

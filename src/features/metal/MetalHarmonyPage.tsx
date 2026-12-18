@@ -51,37 +51,37 @@ const TOPICS: Topic[] = [
   {
     id: 'minor-pentatonic',
     title: '마이너 펜타토닉',
-    body: ['단조 음계에서 2음과 6음을 뺀 5음 음계. 반음 간격이 없어 어떤 음을 길게 끌어도 부딪힘이 적다.', '록, 블루스, 메탈 솔로에서 가장 먼저 익히는 음계 중 하나다.'],
+    body: ['단조 음계에서 2음과 6음을 뺀 5음 음계다. 반음 간격이 없어 어떤 음을 길게 끌어도 부딪힘이 적다.', '록, 블루스, 메탈 솔로에서 가장 먼저 익히는 음계 중 하나다.'],
     scale: 'minor-pentatonic',
   },
   {
     id: 'blues',
     title: '블루스 음계',
-    body: ['마이너 펜타토닉에 ♭5(블루 노트)를 더한 6음 음계. 리프에서 ♭5를 지나가는 음으로 쓰면 무거운 색이 난다.'],
+    body: ['마이너 펜타토닉에 ♭5(블루 노트)를 더한 6음 음계다. 리프에서 ♭5를 지나가는 음으로 쓰면 무거운 색이 난다.'],
     scale: 'blues',
   },
   {
     id: 'natural-minor',
     title: '내추럴 마이너 (에올리안)',
-    body: ['장음계의 6번째 음에서 시작한 음계. 메탈 리프와 솔로의 기본 틀로 많이 쓴다.', '단조 i, ♭VI, ♭VII 화음(E 단조에서 Em, C, D)은 이 음계에서 나온다.'],
+    body: ['장음계의 6번째 음에서 시작한 음계다. 메탈 리프와 솔로의 기본 틀로 많이 쓴다.', '단조 i, ♭VI, ♭VII 화음(E 단조에서 Em, C, D)은 이 음계에서 나온다.'],
     scale: 'natural-minor',
   },
   {
     id: 'harmonic-minor',
     title: '하모닉 마이너',
-    body: ['내추럴 마이너의 7음을 반음 올린 음계. ♭6과 7 사이가 증2도(반음 3개)라 독특한 색이 난다.', '클래식 단조 화성에서 V(장3화음)를 만들기 위해 쓰는 음계이며, 네오클래시컬 메탈에서도 자주 쓴다.'],
+    body: ['내추럴 마이너의 7음을 반음 올린 음계다. ♭6과 7 사이가 증2도(반음 3개)라 독특한 색이 난다.', '클래식 단조 화성에서 V(장3화음)를 만들기 위해 쓰는 음계이며, 네오클래시컬 메탈에서도 자주 쓴다.'],
     scale: 'harmonic-minor',
   },
   {
     id: 'phrygian',
     title: '프리지안',
-    body: ['내추럴 마이너에서 2음을 반음 내린 음계. 근음 바로 위의 ♭2가 어둡고 긴장된 색을 만든다.', 'E 프리지안은 E F G A B C D, 즉 C 장음계를 E부터 친 것이다.'],
+    body: ['내추럴 마이너에서 2음을 반음 내린 음계다. 근음 바로 위의 ♭2가 어둡고 긴장된 색을 만든다.', 'E 프리지안은 E F G A B C D, 즉 C 장음계를 E부터 친 것이다.'],
     scale: 'phrygian',
   },
   {
     id: 'phrygian-dominant',
     title: '프리지안 도미넌트',
-    body: ['하모닉 마이너의 5번째 음에서 시작한 음계. 프리지안에서 3음만 장3도로 바뀐 형태다.', '♭2와 장3도 사이의 증2도가 플라멩코, 중동풍 음악에서도 들리는 색을 만든다.'],
+    body: ['하모닉 마이너의 5번째 음에서 시작한 음계다. 프리지안에서 3음만 장3도로 바뀐 형태다.', '♭2와 장3도 사이의 증2도가 플라멩코, 중동풍 음악에서도 들리는 색을 만든다.'],
     scale: 'phrygian-dominant',
   },
   {
@@ -93,7 +93,7 @@ const TOPICS: Topic[] = [
   {
     id: 'chromatic',
     title: '크로매틱 움직임',
-    body: ['반음씩 움직이는 진행. 파워코드를 반음씩 옮기거나, 리프 안에서 음계 밖의 음을 지나가는 음으로 쓴다.', '조성이 흐려지고 긴장감이 커진다.'],
+    body: ['반음씩 움직이는 진행이다. 파워코드를 반음씩 옮기거나, 리프 안에서 음계 밖의 음을 지나가는 음으로 쓴다.', '조성이 흐려지고 긴장감이 커진다.'],
     tab: {
       title: '파워코드 반음 이동 (예시)',
       tuning: 'standard',
@@ -109,7 +109,7 @@ const TOPICS: Topic[] = [
   {
     id: 'pedal',
     title: '페달 포인트',
-    body: ['한 음(주로 낮은 근음)을 계속 반복하면서 그 위의 음이나 화음을 바꾸는 방법. 오르간의 발건반에서 이름이 왔다.', '기타에서는 낮은 개방현을 팜 뮤트로 반복하고 사이에 다른 음을 끼워 넣는 리프로 자주 쓴다.'],
+    body: ['한 음(주로 낮은 근음)을 계속 반복하면서 그 위의 음이나 화음을 바꾸는 방법이다. 오르간의 발건반에서 이름이 왔다.', '기타에서는 낮은 개방현을 팜 뮤트로 반복하고 사이에 다른 음을 끼워 넣는 리프로 자주 쓴다.'],
     tab: {
       title: '6번 줄 개방 E 페달 (예시)',
       tuning: 'standard',
@@ -223,7 +223,7 @@ function PowerChordSection() {
         <button type="button" className="btn btn-sm" onClick={player.stop} disabled={!player.playing}>
           정지
         </button>
-        <span className="faint self-center text-xs">기타는 학습용 합성 음원. 비교 화음은 피아노 녹음 샘플</span>
+        <span className="faint self-center text-xs">기타와 비교 화음 모두 녹음 샘플로 재생합니다.</span>
       </div>
       <div className="mt-3 max-w-3xl">
         <Fretboard tuning={tuning} frets={12} posMarks={posMarks} labels="letter" ariaLabel="파워코드 위치" />
@@ -460,7 +460,7 @@ function PowerProgressions({ items }: { items: { label: string; chords: string[]
         <button type="button" className="btn btn-sm" onClick={player.stop} disabled={!player.playing}>
           정지
         </button>
-        <span className="faint text-xs">E 단조 기준. 파워코드로 재생(팜 뮤트 3번 + 울림 1번). 학습용 합성 음원.</span>
+        <span className="faint text-xs">E 단조 기준이며, 파워코드를 팜 뮤트로 세 번 치고 한 번 울려 재생합니다.</span>
       </div>
     </div>
   );

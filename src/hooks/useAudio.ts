@@ -11,6 +11,7 @@ const toMidi = (n: string | number) => (typeof n === 'number' ? n : midiOf(n));
 
 export async function playNotes(notes: (string | number)[], duration = 1.4, instrument: Instrument = 'piano') {
   if (!(await audio.unlock())) return;
+  await audio.prepare([instrument], 4000);
   audio.play(notes.map(toMidi), { duration, instrument });
 }
 
@@ -22,8 +23,12 @@ export function usePlayer() {
   const handle = useRef<LoopHandle | null>(null);
   const [playing, setPlaying] = useState(false);
   const [step, setStep] = useState<number | null>(null);
+  const [loading, setLoading] = useState(false);
+  const token = useRef(0);
 
   const stop = useCallback(() => {
+    token.current += 1;
+    setLoading(false);
     handle.current?.stop();
     handle.current = null;
     setPlaying(false);
@@ -32,11 +37,23 @@ export function usePlayer() {
 
   useEffect(() => () => handle.current?.stop(), []);
 
+  /** 기타, 베이스 샘플을 기다린다. 기다리는 동안 정지를 누르면 false 를 돌려준다. */
+  const ready = useCallback(async (events: ScheduledEvent[]) => {
+    const my = ++token.current;
+    const insts = new Set(events.map((e) => e.instrument ?? 'piano'));
+    setLoading(true);
+    await audio.prepare(insts);
+    if (my !== token.current) return false;
+    setLoading(false);
+    return true;
+  }, []);
+
   /** 한 번 재생 */
   const run = useCallback(
     async (events: ScheduledEvent[]) => {
       handle.current?.stop();
       if (!(await audio.unlock())) return;
+      if (!(await ready(events))) return;
       setPlaying(true);
       handle.current = audio.sequence(
         events,
@@ -48,18 +65,19 @@ export function usePlayer() {
         },
       );
     },
-    [],
+    [ready],
   );
 
   /** 반복 재생 */
   const loop = useCallback(async (events: ScheduledEvent[], lengthSec: number) => {
     handle.current?.stop();
     if (!(await audio.unlock())) return;
+    if (!(await ready(events))) return;
     setPlaying(true);
     handle.current = audio.loop(events, lengthSec, (e) => setStep(e.index ?? null));
-  }, []);
+  }, [ready]);
 
-  return { playing, step, run, loop, stop };
+  return { playing, step, loading, run, loop, stop };
 }
 
 /** 음 목록을 순서대로 (gap 초 간격) 재생하는 이벤트 */
