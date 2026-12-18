@@ -163,13 +163,17 @@ function SongDetail({ song }: { song: Song }) {
         <TextLink to="/library/songs">곡 목록</TextLink>
       </p>
 
+      <ol className="panel mb-2 list-decimal space-y-1 py-3 pr-3 pl-8 text-sm">
+        <li>아래 코드 진행에서 구간마다 재생을 눌러 반주를 들어 봅니다. 원곡을 함께 틀어 두면 비교하기 쉽습니다.</li>
+        <li>코드 하나를 누르면 그 화음만 들립니다. 색이 다른 코드가 이 곡의 특별한 순간입니다.</li>
+        <li>화성 포인트에서 그 순간이 왜 그렇게 들리는지 읽고, 마지막 화성 테스트로 확인합니다.</li>
+      </ol>
+
       <Section title="곡 정보">
         <KV
           rows={[
-            ['키', `${fmt(song.key)} ${song.mode === 'major' ? '장조' : '단조'}. ${song.keyNote}`],
-            ['템포', song.bpm ? `${song.bpm} BPM. ${song.bpmNote}` : song.bpmNote],
-            ...(song.capo ? ([['카포', song.capo]] as [string, string][]) : []),
-            ['코드 자료', song.dataNote],
+            ['키', `${fmt(song.key)} ${song.mode === 'major' ? '장조' : '단조'}`],
+            ['템포', song.bpm ? `${song.bpm} BPM` : '확인 안 됨'],
             [
               '듣기',
               <span key="l" className="flex flex-wrap gap-3">
@@ -182,27 +186,22 @@ function SongDetail({ song }: { song: Song }) {
             ],
           ]}
         />
+        <More summary="자료를 어디서 가져왔고 얼마나 정확한가">
+          <KV
+            rows={[
+              ['키', song.keyNote],
+              ['템포', song.bpmNote],
+              ...(song.capo ? ([['카포', song.capo]] as [string, string][]) : []),
+              ['코드', song.dataNote],
+            ]}
+          />
+        </More>
       </Section>
 
       <Section title="코드 진행">
         <div className="flex flex-wrap items-end gap-3">
           <label>
-            <span className="label">조 옮기기</span>
-            <select className="select" value={target} onChange={(e) => changeTarget(e.target.value)}>
-              {KEYS.map((k) => (
-                <option key={k} value={k}>
-                  {fmt(k)}
-                  {k === song.key ? ' (원래 키)' : ''}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            <span className="label">재생 BPM</span>
-            <input type="number" className="input w-24" min={40} max={200} value={bpm} onChange={(e) => setBpm(Math.max(40, Math.min(200, Number(e.target.value) || bpm)))} />
-          </label>
-          <label>
-            <span className="label">반주</span>
+            <span className="label">반주 악기</span>
             <select
               className="select"
               value={accomp}
@@ -211,56 +210,85 @@ function SongDetail({ song }: { song: Song }) {
                 setAccomp(e.target.value as Accomp);
               }}
             >
-              <option value="guitar">통기타 스트로크</option>
+              <option value="guitar">통기타</option>
               <option value="piano">피아노</option>
             </select>
           </label>
           <label>
-            <span className="label">카포</span>
-            <select className="select" value={capo} onChange={(e) => setCapo(Number(e.target.value))}>
-              <option value={0}>없음</option>
-              {[1, 2, 3, 4, 5, 6, 7].map((c) => (
-                <option key={c} value={c}>
-                  {c}프렛
-                </option>
-              ))}
-            </select>
+            <span className="label">빠르기 (BPM)</span>
+            <input type="number" className="input w-24" min={40} max={200} value={bpm} onChange={(e) => setBpm(Math.max(40, Math.min(200, Number(e.target.value) || bpm)))} />
           </label>
-          <Segmented
-            label="아래 줄 표기"
-            value={view}
-            onChange={setView}
-            options={[
-              { value: 'plain', label: '도수' },
-              { value: 'roman', label: '로마 숫자' },
-              { value: 'nashville', label: '내슈빌' },
-              { value: 'chord', label: '코드만' },
-            ]}
-          />
-          <label className="flex items-center gap-1 text-sm">
-            <input type="checkbox" checked={click} onChange={(e) => setClick(e.target.checked)} />
-            메트로놈
-          </label>
-          <button type="button" className="btn btn-sm" onClick={stop} disabled={!player.playing}>
+          <button type="button" className="btn" onClick={stop} disabled={!player.playing}>
             정지
           </button>
+          {player.loading ? <span className="faint text-sm">악기 소리 불러오는 중</span> : null}
         </div>
-        <p className="faint mt-2 text-xs">
-          색: <span style={{ color: FN_COLOR.T }}>으뜸</span>, <span style={{ color: FN_COLOR.SD }}>버금딸림</span>, <span style={{ color: FN_COLOR.D }}>딸림</span>,{' '}
-          <span style={{ color: 'var(--role-tension)' }}>조 밖에서 빌려 온 화음</span>. 통기타와 피아노, 베이스 모두 녹음 샘플로 재생합니다.
+        <p className="muted mt-2 text-sm">
+          {accomp === 'guitar'
+            ? '통기타는 한 박을 둘로 나누어 다운, 다운 업, 업 다운 업 순서로 줄을 긁습니다.'
+            : '피아노는 왼손으로 코드의 가장 낮은 음을 길게 누르고, 오른손으로 화음을 한 박에 한 번씩 칩니다.'}
         </p>
-        <div className="mt-3">
-          <Note>
-            카포를 끼우면 같은 소리를 다른 코드 모양으로 칠 수 있어서, 기타 커버 영상이나 악보의 코드 이름은 아래 표와 다르게 보일 수 있습니다. 카포를 고르면 코드 이름 아래에 그때 잡는 모양이
-            나타납니다.
-            {capoList.length ? (
-              <>
-                {' '}
-                이 곡은 개방현 모양이 많아지는 {capoList.map((c) => `${c.capo}프렛`).join(', ')} 카포를 생각해 볼 수 있습니다.
-              </>
-            ) : null}
-          </Note>
+
+        <div className="panel mt-3 p-3 text-sm leading-6">
+          <p className="font-medium">읽는 법</p>
+          <p>
+            큰 글씨는 코드 이름입니다. 아래 작은 글씨는 이 곡의 중심음 {fmt(sections[0]?.key ?? song.key)}에서 몇 번째 음 위에 쌓은 화음인지를 나타냅니다. 조를 옮겨도 이 숫자는 그대로입니다.
+          </p>
+          <p className="mt-1">
+            <span style={{ color: FN_COLOR.T }}>초록 1도, 3도, 6도</span>는 안정된 소리, <span style={{ color: FN_COLOR.SD }}>파랑 2도, 4도</span>는 중심에서 떠나는 소리,{' '}
+            <span style={{ color: FN_COLOR.D }}>주황 5도, 7도</span>는 다시 1도로 돌아가고 싶은 긴장입니다. <span style={{ color: 'var(--role-tension)' }}>보라</span>는 이 조의 음계에 없는 음이 섞인
+            화음으로, 곡의 색이 바뀌는 지점입니다.
+          </p>
+          <p className="mt-1">
+            기타 커버 영상의 코드 이름이 이 표와 다르다면 카포 때문일 수 있습니다. 아래 더 많은 설정에서 카포를 고르면 코드 이름 아래에 그때 잡는 모양이 나타납니다.
+          </p>
         </div>
+
+        <More summary="더 많은 설정: 조 옮기기, 카포, 표기, 메트로놈">
+          <div className="flex flex-wrap items-end gap-3">
+            <label>
+              <span className="label">조 옮기기</span>
+              <select className="select" value={target} onChange={(e) => changeTarget(e.target.value)}>
+                {KEYS.map((k) => (
+                  <option key={k} value={k}>
+                    {fmt(k)}
+                    {k === song.key ? ' (원래 키)' : ''}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              <span className="label">카포</span>
+              <select className="select" value={capo} onChange={(e) => setCapo(Number(e.target.value))}>
+                <option value={0}>없음</option>
+                {[1, 2, 3, 4, 5, 6, 7].map((c) => (
+                  <option key={c} value={c}>
+                    {c}프렛
+                  </option>
+                ))}
+              </select>
+            </label>
+            <Segmented
+              label="아래 줄 표기"
+              value={view}
+              onChange={setView}
+              options={[
+                { value: 'plain', label: '도수' },
+                { value: 'roman', label: '로마 숫자' },
+                { value: 'nashville', label: '내슈빌' },
+                { value: 'chord', label: '코드만' },
+              ]}
+            />
+            <label className="flex items-center gap-1 text-sm">
+              <input type="checkbox" checked={click} onChange={(e) => setClick(e.target.checked)} />
+              메트로놈
+            </label>
+          </div>
+          <p className="mt-2">
+            카포는 기타 넥에 끼워 모든 줄의 음을 똑같이 올리는 도구입니다. 카포를 끼우면 같은 소리를 더 쉬운 코드 모양으로 칠 수 있습니다.
+            {capoList.length ? <> 이 곡은 {capoList.map((c) => `${c.capo}프렛`).join(', ')}에 끼우면 쉬운 모양이 많아집니다.</> : null}
+          </p>
+        </More>
 
         <div className="mt-3 space-y-4">
           {sections.map((sec, i) => {
@@ -317,7 +345,7 @@ function SongDetail({ song }: { song: Song }) {
             );
           })}
         </div>
-        <p className="faint mt-2 text-xs">세로선 하나가 한 마디다. 코드를 누르면 그 화음을 들을 수 있다. 한 마디에 코드가 여럿이면 박을 똑같이 나누어 재생한다.</p>
+        <p className="faint mt-2 text-xs">세로선 하나는 채보의 한 줄입니다. 채보에 코드 길이가 없어서, 재생은 줄에 코드가 하나면 4박, 여럿이면 코드마다 2박으로 맞췄습니다.</p>
         <More summary="도수와 로마 숫자 읽는 법">
           <ul className="list-disc space-y-1 pl-5 text-sm">
             <li>도수는 코드의 근음이 그 조의 으뜸음에서 몇 번째 음인지를 나타낸다. F 장조라면 F가 1도, Bb이 4도, C가 5도다.</li>

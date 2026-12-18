@@ -446,7 +446,32 @@ class AudioEngine {
       out.gain.linearRampToValueAtTime(level, start + 0.006);
       out.gain.setTargetAtTime(level * 0.22, start + 0.006, decay);
       release = 0.12;
-    } else if (instrument === 'guitar' || instrument === 'guitar-mute' || instrument === 'guitar-acoustic') {
+    } else if (instrument === 'guitar-acoustic') {
+      // 통기타 샘플을 아직 받지 못했을 때만 쓰는 대체음. 일렉기타처럼 찌그러뜨리지 않고 줄을 퉁기듯 빨리 줄어드는 소리로 낸다.
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.setValueAtTime(5000, start);
+      lp.frequency.setTargetAtTime(1800, start + 0.005, 0.25);
+      lp.connect(out);
+      midis.forEach((m, i) => {
+        for (const [type, g] of [['triangle', 1], ['sine', 0.4]] as [OscillatorType, number][]) {
+          const o = ctx.createOscillator();
+          o.type = type;
+          o.frequency.value = midiToFreq(m) * (g < 1 ? 2 : 1);
+          const og = ctx.createGain();
+          og.gain.value = g;
+          o.connect(og);
+          og.connect(lp);
+          o.start(start + i * 0.008);
+          nodes.push(o);
+        }
+      });
+      const level = (0.3 * velocity) / Math.sqrt(Math.max(1, midis.length));
+      out.gain.setValueAtTime(0, start);
+      out.gain.linearRampToValueAtTime(level, start + 0.004);
+      out.gain.setTargetAtTime(level * 0.15, start + 0.01, 0.5);
+      release = 0.08;
+    } else if (instrument === 'guitar' || instrument === 'guitar-mute') {
       const muted = instrument === 'guitar-mute';
       const pre = ctx.createGain();
       pre.gain.value = 0.9 / Math.sqrt(Math.max(1, midis.length));

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { analyzeChordInKey, nashvilleOf } from '@/engine/theory/progression';
 import { parseChordSymbol } from '@/engine/theory/chords/parse';
 import { ALL_TRACKS, bandEvents, TRACKS } from '@/engine/theory/ensemble';
-import { flattenBars, rng, songEvents, songQuestion, transposeBars, transposeKey } from '@/engine/theory/song';
+import { flattenBars, rng, songEvents, songQuestion, strumEvents, transposeBars, transposeKey } from '@/engine/theory/song';
 import { ALL_SONGS, ARTISTS, ARTIST_OF, SONG_MAP } from '@/content/songs';
 
 describe('내슈빌 넘버', () => {
@@ -46,12 +46,12 @@ describe('합주 편곡 엔진', () => {
 });
 
 describe('곡 분석 엔진', () => {
-  it('마디 안의 코드는 박을 똑같이 나눈다', () => {
+  it('코드가 하나인 줄은 4박, 여럿인 줄은 코드마다 2박으로 재생한다', () => {
     const slots = flattenBars([['F'], ['Bb', 'Bbm'], ['F', 'Am', 'A']]);
-    expect(slots.map((s) => s.beats)).toEqual([4, 2, 2, 4 / 3, 4 / 3, 4 / 3]);
+    expect(slots.map((s) => s.beats)).toEqual([4, 2, 2, 2, 2, 2]);
     const { length, events } = songEvents(slots, 'F', 'major', 60);
-    expect(length).toBeCloseTo(12, 5);
-    expect(events.filter((e) => e.instrument === 'bass')).toHaveLength(6);
+    expect(length).toBeCloseTo(14, 5);
+    expect(events.filter((e) => e.index !== undefined)).toHaveLength(6);
   });
   it('조 옮기기', () => {
     expect(transposeBars([['F', 'Am'], ['Bbm']], 'F', 'G')).toEqual([['G', 'Bm'], ['Cm']]);
@@ -123,5 +123,24 @@ describe('가수 목록', () => {
   });
   it('모든 곡이 채보 출처를 밝힌다', () => {
     for (const s of ALL_SONGS) expect(s.sources.some((x) => /채보/.test(x.label)), s.id).toBe(true);
+  });
+});
+
+describe('반주 박자', () => {
+  const bars = [['F'], ['Bb', 'C'], ['F', 'Am', 'Bb', 'Bbm']];
+  it('통기타 스트로크는 코드가 많은 마디에서도 8분음표보다 촘촘해지지 않는다', () => {
+    const { events, length } = strumEvents(flattenBars(bars), 'F', 'major', 120);
+    const eighth = 0.25;
+    const times = events.filter((e) => e.midis.length).map((e) => e.time);
+    for (let i = 1; i < times.length; i++) expect(times[i] - times[i - 1]).toBeGreaterThanOrEqual(eighth - 1e-9);
+    for (const t of times) expect(Math.abs(t / eighth - Math.round(t / eighth))).toBeLessThan(1e-9);
+    expect(length).toBeCloseTo((4 + 4 + 8) * 0.5);
+  });
+  it('피아노 반주는 한 박에 한 번 화음을 치고 왼손 베이스를 낮게 둔다', () => {
+    const { events } = songEvents(flattenBars([['F']]), 'F', 'major', 120);
+    const lh = events.find((e) => e.index === 0)!;
+    expect(lh.midis[0]).toBeLessThan(48);
+    expect(events.filter((e) => e.index === undefined && e.midis.length)).toHaveLength(4);
+    expect(events.every((e) => !e.midis.length || e.instrument === 'piano')).toBe(true);
   });
 });

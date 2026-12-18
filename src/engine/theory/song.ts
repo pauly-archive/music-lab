@@ -12,13 +12,21 @@ import { midiOf, pcOf } from './notes';
 export interface ChordSlot {
   symbol: string;
   bar: number;
-  /** 마디 안에서 몇 박을 차지하는지 */
+  /** 재생할 때 몇 박을 차지하는지 */
   beats: number;
 }
 
+/**
+ * 채보의 한 줄을 재생 길이로 바꾼다.
+ * 채보에는 코드 길이가 없으므로, 코드가 하나면 4박, 여럿이면 코드마다 2박으로 고정한다.
+ * 한 줄에 코드가 많아도 코드가 빨리 지나가지 않게 하려는 것이다.
+ */
 export function flattenBars(bars: string[][]): ChordSlot[] {
-  return bars.flatMap((chords, bar) => chords.map((symbol) => ({ symbol, bar, beats: 4 / chords.length })));
+  return bars.flatMap((chords, bar) => chords.map((symbol) => ({ symbol, bar, beats: chords.length === 1 ? 4 : 2 })));
 }
+
+const clickEvents = (length: number, beat: number): ScheduledEvent[] =>
+  Array.from({ length: Math.round(length / beat) }, (_, b) => ({ time: b * beat, midis: [], duration: 0.04, instrument: b % 4 === 0 ? 'click-accent' : 'click', velocity: 0.6 }) as ScheduledEvent);
 
 export function transposeBars(bars: string[][], from: string, to: string): string[][] {
   if (from === to) return bars;
@@ -30,6 +38,9 @@ export function transposeKey(key: string, from: string, to: string): string {
   return transposeSymbol(key, from, to);
 }
 
+/**
+ * 피아노 반주. 왼손은 코드의 베이스음을 옥타브로 길게 누르고, 오른손은 화음을 한 박에 한 번씩 친다.
+ */
 export function songEvents(slots: ChordSlot[], key: string, mode: KeyMode, bpm: number, click = false): { events: ScheduledEvent[]; length: number } {
   const beat = 60 / bpm;
   const events: ScheduledEvent[] = [];
@@ -41,15 +52,15 @@ export function songEvents(slots: ChordSlot[], key: string, mode: KeyMode, bpm: 
     if (a) {
       const upper = voiceLead(a.chord, prev);
       prev = upper;
-      events.push({ time: t, midis: upper, duration: dur * 0.95, instrument: 'piano', velocity: 0.7, index: i });
-      events.push({ time: t, midis: [bassMidi(a.chord, a.bass)], duration: dur * 0.95, instrument: 'bass', velocity: 0.85, index: i });
+      let low = bassMidi(a.chord, a.bass);
+      while (low >= 48) low -= 12;
+      events.push({ time: t, midis: [low, low + 12], duration: dur * 0.98, instrument: 'piano', velocity: 0.7, index: i });
+      for (let k = 0; k < slot.beats; k++)
+        events.push({ time: t + k * beat, midis: upper, duration: beat * 0.9, instrument: 'piano', velocity: k === 0 ? 0.62 : 0.45 });
     } else events.push({ time: t, midis: [], duration: 0, index: i });
     t += dur;
   });
-  if (click) {
-    const beats = Math.round(t / beat);
-    for (let b = 0; b < beats; b++) events.push({ time: b * beat, midis: [], duration: 0.04, instrument: b % 4 === 0 ? 'click-accent' : 'click', velocity: 0.6 });
-  }
+  if (click) events.push(...clickEvents(t, beat));
   return { events, length: t };
 }
 
@@ -198,39 +209,42 @@ export function capoOptions(bars: string[][], maxCapo = 7): { capo: number; open
 }
 
 /**
- * 통기타 스트로크 반주. 한 박을 8분음표 둘로 나누어 "다운, 다운 업, 업 다운 업" 패턴으로 친다.
+ * 통기타 스트로크 반주. 4박을 8분음표 8칸으로 나누어 "다운, 다운 업, 업 다운 업" 패턴으로 친다.
+ * 패턴은 코드가 바뀌어도 4박 단위로 이어지므로 빠르기가 흔들리지 않는다. 코드가 바뀌는 칸은 항상 다운으로 친다.
  * 다운은 낮은 줄부터, 업은 높은 줄부터 소리가 나도록 음 순서를 바꾼다.
  */
 export function strumEvents(slots: ChordSlot[], key: string, mode: KeyMode, bpm: number, click = false): { events: ScheduledEvent[]; length: number } {
   const beat = 60 / bpm;
   const eighth = beat / 2;
-  // 4박 기준 8분음표 8칸 가운데 치는 칸과 방향
-  const PATTERN: [number, 'D' | 'U'][] = [[0, 'D'], [2, 'D'], [3, 'U'], [5, 'U'], [6, 'D'], [7, 'U']];
+  const PATTERN = new Map<number, 'D' | 'U'>([[0, 'D'], [2, 'D'], [3, 'U'], [5, 'U'], [6, 'D'], [7, 'U']]);
   const events: ScheduledEvent[] = [];
-  let t = 0;
+  let cell = 0;
   let prev: number[] | null = null;
   slots.forEach((slot, i) => {
     const a = analyzeChordInKey(slot.symbol, key, mode);
     const cells = Math.round(slot.beats * 2);
-    if (a) {
-      const upper = voiceLead(a.chord, prev, { floor: 52, maxNotes: 4 });
-      prev = upper;
-      const low = bassMidi(a.chord, a.bass);
-      const notes = [low, ...upper.filter((m) => m > low)];
-      // 코드 길이에 맞춰 패턴 앞부분만 쓴다. 2박이면 다운, 다운 업이다.
-      const hits = PATTERN.filter(([c]) => c < cells);
-      hits.forEach(([c, dir], h) => {
-        const next = hits[h + 1]?.[0] ?? cells;
-        const midis = dir === 'D' ? notes : [...notes].reverse().slice(0, 4);
-        events.push({ time: t + c * eighth, midis, duration: (next - c) * eighth * 0.98, instrument: 'guitar-acoustic', velocity: dir === 'D' ? 0.8 : 0.55, index: h === 0 ? i : undefined });
-      });
-      if (!hits.length) events.push({ time: t, midis: [], duration: 0, index: i });
-    } else events.push({ time: t, midis: [], duration: 0, index: i });
-    t += slot.beats * beat;
+    if (!a) {
+      events.push({ time: cell * eighth, midis: [], duration: 0, index: i });
+      cell += cells;
+      return;
+    }
+    const upper = voiceLead(a.chord, prev, { floor: 52, maxNotes: 4 });
+    prev = upper;
+    const low = bassMidi(a.chord, a.bass);
+    const notes = [low, ...upper.filter((m) => m > low)];
+    const hits: [number, 'D' | 'U'][] = [];
+    for (let c = cell; c < cell + cells; c++) {
+      const dir = c === cell ? 'D' : PATTERN.get(c % 8);
+      if (dir) hits.push([c, dir]);
+    }
+    hits.forEach(([c, dir], h) => {
+      const next = hits[h + 1]?.[0] ?? cell + cells;
+      const midis = dir === 'D' ? notes : [...notes].reverse().slice(0, 4);
+      events.push({ time: c * eighth, midis, duration: (next - c) * eighth * 0.98, instrument: 'guitar-acoustic', velocity: dir === 'D' ? 0.8 : 0.55, index: h === 0 ? i : undefined });
+    });
+    cell += cells;
   });
-  if (click) {
-    const beats = Math.round(t / beat);
-    for (let b = 0; b < beats; b++) events.push({ time: b * beat, midis: [], duration: 0.04, instrument: b % 4 === 0 ? 'click-accent' : 'click', velocity: 0.6 });
-  }
-  return { events, length: t };
+  const length = cell * eighth;
+  if (click) events.push(...clickEvents(length, beat));
+  return { events, length };
 }
