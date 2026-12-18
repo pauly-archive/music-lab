@@ -21,6 +21,7 @@ const LearnIndexPage = lazy(() => import('@/features/learning/LearnIndexPage'));
 const LessonPage = lazy(() => import('@/features/learning/LessonPage'));
 const MyLearningPage = lazy(() => import('@/features/my/MyLearningPage'));
 const LoginPage = lazy(() => import('@/features/my/LoginPage'));
+const RhythmTrainingPage = lazy(() => import('@/features/rhythm/RhythmTrainingPage'));
 const PlannedPage = lazy(() => import('@/features/planned/PlannedPage'));
 const NotFoundPage = lazy(() => import('@/features/planned/NotFoundPage'));
 
@@ -54,7 +55,7 @@ export function App() {
           <Route path="explore/circle-of-fifths" element={<CircleOfFifthsPage />} />
           <Route path="practice/ear-training" element={<EarTrainingPage />} />
           <Route path="practice/quiz" element={<QuizPage />} />
-          <Route path="practice/rhythm" element={<PlannedPage />} />
+          <Route path="practice/rhythm" element={<RhythmTrainingPage />} />
           <Route path="lab/progression" element={<ProgressionLabPage />} />
           <Route path="lab/metronome" element={<MetronomePage />} />
           <Route path="lab/composition" element={<PlannedPage />} />

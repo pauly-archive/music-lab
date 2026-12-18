@@ -63,6 +63,8 @@ export interface ScheduledEvent {
 
 export interface LoopHandle {
   stop(): void;
+  /** 패턴의 0초가 오디오 시계로 몇 초인지 (따라 치기 채점에 쓴다) */
+  start?: number;
 }
 
 interface Voice {
@@ -755,6 +757,7 @@ class AudioEngine {
     const interval = setInterval(tick, 25);
     let endTimer: ReturnType<typeof setTimeout> | null = null;
     const handle = {
+      start: base,
       stop: () => {
         if (stopped) return;
         stopped = true;

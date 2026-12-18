@@ -36,6 +36,10 @@ const CATEGORY_LABEL: Record<string, string> = {
   'quiz:interval': '퀴즈: 음정 이름',
   'quiz:key-signature': '퀴즈: 조표',
   'quiz:diatonic': '퀴즈: 다이어토닉',
+  rhythm: '리듬: 받아쓰기',
+  'rhythm-tap': '리듬: 따라 치기',
+  'rhythm-meter': '리듬: 박자표 맞히기',
+  'rhythm-swing': '리듬: 스윙 구별',
 };
 
 function categoryLabel(c: string): string {

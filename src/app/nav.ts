@@ -48,7 +48,7 @@ export const NAV: NavGroup[] = [
     items: [
       { path: '/practice/ear-training', label: '청음 훈련', status: 'ready' },
       { path: '/practice/quiz', label: '이론 퀴즈', status: 'ready' },
-      { path: '/practice/rhythm', label: '리듬 훈련', status: 'planned' },
+      { path: '/practice/rhythm', label: '리듬 훈련', status: 'ready' },
     ],
   },
   {
@@ -101,11 +101,6 @@ export const NAV: NavGroup[] = [
 ];
 
 export const PLANNED_INFO: Record<string, { title: string; phase: string; items: string[] }> = {
-  '/practice/rhythm': {
-    title: '리듬 훈련',
-    phase: 'Phase 4 (실전 음악 도구)',
-    items: ['리듬 패턴 듣고 맞히기', '박자표별 강박, 약박 연습', '셋잇단음표, 싱코페이션, 스윙 연습'],
-  },
   '/lab/composition': {
     title: '작곡 실험실',
     phase: 'Phase 4 (실전 음악 도구)',
