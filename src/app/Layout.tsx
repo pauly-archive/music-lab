@@ -243,9 +243,14 @@ export function Layout() {
               CC BY 3.0
             </a>
             ) 샘플이며, 드럼과 메트로놈은 브라우저에서 만든 합성음입니다.</span>
-          <a className="link" href="https://github.com/pauly-archive/music-lab" target="_blank" rel="noreferrer">
-            GitHub
-          </a>
+          <span className="flex gap-3">
+            <a className="link" href={`${import.meta.env.BASE_URL}privacy.html`}>
+              개인정보처리방침
+            </a>
+            <a className="link" href="https://github.com/pauly-archive/music-lab" target="_blank" rel="noreferrer">
+              GitHub
+            </a>
+          </span>
         </div>
       </footer>
     </div>
