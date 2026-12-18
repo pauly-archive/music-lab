@@ -19,7 +19,23 @@ interface SampledPiano {
   stop(): void;
 }
 
-export type Instrument = 'piano' | 'guitar' | 'guitar-mute' | 'guitar-acoustic' | 'bass' | 'click' | 'click-accent' | 'kick' | 'snare' | 'hat';
+export type Instrument =
+  | 'piano'
+  | 'guitar'
+  | 'guitar-mute'
+  | 'guitar-acoustic'
+  | 'bass'
+  | 'click'
+  | 'click-accent'
+  | 'kick'
+  | 'snare'
+  | 'hat'
+  | 'hat-open'
+  | 'tom-high'
+  | 'tom-mid'
+  | 'tom-floor'
+  | 'crash'
+  | 'ride';
 
 /** 기타 소리 종류. 'guitar' 와 'guitar-mute' 는 지금 고른 종류의 샘플로 재생된다. */
 export type GuitarTone = 'distortion' | 'overdrive' | 'clean' | 'acoustic' | 'nylon';
@@ -561,6 +577,62 @@ class AudioEngine {
       out.gain.setValueAtTime(0.9 * velocity, start);
       out.gain.exponentialRampToValueAtTime(0.0001, start + 0.32);
       return this.finishVoice(out, nodes, [], start, start + 0.35, 0.01);
+    } else if (instrument === 'tom-high' || instrument === 'tom-mid' || instrument === 'tom-floor') {
+      // 탐: 킥처럼 음높이가 조금 떨어지는 북소리. 클수록 낮고 길게 울린다
+      const f0 = instrument === 'tom-high' ? 260 : instrument === 'tom-mid' ? 190 : 120;
+      const len = instrument === 'tom-floor' ? 0.7 : 0.5;
+      const o = ctx.createOscillator();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(f0 * 1.5, start);
+      o.frequency.exponentialRampToValueAtTime(f0, start + 0.05);
+      o.frequency.exponentialRampToValueAtTime(f0 * 0.8, start + len);
+      o.connect(out);
+      o.start(start);
+      nodes.push(o);
+      out.gain.setValueAtTime(0.75 * velocity, start);
+      out.gain.exponentialRampToValueAtTime(0.0001, start + len);
+      return this.finishVoice(out, nodes, [], start, start + len + 0.02, 0.01);
+    } else if (instrument === 'crash' || instrument === 'ride' || instrument === 'hat-open') {
+      // 심벌: 걸러 낸 잡음을 길게 울린다. 라이드는 맑은 울림을 조금 더한다
+      const src = ctx.createBufferSource();
+      src.buffer = this.getNoise();
+      src.loop = true;
+      const f = ctx.createBiquadFilter();
+      f.type = 'highpass';
+      f.frequency.value = instrument === 'crash' ? 3000 : instrument === 'ride' ? 6000 : 6500;
+      src.connect(f);
+      f.connect(out);
+      src.start(start);
+      nodes.push(src);
+      const len = instrument === 'crash' ? 2 : instrument === 'ride' ? 1.2 : 0.45;
+      const level = (instrument === 'crash' ? 0.3 : instrument === 'ride' ? 0.1 : 0.16) * velocity;
+      out.gain.setValueAtTime(level, start);
+      out.gain.exponentialRampToValueAtTime(0.0001, start + len);
+      if (instrument === 'ride') {
+        for (const [freq, g] of [
+          [620, 0.08],
+          [1480, 0.05],
+        ] as const) {
+          const o = ctx.createOscillator();
+          o.type = 'sine';
+          o.frequency.value = freq;
+          const og = ctx.createGain();
+          og.gain.setValueAtTime(g * velocity, start);
+          og.gain.exponentialRampToValueAtTime(0.0001, start + len);
+          o.connect(og);
+          og.connect(out);
+          o.start(start);
+          nodes.push(o);
+        }
+        out.gain.setValueAtTime(1, start);
+        out.gain.exponentialRampToValueAtTime(0.0001, start + len);
+        f.disconnect();
+        const ng = ctx.createGain();
+        ng.gain.value = level;
+        f.connect(ng);
+        ng.connect(out);
+      }
+      return this.finishVoice(out, nodes, [], start, start + len + 0.02, 0.01);
     } else if (instrument === 'snare' || instrument === 'hat') {
       const src = ctx.createBufferSource();
       src.buffer = this.getNoise();

@@ -16,6 +16,11 @@ export const SOURCES = {
   bassline: wp('Bassline'),
   rhythmSection: wp('Rhythm_section'),
   kit: wp('Drum_kit'),
+  snare: wp('Snare_drum'),
+  hihat: wp('Hi-hat'),
+  tom: wp('Tom-tom_drum'),
+  crash: wp('Crash_cymbal'),
+  ride: wp('Ride_cymbal'),
   bassDrum: wp('Bass_drum'),
   blast: wp('Blast_beat'),
   rudiment: wp('Drum_rudiment'),
@@ -97,6 +102,155 @@ export const KIT_PIECES: KitPiece[] = [
   { name: '탐탐', en: 'Tom-tom', how: '보통 두 개 이상을 둡니다.' },
   { name: '라이드 심벌', en: 'Ride cymbal', how: '드럼 세트에 보통 들어가는 심벌 가운데 하나입니다.' },
   { name: '크래시 심벌', en: 'Crash cymbal', how: '라이드 심벌과 함께 드럼 세트에 보통 들어가는 심벌입니다.' },
+];
+
+
+/** 드럼 세트 그림에서 고르는 부품. 오른손잡이 드러머가 앉은 자리에서 본 배치 기준 */
+export interface DrumPart {
+  id: 'crash' | 'ride' | 'hihat' | 'hihat-pedal' | 'tom-high' | 'tom-mid' | 'snare' | 'kick' | 'kick-pedal' | 'tom-floor';
+  name: string;
+  en: string;
+  /** 북, 심벌, 페달 */
+  kind: '북' | '심벌' | '페달';
+  where: string;
+  how: string;
+  sound: string;
+  role: string;
+  /** 기본 리듬 표에서 이 부품이 해당하는 줄 */
+  row?: string;
+  /** 소리 듣기에 쓰는 합성음 */
+  play: { instrument: 'kick' | 'snare' | 'hat' | 'hat-open' | 'tom-high' | 'tom-mid' | 'tom-floor' | 'crash' | 'ride'; label: string }[];
+  source: Source;
+}
+
+export const DRUM_PARTS: DrumPart[] = [
+  {
+    id: 'kick',
+    name: '베이스 드럼',
+    en: 'Bass drum, kick drum',
+    kind: '북',
+    where: '드러머 앞 바닥에 옆으로 눕혀 세워 둔 가장 큰 북입니다.',
+    how: '손으로 치지 않고 오른발로 아래의 킥 페달을 밟아서 칩니다. 그래서 킥 드럼이라고도 부릅니다.',
+    sound: '쿵 하고 울리는, 드럼 세트에서 가장 낮은 소리입니다.',
+    role: '리듬의 바닥을 받칩니다. 기본 8비트에서는 보통 1박과 3박 근처에 들어가고, 베이스 기타와 함께 곡의 무게를 만듭니다.',
+    row: '킥',
+    play: [{ instrument: 'kick', label: '듣기' }],
+    source: SOURCES.bassDrum,
+  },
+  {
+    id: 'kick-pedal',
+    name: '킥 페달',
+    en: 'Bass drum pedal',
+    kind: '페달',
+    where: '베이스 드럼 바로 앞, 오른발 아래에 있습니다.',
+    how: '발판을 밟으면 체인이나 벨트로 이어진 비터가 앞으로 넘어가 베이스 드럼의 북면을 칩니다. 비터는 끝에 둥근 머리가 달린 작은 망치입니다.',
+    sound: '페달 자체는 소리를 내지 않고, 베이스 드럼 소리를 내게 하는 장치입니다.',
+    role: '발로 치기 때문에 손이 다른 악기를 치는 동안에도 베이스 드럼을 함께 칠 수 있습니다.',
+    row: '킥',
+    play: [{ instrument: 'kick', label: '밟은 소리 듣기' }],
+    source: SOURCES.bassDrum,
+  },
+  {
+    id: 'snare',
+    name: '스네어 드럼',
+    en: 'Snare drum',
+    kind: '북',
+    where: '드러머의 두 무릎 사이, 스탠드 위에 올려 둔 얇고 납작한 북입니다.',
+    how: '두 손의 스틱으로 칩니다. 아래쪽 북면에 가는 쇠줄 다발이 붙어 있는데, 이 쇠줄을 스네어라고 부르고 악기 이름도 여기서 왔습니다.',
+    sound: '쇠줄이 함께 떨려서 착 하고 짧고 날카로운 소리가 납니다. 레버로 쇠줄을 떼면 둔탁한 북소리로 바뀝니다.',
+    role: '기본 8비트에서 2박과 4박을 칩니다. 이 강세를 백비트라고 하며, 손뼉 치는 자리와 비슷합니다.',
+    row: '스네어',
+    play: [{ instrument: 'snare', label: '듣기' }],
+    source: SOURCES.snare,
+  },
+  {
+    id: 'hihat',
+    name: '하이햇',
+    en: 'Hi-hat',
+    kind: '심벌',
+    where: '드러머 왼쪽, 스탠드에 심벌 두 장을 위아래로 마주 보게 달아 둔 악기입니다.',
+    how: '보통 오른손 스틱으로 칩니다. 왼발 하이햇 페달로 위 심벌을 내려 두 장을 닫거나 올려서 엽니다.',
+    sound: '닫고 치면 칙 하고 짧게, 열고 치면 치이 하고 길게 울립니다.',
+    role: '박을 잘게 나눠 세는 역할입니다. 기본 8비트에서는 8분음표마다, 16비트에서는 16분음표마다 칩니다. 기본 리듬 표의 하이햇 줄은 닫고 친 소리입니다.',
+    row: '하이햇',
+    play: [
+      { instrument: 'hat', label: '닫고 친 소리' },
+      { instrument: 'hat-open', label: '열고 친 소리' },
+    ],
+    source: SOURCES.hihat,
+  },
+  {
+    id: 'hihat-pedal',
+    name: '하이햇 페달',
+    en: 'Hi-hat pedal',
+    kind: '페달',
+    where: '하이햇 스탠드 맨 아래, 왼발 아래에 있습니다.',
+    how: '밟으면 위 심벌이 내려와 하이햇이 닫히고, 발을 떼면 스프링 힘으로 다시 열립니다.',
+    sound: '스틱으로 치지 않고 페달만 밟아도 두 심벌이 부딪혀 칙 하는 짧은 소리가 납니다.',
+    role: '하이햇을 열고 닫는 정도로 소리 길이를 조절합니다. 손이 다른 북을 치는 동안 발로 박을 세기도 합니다.',
+    play: [{ instrument: 'hat', label: '밟은 소리 듣기' }],
+    source: SOURCES.hihat,
+  },
+  {
+    id: 'tom-high',
+    name: '하이 탐',
+    en: 'Rack tom, high tom',
+    kind: '북',
+    where: '베이스 드럼 위 왼쪽에 달린 작은 북입니다.',
+    how: '스틱으로 칩니다.',
+    sound: '탐 가운데 가장 작아서 가장 높은 소리가 납니다.',
+    role: '탐은 구간이 바뀌기 직전에 짧게 채워 넣는 연주인 필인에 많이 씁니다. 보통 높은 탐에서 낮은 탐으로 내려가며 칩니다.',
+    play: [{ instrument: 'tom-high', label: '듣기' }],
+    source: SOURCES.tom,
+  },
+  {
+    id: 'tom-mid',
+    name: '미드 탐',
+    en: 'Rack tom, mid tom',
+    kind: '북',
+    where: '베이스 드럼 위 오른쪽에 달린, 하이 탐보다 조금 큰 북입니다.',
+    how: '스틱으로 칩니다.',
+    sound: '하이 탐보다 조금 낮은 소리가 납니다.',
+    role: '하이 탐, 플로어 탐과 함께 필인에 씁니다. 세트에 따라 탐 수는 다릅니다.',
+    play: [{ instrument: 'tom-mid', label: '듣기' }],
+    source: SOURCES.tom,
+  },
+  {
+    id: 'tom-floor',
+    name: '플로어 탐',
+    en: 'Floor tom',
+    kind: '북',
+    where: '드러머 오른쪽 바닥에 다리 세 개로 서 있는 큰 탐입니다.',
+    how: '스틱으로 칩니다.',
+    sound: '탐 가운데 가장 크고 낮으며 깊게 울립니다.',
+    role: '필인의 마지막에 자주 오고, 무거운 리듬에서 하이햇 대신 쳐서 묵직한 느낌을 내기도 합니다.',
+    play: [{ instrument: 'tom-floor', label: '듣기' }],
+    source: SOURCES.tom,
+  },
+  {
+    id: 'crash',
+    name: '크래시 심벌',
+    en: 'Crash cymbal',
+    kind: '심벌',
+    where: '드러머 왼쪽 위, 높은 스탠드에 달린 심벌입니다.',
+    how: '스틱으로 가장자리를 세게 내려칩니다.',
+    sound: '촤아 하고 크게 터진 뒤 길게 퍼지며 사라집니다.',
+    role: '강조할 때 씁니다. 후렴이 시작하는 첫 박처럼 구간이 바뀌는 순간에 베이스 드럼과 함께 치는 일이 많습니다.',
+    play: [{ instrument: 'crash', label: '듣기' }],
+    source: SOURCES.crash,
+  },
+  {
+    id: 'ride',
+    name: '라이드 심벌',
+    en: 'Ride cymbal',
+    kind: '심벌',
+    where: '드러머 오른쪽 위에 있는 크고 두꺼운 심벌입니다.',
+    how: '스틱 끝으로 위쪽 면을 일정하게 두드립니다. 가운데 볼록 솟은 부분은 벨이라고 하며, 여기를 치면 더 맑고 단단한 소리가 납니다.',
+    sound: '팅 하는 맑은 소리 뒤로 낮은 울림이 깔립니다.',
+    role: '하이햇 대신 박을 일정하게 세는 데 씁니다. 하이햇보다 넓게 울려서 후렴처럼 소리를 키우고 싶은 구간에서 자주 바꿔 칩니다.',
+    play: [{ instrument: 'ride', label: '듣기' }],
+    source: SOURCES.ride,
+  },
 ];
 
 const drum = (kick: string, snare: string, hat: string): DrumPattern => ({ kick: drumLine(kick), snare: drumLine(snare), hat: drumLine(hat) });

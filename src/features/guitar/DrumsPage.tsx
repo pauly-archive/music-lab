@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { PageHeader, Section, Segmented, Tag, TagList, cn } from '@/components/ui';
-import { DRUM_GROOVES, KIT_PIECES, RUDIMENTS, SOURCES } from '@/content/rhythm-section';
+import { DRUM_GROOVES, DRUM_PARTS, RUDIMENTS, SOURCES, type DrumPart } from '@/content/rhythm-section';
+import { DRUM_NUMBER, DrumKit } from '@/components/drums/DrumKit';
 import type { DrumPattern } from '@/engine/theory/riff';
 import { drumEvents, rudimentEvents } from '@/engine/theory/rhythmSection';
 import { usePlayer } from '@/hooks/useAudio';
@@ -13,28 +14,88 @@ const ROWS: { id: Row; label: string }[] = [
   { id: 'kick', label: '킥' },
 ];
 
+const PART_NAMES = Object.fromEntries(DRUM_PARTS.map((p) => [p.id, p.name])) as Record<DrumPart['id'], string>;
+const ORDERED = [...DRUM_PARTS].sort((a, b) => DRUM_NUMBER[a.id] - DRUM_NUMBER[b.id]);
+
 export default function DrumsPage() {
   return (
     <div>
       <PageHeader title="드럼 기초" desc="드럼 세트의 구성과 기본 리듬, 손 연습인 루디먼트를 듣고 직접 바꿔 봅니다." />
+      <KitSection />
       <GrooveSection />
-      <Section title="드럼 세트 구성">
-        <p className="muted mb-2 max-w-3xl text-sm">드럼 세트는 정해진 표준이 없지만, 보통 아래 악기들로 이루어집니다.</p>
-        <table className="table-ml w-full text-sm">
-          <tbody>
-            {KIT_PIECES.map((k) => (
-              <tr key={k.name}>
-                <td className="w-32 font-medium whitespace-nowrap">{k.name}</td>
-                <td className="faint w-44 text-xs">{k.en}</td>
-                <td className="muted">{k.how}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        <Sources items={[SOURCES.kit, SOURCES.bassDrum]} />
-      </Section>
       <RudimentSection />
     </div>
+  );
+}
+
+/** 드럼 세트 그림과 부품 설명. 번호나 그림을 누르면 그 부품의 설명이 펼쳐진다 */
+function KitSection() {
+  const player = usePlayer();
+  const [sel, setSel] = useState<DrumPart['id']>('kick');
+  const hear = (instrument: DrumPart['play'][number]['instrument']) =>
+    void player.run([{ time: 0, midis: [], duration: 2, instrument, velocity: 0.9, index: 0 }]);
+  const pick = (id: DrumPart['id']) => {
+    setSel(id);
+    const p = DRUM_PARTS.find((x) => x.id === id);
+    if (p) hear(p.play[0].instrument);
+  };
+  return (
+    <Section title="드럼 세트 둘러보기">
+      <p className="muted mb-3 max-w-3xl text-sm">
+        드럼 세트는 크게 북, 심벌, 페달 세 가지로 이루어집니다. 그림의 번호나 부품 목록을 누르면 그 부품이 무엇이고 어떻게 치는지 설명이 펼쳐지고 소리가 납니다. 그림은 오른손잡이 드러머가 의자에 앉아 앞을 본 배치이며, 실제 세트는 사람마다 배치와 탐 수가 다릅니다.
+      </p>
+      <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
+        <ol className="order-2 space-y-1 md:order-1">
+          {ORDERED.map((p) => {
+            const open = p.id === sel;
+            return (
+              <li key={p.id} className={cn('rounded border', open ? 'border-[var(--accent)]' : 'border-[var(--border)]')}>
+                <button type="button" className="flex w-full items-center gap-2 px-3 py-2 text-left" aria-expanded={open} onClick={() => pick(p.id)}>
+                  <span className={cn('inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-xs font-semibold', open ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-fg)]' : 'border-[var(--border-strong)]')}>
+                    {DRUM_NUMBER[p.id]}
+                  </span>
+                  <span className="font-medium">{p.name}</span>
+                  <Tag>{p.kind}</Tag>
+                  {p.row ? <span className="faint ml-auto text-xs">리듬 표의 {p.row} 줄</span> : null}
+                </button>
+                {open ? (
+                  <div className="space-y-2 px-3 pb-3 text-sm leading-6">
+                    <p className="faint text-xs">{p.en}</p>
+                    <dl className="space-y-1.5">
+                      {(
+                        [
+                          ['어디에 있나', p.where],
+                          ['어떻게 치나', p.how],
+                          ['어떤 소리', p.sound],
+                          ['어디에 쓰나', p.role],
+                        ] as const
+                      ).map(([k, v]) => (
+                        <div key={k} className="grid grid-cols-[5.5rem_1fr] gap-2">
+                          <dt className="muted">{k}</dt>
+                          <dd>{v}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                    <div className="flex flex-wrap gap-2">
+                      {p.play.map((x) => (
+                        <button key={x.label} type="button" className="btn btn-sm" onClick={() => hear(x.instrument)}>
+                          {x.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                ) : null}
+              </li>
+            );
+          })}
+        </ol>
+        <div className="order-1 md:order-2 md:sticky md:top-4 md:self-start">
+          <DrumKit selected={sel} onPick={pick} names={PART_NAMES} />
+          <p className="faint mt-1 text-xs">드럼 소리는 브라우저에서 만든 합성음이라 실제 드럼과 다르게 들립니다.</p>
+        </div>
+      </div>
+      <Sources items={[...new Set(DRUM_PARTS.map((p) => p.source))]} />
+    </Section>
   );
 }
 
@@ -133,7 +194,7 @@ function GrooveSection() {
           </tbody>
         </table>
       </div>
-      <p className="faint mt-1 text-xs">한 칸은 16분음표이고 숫자는 박입니다. 칸을 눌러 켜고 끌 수 있습니다. 드럼 소리는 브라우저에서 만든 합성음입니다.</p>
+      <p className="faint mt-1 text-xs">한 칸은 16분음표이고 숫자는 박입니다. 칸을 눌러 켜고 끌 수 있습니다. 하이햇은 닫은 하이햇을 스틱으로 친 소리, 스네어는 스네어 드럼, 킥은 페달로 친 베이스 드럼이며 위 그림에서 각각 2번, 4번, 7번입니다. 드럼 소리는 브라우저에서 만든 합성음입니다.</p>
       {groove.source ? <Sources items={[groove.source]} note="리듬 패턴은 이 사이트에서 만든 연습용 예제입니다." /> : null}
     </Section>
   );

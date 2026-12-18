@@ -156,7 +156,7 @@ describe('콘텐츠 문장', () => {
   };
   it('레슨, 메탈과 기타, 코드, 음계, 음정 설명에 조각 문장이 없다', () => {
     const texts: string[] = [];
-    collect([LESSONS, TECHNIQUES, GENRES, ARTISTS, GEAR, CHORD_TYPES, SCALE_TYPES, INTERVAL_NOTES, RHYTHM.BASS_TUNINGS, RHYTHM.BASS_TECHNIQUES, RHYTHM.BASS_PATTERNS, RHYTHM.KIT_PIECES, RHYTHM.DRUM_GROOVES, RHYTHM.RUDIMENTS], texts);
+    collect([LESSONS, TECHNIQUES, GENRES, ARTISTS, GEAR, CHORD_TYPES, SCALE_TYPES, INTERVAL_NOTES, RHYTHM.BASS_TUNINGS, RHYTHM.BASS_TECHNIQUES, RHYTHM.BASS_PATTERNS, RHYTHM.KIT_PIECES, RHYTHM.DRUM_PARTS, RHYTHM.DRUM_GROOVES, RHYTHM.RUDIMENTS], texts);
     const bad: string[] = [];
     for (const text of texts) {
       if (!/[가-힣]/.test(text)) continue;
