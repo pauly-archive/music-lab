@@ -242,7 +242,15 @@ export function Layout() {
             <a className="link" href="https://creativecommons.org/licenses/by/3.0/us/" target="_blank" rel="noreferrer noopener">
               CC BY 3.0
             </a>
-            ) 샘플이며, 드럼과 메트로놈은 브라우저에서 만든 합성음입니다.</span>
+            ) 샘플이며, 드럼과 메트로놈은 브라우저에서 만든 합성음입니다.
+            <span className="mt-1 block">
+              틀린 코드, 잘못된 설명, 동작 오류 같은 오류 제보는 언제든 환영합니다.{' '}
+              <a className="link" href="https://github.com/pauly-archive/music-lab/issues" target="_blank" rel="noreferrer noopener">
+                GitHub 이슈
+              </a>
+              에 남겨 주세요.
+            </span>
+          </span>
           <span className="flex gap-3">
             <a className="link" href={`${import.meta.env.BASE_URL}privacy.html`}>
               개인정보처리방침
