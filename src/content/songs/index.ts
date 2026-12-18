@@ -11,10 +11,11 @@ import { JANNABI } from './jannabi';
 import { DAY6 } from './day6';
 import { NERDCONNECTION } from './nerdconnection';
 import { YOUNHA } from './younha';
+import { BACKNUMBER, OFFICIALHIGE, SPITZ } from './japan';
 import { BEAT_SOURCES, SECTION_BEATS } from './beats';
 import { chordU } from './sources';
 
-export const ARTISTS: Artist[] = [HANRORO, SILICAGEL, WAVETOEARTH, CHOIYUREE, JANNABI, DAY6, NERDCONNECTION, YOUNHA];
+export const ARTISTS: Artist[] = [HANRORO, SILICAGEL, WAVETOEARTH, CHOIYUREE, JANNABI, DAY6, NERDCONNECTION, YOUNHA, OFFICIALHIGE, SPITZ, BACKNUMBER];
 
 // 코드 길이와 그 출처를 곡 데이터에 붙인다
 for (const artist of ARTISTS) {

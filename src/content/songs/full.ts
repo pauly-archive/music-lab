@@ -6,6 +6,7 @@
  * 채보의 한 줄을 한 마디로 재생하며, 코드 하나를 한 마디로 적은 채보는 코드마다 한 마디로 나누었다.
  */
 import { HANRORO_MORE_FULL } from './hanroro-more';
+import { JAPAN_FULL } from './japan';
 
 export interface FullPart {
   name: string;
@@ -23,6 +24,7 @@ export interface FullSong {
 
 export const FULL_SONGS: Record<string, FullSong> = {
   ...HANRORO_MORE_FULL,
+  ...JAPAN_FULL,
   'ipchun': {
     votes: 6,
     parts: [
