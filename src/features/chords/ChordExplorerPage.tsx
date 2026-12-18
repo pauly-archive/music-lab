@@ -27,7 +27,7 @@ import { VOICING_INFO, availableVoicings, inversionName, voiceChord, type Voicin
 import { PITCH_CLASSES, fmt, midiOf, spellChroma } from '@/engine/theory/notes';
 import { fmtToken } from '@/engine/theory/intervals';
 import { TUNING_MAP } from '@/engine/theory/guitar';
-import type { ScheduledEvent } from '@/engine/audio/engine';
+import type { Instrument, ScheduledEvent } from '@/engine/audio/engine';
 import { simultaneous, usePlayer } from '@/hooks/useAudio';
 import { useSettings } from '@/store/settings';
 import { LESSON_MAP } from '@/content/lessons';
@@ -39,13 +39,27 @@ const LADDERS: Record<string, { label: string; ids: string[] }> = {
   minor: { label: '단화음 확장', ids: ['m', 'm7', 'm9', 'm11', 'm13'] },
 };
 
-function arpeggio(pitches: string[], gap = 0.16): ScheduledEvent[] {
+function arpeggio(pitches: string[], gap = 0.16, instrument: Instrument = 'piano'): ScheduledEvent[] {
   return pitches.map((p, i) => ({
     time: i * gap,
     midis: [midiOf(p)],
     duration: (pitches.length - i) * gap + 1.1,
+    instrument,
     index: i,
   }));
+}
+
+/** 기타 소리일 때는 낮은 음부터 조금씩 늦게 울려 줄을 긁는 느낌을 낸다 */
+function chordEvents(pitches: (string | number)[], duration: number, instrument: Instrument): ScheduledEvent[] {
+  if (instrument === 'piano') return simultaneous(pitches, duration);
+  const midis = pitches.map((p) => (typeof p === 'number' ? p : midiOf(p))).sort((a, b) => a - b);
+  return midis.map((m, i) => ({ time: i * 0.03, midis: [m], duration: duration - i * 0.03, instrument, index: 0 }));
+}
+
+/** 비교 듣기처럼 이미 만든 이벤트의 악기를 바꾼다 */
+function withInstrument(events: ScheduledEvent[], instrument: Instrument): ScheduledEvent[] {
+  if (instrument === 'piano') return events;
+  return events.flatMap((e) => chordEvents(e.midis, e.duration, instrument).map((x) => ({ ...x, time: e.time + x.time, index: e.index })));
 }
 
 
@@ -65,6 +79,8 @@ export default function ChordExplorerPage() {
   const { toggleFavorite, favorites } = useProgress();
   const player = usePlayer();
   const [view, setView] = useState<'piano' | 'guitar' | 'both'>('piano');
+  // 기타 지판만 볼 때는 기타 소리로 들려준다. 화음 구성음이 잘 들리도록 일그러짐 없는 어쿠스틱 기타를 쓴다
+  const instrument: Instrument = view === 'guitar' ? 'guitar-acoustic' : 'piano';
   const [symbolInput, setSymbolInput] = useState('');
   const [inputError, setInputError] = useState('');
 
@@ -200,10 +216,10 @@ export default function ChordExplorerPage() {
         </div>
 
         <div className="mt-4 flex flex-wrap items-center gap-2">
-          <button className="btn btn-primary" onClick={() => player.run(simultaneous(pitches, 2.2))}>
+          <button className="btn btn-primary" onClick={() => player.run(chordEvents(pitches, 2.2, instrument))}>
             화음 듣기
           </button>
-          <button className="btn" onClick={() => player.run(arpeggio(pitches))}>
+          <button className="btn" onClick={() => player.run(arpeggio(pitches, 0.16, instrument))}>
             아르페지오
           </button>
           {player.playing ? (
@@ -311,7 +327,7 @@ export default function ChordExplorerPage() {
       <Section title="구성음">
         <ToneList
           items={chord.tones.map((t) => ({ name: t.pitch, role: t.role, sub: fmtToken(t.token) }))}
-          onPlay={(n) => player.run(simultaneous([n], 1.2))}
+          onPlay={(n) => player.run(chordEvents([n], 1.2, instrument))}
         />
         <div className="mt-3">
           <KV
@@ -386,7 +402,7 @@ export default function ChordExplorerPage() {
             onChange={setCompareId}
             options={compareIds.map((id) => ({ value: id, label: chordSymbol(buildChord(root, CHORD_TYPE_MAP[id])) }))}
           />
-          <CompareView a={cmp} b={chord} onPlay={(p) => player.run(p)} />
+          <CompareView a={cmp} b={chord} onPlay={(p) => player.run(withInstrument(p, instrument))} />
         </Section>
       ) : null}
 

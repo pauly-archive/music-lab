@@ -39,7 +39,7 @@ export function ChordDiagram({ shape }: { shape: ChordShape }) {
   const strum = () =>
     void audio.unlock().then((ok) => {
       if (!ok) return;
-      shapeMidis(shape).forEach((m, i) => audio.play([m], { at: i * 0.03, duration: 1.6, instrument: 'piano' }));
+      shapeMidis(shape).forEach((m, i) => audio.play([m], { at: i * 0.03, duration: 1.6, instrument: 'guitar-acoustic' }));
     });
   return (
     <button type="button" onClick={strum} className="rounded border border-[var(--border)] p-1 text-center hover:border-[var(--border-strong)]" title="눌러서 듣기">
