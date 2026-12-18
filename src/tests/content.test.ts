@@ -126,3 +126,15 @@ describe('내부 링크', () => {
     expect(bad).toEqual([]);
   });
 });
+
+describe('용어 사전 문장', () => {
+  // 명사로 끊고 마침표를 찍은 조각 문장을 막는다. 모든 문장은 서술어로 끝나야 한다.
+  it('정의, 설명, 용어 차이는 모두 완결된 문장이다', () => {
+    const bad: string[] = [];
+    for (const t of TERMS)
+      for (const text of [t.short, t.body, t.usage])
+        for (const sentence of (text ?? '').split(/(?<=\.)\s+/).filter(Boolean))
+          if (!/[다요]\.$/.test(sentence.trim())) bad.push(`${t.id}: ${sentence}`);
+    expect(bad).toEqual([]);
+  });
+});
