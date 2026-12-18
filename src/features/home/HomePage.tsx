@@ -79,17 +79,17 @@ export default function HomePage() {
       </section>
 
       <section>
-        <h2 className="h2">도구</h2>
-        <div className="mt-3 grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
+        <h2 className="h2">메뉴</h2>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {NAV.filter((g) => g.id !== 'my').map((g) => (
-            <div key={g.id}>
-              <h3 className="faint mb-1 text-xs font-medium">{g.label}</h3>
-              <ul className="space-y-0.5 text-sm">
+            <div key={g.id} className="rounded-md border border-[var(--border)] p-4">
+              <h3 className="font-medium">{g.label}</h3>
+              <p className="muted mt-0.5 text-sm">{g.desc}</p>
+              <ul className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-sm">
                 {g.items.map((i) => (
                   <li key={i.path}>
-                    <Link to={i.path} className={i.status === 'planned' ? 'faint' : 'hover:text-[var(--accent)]'}>
+                    <Link to={i.path} className="link">
                       {i.label}
-                      {i.status === 'planned' ? ' (예정)' : ''}
                     </Link>
                   </li>
                 ))}

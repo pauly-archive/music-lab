@@ -38,7 +38,7 @@ function useAudioSettings() {
 }
 
 function isGroupActive(g: NavGroup, path: string) {
-  return g.items.some((i) => path === i.path || path.startsWith(i.path + '/')) || path.startsWith(`/${g.id}`);
+  return g.items.some((i) => path === i.path || path.startsWith(i.path + '/'));
 }
 
 function DesktopNav() {
