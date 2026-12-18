@@ -57,7 +57,10 @@ export function usePlayer() {
       setPlaying(true);
       handle.current = audio.sequence(
         events,
-        (e) => setStep(e.index ?? null),
+        (e) => {
+          // index 가 없는 이벤트(반주 드럼, 클릭)는 화면의 재생 위치를 바꾸지 않는다.
+          if (e.index !== undefined) setStep(e.index);
+        },
         () => {
           handle.current = null;
           setPlaying(false);
@@ -74,7 +77,10 @@ export function usePlayer() {
     if (!(await audio.unlock())) return;
     if (!(await ready(events))) return;
     setPlaying(true);
-    handle.current = audio.loop(events, lengthSec, (e) => setStep(e.index ?? null));
+    handle.current = audio.loop(events, lengthSec, (e) => {
+          // index 가 없는 이벤트(반주 드럼, 클릭)는 화면의 재생 위치를 바꾸지 않는다.
+          if (e.index !== undefined) setStep(e.index);
+        });
   }, [ready]);
 
   return { playing, step, loading, run, loop, stop };

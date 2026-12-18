@@ -30,6 +30,8 @@ const ArtistsPage = lazy(() => import('@/features/metal/ArtistsPage'));
 const GuitarBasicsPage = lazy(() => import('@/features/guitar/GuitarBasicsPage'));
 const TechniquesPage = lazy(() => import('@/features/guitar/TechniquesPage'));
 const GearPage = lazy(() => import('@/features/guitar/GearPage'));
+const BassPage = lazy(() => import('@/features/guitar/BassPage'));
+const DrumsPage = lazy(() => import('@/features/guitar/DrumsPage'));
 const RiffLabPage = lazy(() => import('@/features/riff-lab/RiffLabPage'));
 const EnsemblePage = lazy(() => import('@/features/metal/EnsemblePage'));
 const HistoryPage = lazy(() => import('@/features/metal/HistoryPage'));
@@ -71,6 +73,8 @@ export function App() {
           <Route path="metal/techniques" element={<TechniquesPage />} />
           <Route path="metal/techniques/:techId" element={<TechniquesPage />} />
           <Route path="metal/gear" element={<GearPage />} />
+          <Route path="metal/bass" element={<BassPage />} />
+          <Route path="metal/drums" element={<DrumsPage />} />
           <Route path="metal/riff-lab" element={<RiffLabPage />} />
           <Route path="metal/ensemble" element={<EnsemblePage />} />
           <Route path="metal/history" element={<HistoryPage />} />

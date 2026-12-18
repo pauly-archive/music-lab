@@ -79,6 +79,8 @@ export const NAV: NavGroup[] = [
       { path: '/metal/guitar', label: '기타 기초', status: 'ready' },
       { path: '/metal/techniques', label: '기타 연주 기법', status: 'ready' },
       { path: '/metal/gear', label: '기타 장비', status: 'ready' },
+      { path: '/metal/bass', label: '베이스 기초', status: 'ready' },
+      { path: '/metal/drums', label: '드럼 기초', status: 'ready' },
       { path: '/metal/riff-lab', label: '리프 실험실', status: 'ready' },
       { path: '/metal/ensemble', label: '밴드와 합주', status: 'ready' },
       { path: '/metal/history', label: '음악 역사', status: 'ready' },
