@@ -212,3 +212,20 @@ describe('곡 설명 문장', () => {
     expect(bad).toEqual([]);
   });
 });
+
+describe('전곡 모드', () => {
+  it('모든 곡에 채보 순서를 따른 전곡 데이터가 있고 코드는 모두 읽힌다', async () => {
+    const { FULL_SONGS } = await import('@/content/songs/full');
+    const { parseChordSymbol } = await import('@/engine/theory/chords/parse');
+    const NAMES = /^(전주|\d절|후렴 직전|후렴|브리지|간주|기타 솔로|후주|처음부터 끝까지)$/;
+    for (const s of ALL_SONGS) {
+      const full = FULL_SONGS[s.id];
+      expect(full, s.id).toBeDefined();
+      for (const p of full.parts) {
+        expect(p.name, s.id).toMatch(NAMES);
+        for (const bar of p.bars) for (const c of bar) expect(parseChordSymbol(c), `${s.id} ${c}`).not.toBeNull();
+      }
+    }
+    expect(Object.keys(FULL_SONGS).sort()).toEqual(ALL_SONGS.map((s) => s.id).sort());
+  });
+});

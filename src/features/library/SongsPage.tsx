@@ -14,7 +14,9 @@ import { fmt } from '@/engine/theory/notes';
 import { analyzeChordInKey, nashvilleOf, voiceLead } from '@/engine/theory/progression';
 import { capoOptions, capoShape, flattenBars, plainLabel, songEvents, songQuestion, strumEvents, transposeBars, transposeKey } from '@/engine/theory/song';
 import { ARTISTS, SONG_MAP } from '@/content/songs';
+import { FULL_SONGS } from '@/content/songs/full';
 import type { Song } from '@/content/songs/types';
+import type { ScheduledEvent } from '@/engine/audio/engine';
 import { playNotes, usePlayer } from '@/hooks/useAudio';
 import { useProgress } from '@/store/progress';
 import { Sources } from '@/features/metal/common';
@@ -100,10 +102,20 @@ function SongList() {
         </Section>
       ))}
       <Note>
-        코드 진행만 학습용으로 분석합니다. 가사는 위치를 찾을 수 있도록 구간 첫머리나 코드마다 부르는 낱말 하나만 세 글자까지 적었습니다. 코드는 사용자 채보 자료를 옮긴 것이라 공식 악보와 다를 수 있으며, 곡마다 출처와 채보의 투표 수를 적었습니다. 템포는 대부분 Spotify 자동 분석 값이라 실제 박의 두 배나 절반으로 잡혔을 수 있습니다. 원곡은 공식 음원으로 들어 주세요.
+        코드 진행만 학습용으로 분석합니다. 가사는 위치를 찾을 수 있도록 구간 첫머리나 코드마다 부르는 낱말 하나만 세 글자까지 적었습니다. 코드는 사용자 채보 자료를 옮긴 것이라 공식 악보와 다를 수 있으며, 곡마다 출처와 채보의 투표 수를 적었습니다. 템포는 Spotify 자동 분석 값을 원곡 템포 반주 음원이나 다른 분석 자료와 비교해 맞췄고, 확인하지 못한 곡은 곡 정보에 그렇게 적었습니다. 곡마다 맨 아래 전곡 모드에서 채보 순서대로 곡 전체를 들을 수 있습니다. 원곡은 공식 음원으로 들어 주세요.
       </Note>
     </div>
   );
+}
+
+/** 전곡 모드에서 idx 번째 코드가 속한 구간 이름 */
+function fullPartAt(parts: { name: string; bars: string[][] }[], idx: number): string {
+  let n = 0;
+  for (const p of parts) {
+    n += p.bars.reduce((sum, b) => sum + b.length, 0);
+    if (idx < n) return p.name;
+  }
+  return '';
 }
 
 function SongDetail({ song }: { song: Song }) {
@@ -134,6 +146,25 @@ function SongDetail({ song }: { song: Song }) {
   const stop = () => {
     player.stop();
     setPlaying(null);
+  };
+
+  const full = FULL_SONGS[song.id];
+  const fullParts = (full?.parts ?? []).map((p) => ({ ...p, key: transposeKey(p.key ?? song.key, song.key, target), bars: transposeBars(p.bars, song.key, target) }));
+  /** 전곡 모드: 구간마다 반주를 만든 뒤 시간과 코드 번호를 이어 붙인다. playing 은 -1 로 둔다 */
+  const playFull = () => {
+    const make = accomp === 'guitar' ? strumEvents : songEvents;
+    const all: ScheduledEvent[] = [];
+    let offset = 0;
+    let count = 0;
+    for (const part of fullParts) {
+      const slots = flattenBars(part.bars);
+      const { events, length } = make(slots, part.key, song.mode, bpm, click, song.meter);
+      for (const e of events) all.push({ ...e, time: e.time + offset, index: e.index === undefined ? undefined : e.index + count });
+      offset += length;
+      count += slots.length;
+    }
+    setPlaying(-1);
+    void player.run(all);
   };
   const changeTarget = (k: string) => {
     stop();
@@ -405,6 +436,64 @@ function SongDetail({ song }: { song: Song }) {
       <Section title="화성 테스트">
         <SongQuiz song={song} bpm={bpm} onRecord={recordAnswer} />
       </Section>
+
+      {full ? (
+        <Section title="전곡 모드 (참고용)">
+          <p className="muted text-sm">
+            채보에 적힌 순서대로 곡 전체의 코드를 처음부터 끝까지 이어서 재생합니다. 가사는 싣지 않았습니다. 투표 {full.votes}개를 받은 Ultimate Guitar 사용자 채보를 옮긴 것이라 실제 음원의 구성, 반복 횟수, 코드 길이와 다를 수 있습니다. 위에서 고른 반주 악기, 빠르기, 조, 메트로놈 설정을 그대로 씁니다.
+          </p>
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <button type="button" className="btn btn-primary" onClick={playFull}>
+              전곡 재생
+            </button>
+            <button type="button" className="btn" onClick={stop} disabled={!player.playing}>
+              정지
+            </button>
+            {playing === -1 && active !== null ? <span className="faint text-sm">{fullPartAt(fullParts, active)} 재생 중</span> : null}
+          </div>
+          <div className="mt-3 space-y-2">
+            {(() => {
+              let n = 0;
+              return fullParts.map((part, pi) => (
+                <div key={pi} className="flex flex-wrap items-baseline gap-x-2 gap-y-1 border-t border-[var(--border)] pt-2">
+                  <span className="w-20 shrink-0 text-sm font-medium">
+                    {part.name}
+                    {part.key !== fullParts[0].key || (full.parts[pi].key && full.parts[pi].key !== song.key) ? <span className="faint block text-xs">조 {fmt(part.key)}</span> : null}
+                  </span>
+                  <div className="flex flex-1 flex-wrap gap-1">
+                    {part.bars.map((bar, b) => (
+                      <div key={b} className="flex border-l-2 border-[var(--border-strong)] pl-1">
+                        {bar.map((sym, c) => {
+                          const idx = n++;
+                          const a = analyzeChordInKey(sym, part.key, song.mode);
+                          const on = playing === -1 && active === idx;
+                          const color = a ? (a.diatonic ? FN_COLOR[a.fn ?? ''] : 'var(--role-tension)') : undefined;
+                          return (
+                            <button
+                              key={c}
+                              type="button"
+                              className={cn('min-w-11 rounded px-1.5 py-0.5 text-center text-sm', on && 'bg-[var(--playing)] text-black')}
+                              onClick={() => hear(sym, part.key)}
+                              title={a ? `${a.roman}, ${a.kind}` : undefined}
+                            >
+                              <div className="font-medium">{show(sym)}</div>
+                              {view !== 'chord' ? (
+                                <div className="text-xs" style={{ color: on ? undefined : color }}>
+                                  {view === 'plain' ? plainLabel(sym, part.key, song.mode) : view === 'roman' ? (a?.roman ?? '?') : nashvilleOf(sym, part.key)}
+                                </div>
+                              ) : null}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ));
+            })()}
+          </div>
+        </Section>
+      ) : null}
 
       <Sources items={song.sources} note="키와 템포를 어디서 확인했는지는 곡 정보에 적었습니다. 코드 진행은 사용자 채보이므로 실제 음원과 다를 수 있습니다." />
     </div>
