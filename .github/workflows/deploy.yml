@@ -20,6 +20,11 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      - name: Force push guard
+        if: github.event_name == 'push' && github.event.forced
+        run: |
+          echo "::error::강제 push가 감지되었습니다. AGENTS.md의 Git 규칙에 따라 배포하지 않습니다."
+          exit 1
       - run: npm ci
       - name: Commit messages
         run: |

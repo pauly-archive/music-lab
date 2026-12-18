@@ -100,9 +100,19 @@ CLAUDE.md 같은 도구별 파일은 이 파일을 불러오기만 하고, 규�
 
 ### 금지
 
-- `git push --force`, `git push -f`, `git push --force-with-lease`를 쓰지 않습니다.
+- `git push --force`, `git push -f`, `git push --force-with-lease`를 쓰지 않습니다. 사용자가 요청해도 이 규칙을 먼저 알리고, 규칙 자체를 바꾸기 전에는 하지 않습니다.
 - 원격 브랜치 히스토리를 덮어쓰지 않고, 원격 브랜치를 삭제하지 않습니다.
 - 이미 반영된 작업을 되돌릴 때는 `git revert`를 씁니다.
+- 이미 올라간 커밋 메시지는 고치지 않습니다. 잘못된 메시지는 다음 커밋부터 바르게 씁니다.
+
+### 강제 push를 막는 장치
+
+1. .githooks/pre-push: fast-forward가 아닌 push와 원격 브랜치 삭제를 push 전에 거부합니다. npm ci나 npm install을 하면 prepare 스크립트가 core.hooksPath를 이 폴더로 등록합니다.
+2. CI: main에 강제 push가 들어오면 검사 작업이 실패하고 배포하지 않습니다.
+3. hook을 끄거나 우회하는 옵션, 예를 들어 `--no-verify`를 push에 쓰지 않습니다.
+4. GitHub 저장소 설정의 Rulesets에서 main과 gh-pages에 강제 push 차단과 삭제 차단을 켜면 서버에서도 막힙니다. 이 설정은 저장소 관리자만 바꿀 수 있습니다.
+
+기록: 2026-12-18 사용자 요청으로 커밋 메시지 형식을 맞추기 위해 main과 gh-pages의 히스토리를 한 번 다시 썼습니다. 이 일 뒤에 위 장치를 추가했고, 이후로는 예외를 두지 않습니다.
 
 ### push 전에 할 일
 
