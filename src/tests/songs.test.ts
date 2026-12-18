@@ -155,3 +155,16 @@ describe('구간 이름', () => {
     }
   });
 });
+
+describe('가사 첫머리', () => {
+  it('구간 위치를 찾는 데 필요한 세 단어 이내만 적는다', () => {
+    let count = 0;
+    for (const song of ALL_SONGS)
+      for (const sec of song.sections)
+        if (sec.cue) {
+          count++;
+          expect(sec.cue.trim().split(/\s+/).length, `${song.id} ${sec.name}`).toBeLessThanOrEqual(3);
+        }
+    expect(count).toBeGreaterThan(0);
+  });
+});

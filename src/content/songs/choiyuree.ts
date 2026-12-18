@@ -1,7 +1,7 @@
 /**
  * 최유리 곡 분석
  * 2026년 12월 조사. 키는 채보와 SongBPM이 맞는 값을 적고, 템포는 SongBPM 값을 적었다.
- * 가사와 멜로디는 싣지 않는다.
+ * 멜로디는 싣지 않고, 가사는 구간 위치를 찾기 위한 첫머리 몇 단어만 적는다.
  */
 import type { Artist } from './types';
 import { AUTO_BPM, songBpm, ugChart, wiki } from './sources';
@@ -33,14 +33,17 @@ export const CHOIYUREE: Artist = {
       sections: [
         {
           name: '1절',
+          cue: '난 저기',
           bars: [['D'], ['D9/C'], ['G'], ['D/F#'], ['Em7'], ['Asus4']],
         },
         {
           name: '후렴 직전',
+          cue: '길을 터',
           bars: [['Gmaj7'], ['D/F#'], ['Bm7'], ['Em7'], ['A'], ['Dmaj7'], ['Gmaj7'], ['D/F#'], ['B7'], ['Em7'], ['Asus4'], ['A7']],
         },
         {
           name: '후렴',
+          cue: '아, 숲이',
           bars: [['Gmaj7'], ['F#m7'], ['Gmaj7'], ['F#m7'], ['D7'], ['Gmaj7'], ['D/F#'], ['Bm7'], ['Em7'], ['Gm6']],
         },
       ],
@@ -85,22 +88,27 @@ export const CHOIYUREE: Artist = {
         { name: '전주', bars: [['Db'], ['Gb'], ['Bbm'], ['Ab'], ['Gb']] },
         {
           name: '1절',
+          cue: '오늘도 그댄',
           bars: [['Db'], ['Gb'], ['Db'], ['Gb'], ['Db'], ['Gb'], ['Db'], ['Ab'], ['Gb']],
         },
         {
           name: '후렴 직전',
+          cue: '네가 그',
           bars: [['Fm'], ['Bbm'], ['Ebm'], ['Ab'], ['Fm'], ['Bbm'], ['Ebm'], ['Ab']],
         },
         {
           name: '후렴',
+          cue: '우리 한',
           bars: [['Db'], ['Fm'], ['Gb'], ['Ab'], ['Db'], ['Fm'], ['Gb'], ['Ab'], ['Fm'], ['Bbm'], ['Ebm'], ['Ab']],
         },
         {
           name: '2절',
+          cue: '언젠가 우리',
           bars: [['Db'], ['Gb'], ['Db'], ['Gb'], ['Db'], ['Cb'], ['Bbm'], ['Gbm'], ['Ab'], ['Fm'], ['Gb']],
         },
         {
           name: '2절 후렴 직전',
+          cue: '네가 그',
           bars: [['Fm'], ['Bbm'], ['Ebm'], ['Ab'], ['Fm'], ['Bb7'], ['Ebm'], ['Ab']],
         },
       ],

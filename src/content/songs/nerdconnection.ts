@@ -1,7 +1,7 @@
 /**
  * 너드커넥션 곡 분석
  * 2026년 12월 조사. 키는 채보와 SongBPM이 맞는 값을 적고, 템포는 SongBPM 값을 적었다.
- * 채보가 카포를 쓰면 실제로 소리 나는 높이로 옮겼다. 가사와 멜로디는 싣지 않는다.
+ * 채보가 카포를 쓰면 실제로 소리 나는 높이로 옮겼다. 멜로디는 싣지 않고, 가사는 구간 위치를 찾기 위한 첫머리 몇 단어만 적는다.
  */
 import type { Artist } from './types';
 import { AUTO_BPM, songBpm, ugChart, wiki } from './sources';
@@ -33,10 +33,12 @@ export const NERDCONNECTION: Artist = {
       sections: [
         {
           name: '1절과 후렴',
+          cue: '저 많은 별을',
           bars: [['D'], ['F#'], ['Bm'], ['Bm'], ['G'], ['Gm'], ['D'], ['D']],
         },
         {
           name: '브리지',
+          cue: '까만 밤이',
           bars: [['Bm'], ['Bm(maj7)'], ['Bm7'], ['Esus2'], ['G'], ['Gm'], ['D'], ['D']],
         },
       ],
@@ -78,11 +80,13 @@ export const NERDCONNECTION: Artist = {
         },
         {
           name: '1절',
+          cue: '날 사랑해서',
           bars: [['A'], ['C#m'], ['F#m'], ['A'], ['D'], ['E'], ['A']],
         },
-        { name: '후렴 직전', bars: [['Bm'], ['C#m'], ['D'], ['Dm']] },
+        { name: '후렴 직전', cue: '온통 너와의', bars: [['Bm'], ['C#m'], ['D'], ['Dm']] },
         {
           name: '후렴',
+          cue: '이대로 내',
           bars: [['A'], ['C#m'], ['F#m'], ['F#'], ['Bm'], ['D'], ['Dm'], ['A'], ['F#m'], ['Bm'], ['E']],
         },
       ],

@@ -1,7 +1,7 @@
 /**
  * 윤하 곡 분석
  * 2026년 12월 조사. 키는 채보와 SongBPM을 함께 적고, 다르면 그 사실을 적었다. 템포는 SongBPM 값이다.
- * 가사와 멜로디는 싣지 않는다.
+ * 멜로디는 싣지 않고, 가사는 구간 위치를 찾기 위한 첫머리 몇 단어만 적는다.
  */
 import type { Artist } from './types';
 import { AUTO_BPM, songBpm, ugChart, wiki } from './sources';
@@ -32,6 +32,7 @@ export const YOUNHA: Artist = {
       sections: [
         {
           name: '후렴 앞부분',
+          cue: '저기, 사라진',
           bars: [['A', 'C#'], ['F#m'], ['Em', 'A'], ['D']],
         },
         {

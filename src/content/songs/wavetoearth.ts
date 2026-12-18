@@ -1,7 +1,7 @@
 /**
  * wave to earth 곡 분석
  * 2026년 12월 조사. 키는 채보와 SongBPM을 함께 적고, 다르면 그 사실을 적었다. 템포는 SongBPM 값이다.
- * 가사와 멜로디는 싣지 않는다.
+ * 멜로디는 싣지 않고, 가사는 구간 위치를 찾기 위한 첫머리 몇 단어만 적는다.
  */
 import type { Artist } from './types';
 import { AUTO_BPM, songBpm, ugChart, wiki } from './sources';
@@ -38,6 +38,7 @@ export const WAVETOEARTH: Artist = {
         },
         {
           name: '1절',
+          cue: "I can't be",
           bars: [
             ['Dmaj7', 'D7'],
             ['Gmaj7', 'Gm6'],
@@ -47,10 +48,12 @@ export const WAVETOEARTH: Artist = {
         },
         {
           name: '2절',
+          cue: "I can't be",
           bars: [['Dmaj7', 'D7'], ['Gmaj7', 'Gm6'], ['Am7', 'D7sus4', 'D7'], ['Gmaj7'], ['E+', 'E7'], ['Am7', 'D7sus4'], ['Gmaj7', 'Asus4/G', 'A7/G']],
         },
         {
           name: '후렴 끝',
+          cue: "But I'll pray",
           bars: [
             ['Dmaj7', 'D7'],
             ['Gmaj7', 'Gm6'],
@@ -104,6 +107,7 @@ export const WAVETOEARTH: Artist = {
         },
         {
           name: '1절',
+          cue: '사람 사이',
           bars: [['A'], ['Aaug'], ['Dmaj7', 'Dm7', 'C#m7', 'Cm7', 'F#7b13', 'Bm9'], ['Dm']],
         },
         {
@@ -112,6 +116,7 @@ export const WAVETOEARTH: Artist = {
         },
         {
           name: '후렴',
+          cue: '나의 작은',
           bars: [
             ['A', 'Aaug'],
             ['F#m7', 'B9'],

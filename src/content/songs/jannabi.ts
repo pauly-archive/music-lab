@@ -1,7 +1,7 @@
 /**
  * 잔나비 곡 분석
  * 2026년 12월 조사. 키는 채보와 SongBPM이 맞는 값을 적고, 템포는 SongBPM 값을 적었다.
- * 채보가 카포를 쓰면 실제로 소리 나는 높이로 옮겼다. 가사와 멜로디는 싣지 않는다.
+ * 채보가 카포를 쓰면 실제로 소리 나는 높이로 옮겼다. 멜로디는 싣지 않고, 가사는 구간 위치를 찾기 위한 첫머리 몇 단어만 적는다.
  */
 import type { Artist } from './types';
 import { AUTO_BPM, songBpm, ugChart, wiki } from './sources';
@@ -34,6 +34,7 @@ export const JANNABI: Artist = {
       sections: [
         {
           name: '1절',
+          cue: '나는 읽기',
           bars: [
             ['Bb', 'Dm'],
             ['Eb', 'Bb'],
@@ -43,6 +44,7 @@ export const JANNABI: Artist = {
         },
         {
           name: '후렴',
+          cue: '그러다 밤이',
           bars: [
             ['Bb', 'Gm'],
             ['Eb', 'Bb'],
@@ -52,6 +54,7 @@ export const JANNABI: Artist = {
         },
         {
           name: '브리지',
+          cue: '피고 지는',
           bars: [['Bb', 'Gm'], ['Eb', 'F'], ['Bb', 'Gm', 'Eb'], ['F']],
         },
       ],
@@ -91,6 +94,7 @@ export const JANNABI: Artist = {
         { name: '전주', bars: [['Bb', 'Gm7', 'Cm9', 'F7']] },
         {
           name: '1절',
+          cue: '머나먼 별빛',
           bars: [
             ['Bb', 'Gm7', 'Cm7', 'F7'],
             ['Bb', 'Gm7', 'Dm7', 'Bb7'],
@@ -101,6 +105,7 @@ export const JANNABI: Artist = {
         },
         {
           name: '후렴',
+          cue: '새까만 밤하늘을',
           bars: [
             ['F7', 'Bbsus4', 'Bb'],
             ['Gm7', 'Bdim'],

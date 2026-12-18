@@ -3,7 +3,7 @@
  * - 실제 곡의 코드 진행(키, 템포, 구간별 코드)을 이론 엔진으로 분석한다
  * - 구간 재생, 조 옮기기, 로마 숫자와 내슈빌 넘버 보기, 진행 실험실로 보내기
  * - 곡 데이터로 만든 화성 테스트
- * 가사와 멜로디는 싣지 않는다. 코드 자료의 출처와 신뢰도를 함께 표시한다.
+ * 멜로디는 싣지 않고, 가사는 구간 위치를 찾기 위한 첫머리 몇 단어만 보여 준다. 코드 자료의 출처와 신뢰도를 함께 표시한다.
  */
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
@@ -100,7 +100,7 @@ function SongList() {
         </Section>
       ))}
       <Note>
-        가사와 멜로디는 싣지 않고 코드 진행만 학습용으로 분석합니다. 코드는 사용자 채보 자료를 옮긴 것이라 공식 악보와 다를 수 있으며, 곡마다 출처와 채보의 투표 수를 적었습니다. 템포는 대부분 Spotify 자동 분석 값이라 실제 박의 두 배나 절반으로 잡혔을 수 있습니다. 원곡은 공식 음원으로 들어 주세요.
+        코드 진행만 학습용으로 분석합니다. 가사는 구간이 어디인지 찾을 수 있도록 각 구간의 첫머리 몇 단어만 적었습니다. 코드는 사용자 채보 자료를 옮긴 것이라 공식 악보와 다를 수 있으며, 곡마다 출처와 채보의 투표 수를 적었습니다. 템포는 대부분 Spotify 자동 분석 값이라 실제 박의 두 배나 절반으로 잡혔을 수 있습니다. 원곡은 공식 음원으로 들어 주세요.
       </Note>
     </div>
   );
@@ -300,6 +300,7 @@ function SongDetail({ song }: { song: Song }) {
               <div key={sec.name} className="panel p-3">
                 <div className="mb-2 flex flex-wrap items-center gap-2">
                   <h3 className="font-medium">{sec.name}</h3>
+                  {sec.cue ? <span className="muted text-sm">가사 &ldquo;{sec.cue} &hellip;&rdquo;부터</span> : null}
                   {sec.key !== sections[0].key || (song.sections[i].key && song.sections[i].key !== song.key) ? (
                     <span className="faint text-xs">이 구간의 조: {fmt(sec.key)}</span>
                   ) : null}

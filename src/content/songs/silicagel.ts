@@ -1,7 +1,7 @@
 /**
  * 실리카겔 곡 분석
  * 2026년 12월 조사. 키는 채보와 SongBPM이 맞는 값을 적고, 템포는 SongBPM 값을 적었다.
- * 가사와 멜로디는 싣지 않는다.
+ * 멜로디는 싣지 않고, 가사는 구간 위치를 찾기 위한 첫머리 몇 단어만 적는다.
  */
 import type { Artist } from './types';
 import { AUTO_BPM, songBpm, ugChart, wiki } from './sources';
@@ -36,10 +36,12 @@ export const SILICAGEL: Artist = {
         },
         {
           name: '1절',
+          cue: '내가 만든',
           bars: [['Db'], ['Eb'], ['Cm'], ['Fm'], ['Bbm7'], ['Cm7'], ['Db'], ['Db']],
         },
         {
           name: '후렴',
+          cue: 'No pain, no',
           bars: [['Db'], ['Eb'], ['Cm'], ['Fm'], ['Db'], ['Bbm7'], ['Eb']],
         },
       ],

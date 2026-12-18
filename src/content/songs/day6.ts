@@ -1,7 +1,7 @@
 /**
  * DAY6 곡 분석
  * 2026년 12월 조사. 키는 채보와 SongBPM을 함께 적고, 다르면 그 사실을 적었다. 템포는 SongBPM 값이다.
- * 채보가 카포를 쓰면 실제로 소리 나는 높이로 옮겼다. 가사와 멜로디는 싣지 않는다.
+ * 채보가 카포를 쓰면 실제로 소리 나는 높이로 옮겼다. 멜로디는 싣지 않고, 가사는 구간 위치를 찾기 위한 첫머리 몇 단어만 적는다.
  */
 import type { Artist } from './types';
 import { AUTO_BPM, songBpm, ugChart, wiki } from './sources';
@@ -32,14 +32,17 @@ export const DAY6: Artist = {
       sections: [
         {
           name: '1절',
+          cue: '이제는 연락조차',
           bars: [['Eb'], ['Cm'], ['Ab'], ['Ebsus4'], ['Bb'], ['Ab', 'Bb'], ['Cm', 'Cm/Bb'], ['Ab', 'Bb'], ['Ab', 'Bb']],
         },
         {
           name: '후렴',
+          cue: 'Congratulations 넌',
           bars: [['Eb', 'Bb'], ['Cm', 'Gm'], ['Ab'], ['Eb/G'], ['Ab', 'Bb'], ['Eb'], ['Bb'], ['Cm', 'Gm'], ['Ab'], ['Eb/G'], ['Ab', 'Bb']],
         },
         {
           name: '2절',
+          cue: '어때 그 남잔',
           bars: [['Eb', 'Bbm7'], ['Ab'], ['Eb/G'], ['Cm', 'Cm/Bb'], ['Ab', 'Bb'], ['Ab', 'Bb']],
         },
       ],
@@ -85,14 +88,17 @@ export const DAY6: Artist = {
         },
         {
           name: '1절',
+          cue: '솔직히 말할게',
           bars: [['Ab'], ['Gm'], ['Fm'], ['Eb'], ['Ab'], ['Gm'], ['Fm'], ['Bb', 'Eb']],
         },
         {
           name: '후렴 직전',
+          cue: 'All about you',
           bars: [['Cb', 'Db'], ['Eb'], ['Cb', 'Db'], ['Ab', 'Bb']],
         },
         {
           name: '후렴',
+          cue: '아름다운 청춘의',
           bars: [['Gm', 'Cm'], ['Fm', 'G', 'Cm'], ['Eb'], ['Ab', 'Bb'], ['Gm', 'Cm'], ['Fm', 'G', 'Cm'], ['Bb'], ['Ab', 'Gm'], ['Fm', 'Bb', 'Ab']],
         },
       ],
