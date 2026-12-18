@@ -104,6 +104,13 @@ CLAUDE.md 같은 도구별 파일은 이 파일을 불러오기만 하고, 규�
 - 의미 있는 단위로 나누어 커밋합니다.
 - scripts/check-commits.mjs가 형식을 검사합니다. CI에서도 같은 검사를 합니다.
 
+### 작성자
+
+- 커밋 작성자(author)는 저장소 주인 계정인 pauly00입니다. 메일은 GitHub noreply 주소 `137372760+pauly00@users.noreply.github.com`을 씁니다. 그래야 GitHub 기여 기록에 잡힙니다.
+- 작업을 시작할 때 `git config user.name "pauly00"`와 `git config user.email "137372760+pauly00@users.noreply.github.com"`를 저장소 설정으로 넣습니다.
+- AI 도구가 함께 작업했다면 본문 끝에 `Co-Authored-By:` 줄로 남깁니다.
+- 2026-12-18 이전 커밋 일부는 작업 환경의 기본 설정 때문에 작성자가 Claude로 남아 있습니다. 강제 push 금지 규칙에 따라 고치지 않고 그대로 둡니다.
+
 ### 금지
 
 - `git push --force`, `git push -f`, `git push --force-with-lease`를 쓰지 않습니다. 사용자가 요청해도 이 규칙을 먼저 알리고, 규칙 자체를 바꾸기 전에는 하지 않습니다.
