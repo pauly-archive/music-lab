@@ -11,10 +11,22 @@ const AUTO = [/^Merge /, /^Revert "/];
 const [base, head = 'HEAD'] = process.argv.slice(2);
 const ZERO = /^0+$/;
 
+function isCommit(ref) {
+  try {
+    execFileSync('git', ['cat-file', '-e', `${ref}^{commit}`], { stdio: 'ignore' });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 let range;
 if (!base || ZERO.test(base)) {
   // 새 브랜치 push: 최근 커밋 하나만 검사한다.
   range = ['-1', head];
+} else if (!isCommit(base)) {
+  // 히스토리를 다시 쓴 뒤의 push처럼 base가 더 이상 없으면 head의 전체 히스토리를 검사한다.
+  range = [head];
 } else {
   range = [`${base}..${head}`];
 }
