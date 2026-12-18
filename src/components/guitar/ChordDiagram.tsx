@@ -4,7 +4,7 @@
  */
 import { midiOf } from '@/engine/theory/notes';
 import { TUNING_MAP } from '@/engine/theory/guitar';
-import { audio } from '@/engine/audio/engine';
+import { strumNotes } from '@/hooks/useAudio';
 
 export interface ChordShape {
   name: string;
@@ -36,11 +36,7 @@ export function ChordDiagram({ shape }: { shape: ChordShape }) {
   const sg = 13;
   const fg = 18;
   const maxFret = Math.max(4, ...shape.frets);
-  const strum = () =>
-    void audio.unlock().then((ok) => {
-      if (!ok) return;
-      shapeMidis(shape).forEach((m, i) => audio.play([m], { at: i * 0.03, duration: 1.6, instrument: 'guitar-acoustic' }));
-    });
+  const strum = () => void strumNotes(shapeMidis(shape));
   return (
     <button type="button" onClick={strum} className="rounded border border-[var(--border)] p-1 text-center hover:border-[var(--border-strong)]" title="눌러서 듣기">
       <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} aria-label={`${shape.name} 코드 운지`}>

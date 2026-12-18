@@ -9,10 +9,39 @@ export function useActiveNotes(): ReadonlySet<number> {
 
 const toMidi = (n: string | number) => (typeof n === 'number' ? n : midiOf(n));
 
+/**
+ * 듣기 버튼을 새로 누르면 앞의 소리가 끝나기를 기다리지 않고 바로 끊고 새 소리를 낸다.
+ * 한 번에 하나의 재생기(usePlayer)만 소리를 내고, 단발 재생(playNotes)은 앞의 단발 재생을 끊는다.
+ */
+let currentPlayer: { stop: () => void } | null = null;
+let lastShot: LoopHandle | null = null;
+let shotToken = 0;
+
+/** 앞서 울리던 단발 재생을 끊는다 */
+export function stopShot() {
+  shotToken += 1;
+  lastShot?.stop();
+  lastShot = null;
+}
+
 export async function playNotes(notes: (string | number)[], duration = 1.4, instrument: Instrument = 'piano') {
+  stopShot();
+  const my = shotToken;
   if (!(await audio.unlock())) return;
   await audio.prepare([instrument], 4000);
-  audio.play(notes.map(toMidi), { duration, instrument });
+  if (my !== shotToken) return;
+  lastShot = audio.play(notes.map(toMidi), { duration, instrument });
+}
+
+/** 여러 음을 조금씩 늦게 울리는 단발 재생. 앞의 단발 재생은 바로 끊는다 */
+export async function strumNotes(notes: (string | number)[], gap = 0.03, duration = 1.6, instrument: Instrument = 'guitar-acoustic') {
+  stopShot();
+  const my = shotToken;
+  if (!(await audio.unlock())) return;
+  await audio.prepare([instrument], 4000);
+  if (my !== shotToken) return;
+  const hs = notes.map((n, i) => audio.play([toMidi(n)], { at: i * gap, duration: duration - i * gap, instrument }));
+  lastShot = { stop: () => hs.forEach((h) => h.stop()) };
 }
 
 /**
@@ -34,8 +63,22 @@ export function usePlayer() {
     setPlaying(false);
     setStep(null);
   }, []);
+  const me = useRef({ stop });
 
-  useEffect(() => () => handle.current?.stop(), []);
+  /** 다른 재생기나 단발 재생이 울리고 있으면 바로 끊고 이 재생기가 소리를 낸다 */
+  const takeOver = useCallback(() => {
+    stopShot();
+    if (currentPlayer && currentPlayer !== me.current) currentPlayer.stop();
+    currentPlayer = me.current;
+  }, []);
+
+  useEffect(
+    () => () => {
+      handle.current?.stop();
+      if (currentPlayer === me.current) currentPlayer = null;
+    },
+    [],
+  );
 
   /** 기타, 베이스 샘플을 기다린다. 기다리는 동안 정지를 누르면 false 를 돌려준다. */
   const ready = useCallback(async (events: ScheduledEvent[]) => {
@@ -51,7 +94,10 @@ export function usePlayer() {
   /** 한 번 재생 */
   const run = useCallback(
     async (events: ScheduledEvent[]) => {
+      takeOver();
       handle.current?.stop();
+      handle.current = null;
+      setStep(null);
       if (!(await audio.unlock())) return;
       if (!(await ready(events))) return;
       setPlaying(true);
@@ -68,12 +114,14 @@ export function usePlayer() {
         },
       );
     },
-    [ready],
+    [ready, takeOver],
   );
 
   /** 반복 재생 */
   const loop = useCallback(async (events: ScheduledEvent[], lengthSec: number) => {
+    takeOver();
     handle.current?.stop();
+    handle.current = null;
     if (!(await audio.unlock())) return;
     if (!(await ready(events))) return;
     setPlaying(true);
@@ -81,7 +129,7 @@ export function usePlayer() {
           // index 가 없는 이벤트(반주 드럼, 클릭)는 화면의 재생 위치를 바꾸지 않는다.
           if (e.index !== undefined) setStep(e.index);
         });
-  }, [ready]);
+  }, [ready, takeOver]);
 
   return { playing, step, loading, run, loop, stop };
 }

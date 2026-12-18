@@ -684,14 +684,16 @@ class AudioEngine {
   }
 
   /** 여러 음을 동시에 재생 */
-  play(midis: number[], opts: PlayOptions = {}) {
-    if (!this.ctx || this.ctx.state !== 'running') return;
+  play(midis: number[], opts: PlayOptions = {}): LoopHandle {
+    if (!this.ctx || this.ctx.state !== 'running') return { stop() {} };
     const start = this.ctx.currentTime + 0.02 + (opts.at ?? 0);
     const instrument = opts.instrument ?? 'piano';
     const dur = opts.duration ?? 1.2;
+    const voices: Voice[] = [];
     if (instrument === 'piano') {
-      for (const m of midis) this.createVoice([m], start, instrument, (opts.velocity ?? 0.85) / Math.sqrt(midis.length) * 1.2, dur);
-    } else this.createVoice(midis, start, instrument, opts.velocity ?? 0.85, dur);
+      for (const m of midis) voices.push(this.createVoice([m], start, instrument, (opts.velocity ?? 0.85) / Math.sqrt(midis.length) * 1.2, dur));
+    } else voices.push(this.createVoice(midis, start, instrument, opts.velocity ?? 0.85, dur));
+    return { stop: () => voices.forEach((v) => v.stop()) };
   }
 
   /** 이벤트 목록을 한 번 재생한다. onEvent 는 각 이벤트가 실제로 소리 날 때 호출된다. */
