@@ -32,7 +32,7 @@ export const NERDCONNECTION: Artist = {
       dataNote: 'Ultimate Guitar 사용자 채보(투표 20개)를 실제 음높이로 옮겼다. 채보가 한 줄에 네 마디씩 적어 코드 하나를 한 마디로 재생한다.',
       sections: [
         {
-          name: '벌스와 코러스',
+          name: '1절과 후렴',
           bars: [['D'], ['F#'], ['Bm'], ['Bm'], ['G'], ['Gm'], ['D'], ['D']],
         },
         {
@@ -70,19 +70,19 @@ export const NERDCONNECTION: Artist = {
       bpm: 138,
       bpmNote: `SongBPM 138. ${AUTO_BPM}`,
       keyNote: 'Ultimate Guitar 채보와 SongBPM 모두 A',
-      dataNote: 'Ultimate Guitar 사용자 채보(투표 3개)를 옮겼다. 마디 길이가 출처에 없어 코드 하나를 한 마디로 재생한다. 채보 후반에 다른 조로 옮겨 가는 간주와 아웃트로는 싣지 않았다.',
+      dataNote: 'Ultimate Guitar 사용자 채보(투표 3개)를 옮겼다. 마디 길이가 출처에 없어 코드 하나를 한 마디로 재생한다. 채보 후반에 다른 조로 옮겨 가는 간주와 후주는 싣지 않았다.',
       sections: [
         {
-          name: '인트로',
+          name: '전주',
           bars: [['A'], ['E'], ['F#m'], ['A'], ['D'], ['Dm'], ['A'], ['E']],
         },
         {
-          name: '벌스',
+          name: '1절',
           bars: [['A'], ['C#m'], ['F#m'], ['A'], ['D'], ['E'], ['A']],
         },
-        { name: '프리코러스', bars: [['Bm'], ['C#m'], ['D'], ['Dm']] },
+        { name: '후렴 직전', bars: [['Bm'], ['C#m'], ['D'], ['Dm']] },
         {
-          name: '코러스',
+          name: '후렴',
           bars: [['A'], ['C#m'], ['F#m'], ['F#'], ['Bm'], ['D'], ['Dm'], ['A'], ['F#m'], ['Bm'], ['E']],
         },
       ],
@@ -90,17 +90,17 @@ export const NERDCONNECTION: Artist = {
         {
           title: 'IV에서 iv로',
           chords: ['D', 'Dm', 'A'],
-          text: '인트로와 코러스에서 D 다음에 Dm이 오고 A로 돌아갑니다. F#이 F로 내려갔다가 E로 다시 내려가는 반음 하행으로, A 단조에서 빌린 iv입니다.',
+          text: '전주와 후렴에서 D 다음에 Dm이 오고 A로 돌아갑니다. F#이 F로 내려갔다가 E로 다시 내려가는 반음 하행으로, A 단조에서 빌린 iv입니다.',
         },
         {
           title: '단화음을 장화음으로 바꾸기',
           chords: ['F#m', 'F#', 'Bm'],
-          text: '코러스에서 F#m이 F#으로 바뀝니다. 3음 A가 A#으로 반음 올라 Bm으로 향하는 V/ii가 됩니다. 같은 근음에서 3음만 바꿔 다음 화음으로 가는 힘을 만듭니다.',
+          text: '후렴에서 F#m이 F#으로 바뀝니다. 3음 A가 A#으로 반음 올라 Bm으로 향하는 V/ii가 됩니다. 같은 근음에서 3음만 바꿔 다음 화음으로 가는 힘을 만듭니다.',
         },
         {
           title: '한 음씩 오르는 ii, iii, IV',
           chords: ['Bm', 'C#m', 'D'],
-          text: '프리코러스는 Bm, C#m, D로 근음이 B, C#, D로 오릅니다. 마지막 Dm이 코러스 직전에 그늘을 한 번 더 만듭니다.',
+          text: '후렴 직전는 Bm, C#m, D로 근음이 B, C#, D로 오릅니다. 마지막 Dm이 후렴 직전에 그늘을 한 번 더 만듭니다.',
         },
       ],
       sources: [ugChart('그대만 있다면', '5319192'), songBpm('If I Have You Only', '@nerd-connection/if-i-have-you-only-my-love-x-nerd-connection-MCejKZlf6O'), KOWIKI, ENWIKI],

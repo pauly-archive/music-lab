@@ -31,11 +31,11 @@ export const YOUNHA: Artist = {
       dataNote: 'Ultimate Guitar 사용자 채보 두 개(투표 3개, 0개)를 맞춰 보고 둘이 같은 부분만 실었다. 두 채보는 이 사이의 화음을 서로 다르게 적었다. 채보의 한 줄을 한 마디로 재생한다.',
       sections: [
         {
-          name: '코러스 앞부분',
+          name: '후렴 앞부분',
           bars: [['A', 'C#'], ['F#m'], ['Em', 'A'], ['D']],
         },
         {
-          name: '코러스 끝',
+          name: '후렴 끝',
           bars: [['B', 'E']],
           note: '두 채보 모두 B 계열 화음을 거쳐 E로 간다. 앞 마디는 C#m과 A로 서로 다르게 적혀 있어 뺐다.',
         },
@@ -54,7 +54,7 @@ export const YOUNHA: Artist = {
         {
           title: 'V/V에서 V로',
           chords: ['B', 'E'],
-          text: '코러스 끝의 B는 A 장조 밖의 D#을 가진 V/V입니다. D#이 E로 끌려 올라가 딸림화음 E에 닿고, 다음 코러스의 A로 돌아갑니다.',
+          text: '후렴 끝의 B는 A 장조 밖의 D#을 가진 V/V입니다. D#이 E로 끌려 올라가 딸림화음 E에 닿고, 다음 후렴의 A로 돌아갑니다.',
         },
       ],
       sources: [

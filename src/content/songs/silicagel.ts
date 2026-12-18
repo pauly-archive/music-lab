@@ -31,15 +31,15 @@ export const SILICAGEL: Artist = {
       dataNote: 'Ultimate Guitar 사용자 채보(투표 6개)를 옮겼다. 마디 길이가 출처에 없어 코드 하나를 한 마디로 재생한다. 채보의 2절 뒤 반복은 줄였다.',
       sections: [
         {
-          name: '인트로',
+          name: '전주',
           bars: [['Db'], ['Eb'], ['Cm'], ['Fm'], ['Db'], ['Eb'], ['Cm'], ['Cm']],
         },
         {
-          name: '벌스',
+          name: '1절',
           bars: [['Db'], ['Eb'], ['Cm'], ['Fm'], ['Bbm7'], ['Cm7'], ['Db'], ['Db']],
         },
         {
-          name: '코러스',
+          name: '후렴',
           bars: [['Db'], ['Eb'], ['Cm'], ['Fm'], ['Db'], ['Bbm7'], ['Eb']],
         },
       ],
@@ -57,7 +57,7 @@ export const SILICAGEL: Artist = {
         {
           title: '근음이 한 음씩 오르는 ii7, iii7, IV',
           chords: ['Bbm7', 'Cm7', 'Db'],
-          text: '벌스 끝은 Bbm7, Cm7, Db으로 근음이 Bb, C, Db 순서로 한 음씩 올라갑니다. 같은 진행 안에서 단7화음이 이어져 부드럽게 쌓이다가 Db에서 다시 네 코드 순환으로 돌아갑니다.',
+          text: '1절 끝은 Bbm7, Cm7, Db으로 근음이 Bb, C, Db 순서로 한 음씩 올라갑니다. 같은 진행 안에서 단7화음이 이어져 부드럽게 쌓이다가 Db에서 다시 네 코드 순환으로 돌아갑니다.',
         },
       ],
       sources: [ugChart('No Pain', '4360790'), songBpm('NO PAIN', '@silica-gel/no-pain-zvee5'), KOWIKI, ENWIKI],

@@ -144,3 +144,14 @@ describe('반주 박자', () => {
     expect(events.every((e) => !e.midis.length || e.instrument === 'piano')).toBe(true);
   });
 });
+
+describe('구간 이름', () => {
+  const ALLOWED = /^(전주|1절|2절|후렴 직전|후렴|후렴 앞부분|후렴 끝|마지막 후렴|브리지|간주|후주|1절과 후렴|2절 후렴 직전|앞부분|중간 부분|뒷부분|끝)$/;
+  it('누구나 아는 말로 적고 한 곡 안에서 겹치지 않는다', () => {
+    for (const song of ALL_SONGS) {
+      const names = song.sections.map((s) => s.name);
+      expect(new Set(names).size, song.id).toBe(names.length);
+      for (const n of names) expect(n, `${song.id} ${n}`).toMatch(ALLOWED);
+    }
+  });
+});

@@ -30,7 +30,7 @@ export const WAVETOEARTH: Artist = {
       dataNote: 'Ultimate Guitar 사용자 채보(투표 307개)를 옮겼다. 채보의 한 줄을 한 마디로 재생한다.',
       sections: [
         {
-          name: '인트로',
+          name: '전주',
           bars: [
             ['Dmaj7', 'D7'],
             ['Gmaj7', 'Gm6'],
@@ -50,7 +50,7 @@ export const WAVETOEARTH: Artist = {
           bars: [['Dmaj7', 'D7'], ['Gmaj7', 'Gm6'], ['Am7', 'D7sus4', 'D7'], ['Gmaj7'], ['E+', 'E7'], ['Am7', 'D7sus4'], ['Gmaj7', 'Asus4/G', 'A7/G']],
         },
         {
-          name: '코러스 끝',
+          name: '후렴 끝',
           bars: [
             ['Dmaj7', 'D7'],
             ['Gmaj7', 'Gm6'],
@@ -78,7 +78,7 @@ export const WAVETOEARTH: Artist = {
         {
           title: '반음씩 내려가는 F#m7, Fdim7, Em7',
           chords: ['F#m7', 'Fdim7', 'Em7'],
-          text: '코러스 끝에서 근음이 F#, F, E로 반음씩 내려갑니다. 가운데 Fdim7은 두 화음을 잇는 경과 화음입니다. 그다음 A7add13이 딸림 역할을 하며 처음의 Dmaj7로 돌아갑니다.',
+          text: '후렴 끝에서 근음이 F#, F, E로 반음씩 내려갑니다. 가운데 Fdim7은 두 화음을 잇는 경과 화음입니다. 그다음 A7add13이 딸림 역할을 하며 처음의 Dmaj7로 돌아갑니다.',
         },
       ],
       sources: [ugChart('Seasons', 'wave-to-earth/seasons-chords-4149694'), songBpm('seasons', '@wave-to-earth/seasons'), KOWIKI, ENWIKI],
@@ -96,7 +96,7 @@ export const WAVETOEARTH: Artist = {
       dataNote: 'Ultimate Guitar 사용자 채보(투표 158개)를 옮겼다. 채보의 한 줄을 한 마디로 재생한다. 반복되는 구간은 한 번만 적었다.',
       sections: [
         {
-          name: '인트로',
+          name: '전주',
           bars: [
             ['A', 'Aaug', 'Dmaj7', 'Dm'],
             ['A', 'Aaug', 'Dmaj7', 'Dm'],
@@ -111,7 +111,7 @@ export const WAVETOEARTH: Artist = {
           bars: [['Gmaj7/A'], ['Dmaj7'], ['Gmaj7/A'], ['Dmaj7', 'G7add13', 'F#m7', 'E']],
         },
         {
-          name: '코러스',
+          name: '후렴',
           bars: [
             ['A', 'Aaug'],
             ['F#m7', 'B9'],

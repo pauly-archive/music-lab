@@ -35,28 +35,28 @@ const SONGS: Song[] = [
     keyNote: 'Ultimate Guitar와 Chordify 모두 F',
     dataNote: 'Ultimate Guitar에 올라온 사용자 채보 하나(투표 6개)를 옮겼다. 다른 공개 채보가 없어 교차 확인하지 못했으므로 실제 음원과 다를 수 있다.',
     sections: [
-      { name: '인트로', bars: [['F'], ['F'], ['G'], ['Am'], ['Bb', 'C']] },
-      { name: '프리코러스', bars: [['F'], ['G'], ['Am'], ['Bb', 'C']] },
-      { name: '코러스', bars: [['F', 'Am'], ['Bb', 'Bbm'], ['F', 'Am', 'A'], ['Bb', 'Bbm'], ['F', 'Am', 'Bb', 'Bbm']] },
+      { name: '전주', bars: [['F'], ['F'], ['G'], ['Am'], ['Bb', 'C']] },
+      { name: '후렴 직전', bars: [['F'], ['G'], ['Am'], ['Bb', 'C']] },
+      { name: '후렴', bars: [['F', 'Am'], ['Bb', 'Bbm'], ['F', 'Am', 'A'], ['Bb', 'Bbm'], ['F', 'Am', 'Bb', 'Bbm']] },
       { name: '브리지', bars: [['F', 'Am'], ['Bb', 'Bbm']] },
       {
-        name: '마지막 코러스',
+        name: '마지막 후렴',
         key: 'F#',
         bars: [['F#', 'A#m'], ['B', 'Bm'], ['F#', 'A#m', 'A#7'], ['B', 'Bm']],
         note: '출처는 Gb, Bbm, B, Bm, Bb7처럼 두 표기를 섞어 적었다. 같은 음이므로 여기서는 F# 장조 표기로 통일했다.',
       },
-      { name: '아웃트로', key: 'F#', bars: [['B'], ['Bm']], note: '출처 채보는 IV에서 iv로 바뀌며 끝난다.' },
+      { name: '후주', key: 'F#', bars: [['B'], ['Bm']], note: '출처 채보는 IV에서 iv로 바뀌며 끝난다.' },
     ],
     points: [
       {
         title: '장조 안의 단조 화음 iv',
         chords: ['Bbm'],
-        text: 'F 장조의 IV는 Bb인데 코러스에서 곧바로 Bbm으로 바뀝니다. Bbm은 같은 으뜸음의 F 단조에서 빌려 온 차용화음입니다. Bb의 3음 D가 Db로 반음 내려가고, 다음 F 화음의 C로 다시 반음 내려가며 안쪽 성부가 D, Db, C로 미끄러집니다. 밝은 장조 안에 잠깐 그늘이 지는 소리가 여기서 나옵니다.',
+        text: 'F 장조의 IV는 Bb인데 후렴에서 곧바로 Bbm으로 바뀝니다. Bbm은 같은 으뜸음의 F 단조에서 빌려 온 차용화음입니다. Bb의 3음 D가 Db로 반음 내려가고, 다음 F 화음의 C로 다시 반음 내려가며 안쪽 성부가 D, Db, C로 미끄러집니다. 밝은 장조 안에 잠깐 그늘이 지는 소리가 여기서 나옵니다.',
       },
       {
         title: 'I, iii, IV, iv',
         chords: ['F', 'Am', 'Bb', 'Bbm'],
-        text: '코러스의 뼈대는 F, Am, Bb, Bbm입니다. Am은 F와 두 음을 공유하는 으뜸 대리 화음이라 F의 느낌을 이어 가고, Bb에서 버금딸림으로 넘어간 뒤 Bbm이 색을 바꿉니다.',
+        text: '후렴의 뼈대는 F, Am, Bb, Bbm입니다. Am은 F와 두 음을 공유하는 으뜸 대리 화음이라 F의 느낌을 이어 가고, Bb에서 버금딸림으로 넘어간 뒤 Bbm이 색을 바꿉니다.',
       },
       {
         title: '조 밖의 장화음 G와 A',
@@ -66,7 +66,7 @@ const SONGS: Song[] = [
       {
         title: '반음 위로 올리는 전조',
         chords: ['F#', 'A#7'],
-        text: '마지막 코러스는 F에서 반음 위 F#으로 조를 옮깁니다. 진행의 모양은 그대로 두고 전체를 반음 올려 마지막 후렴에 힘을 싣는 흔한 방법입니다. 새 조에서 A#7은 vi로 향하는 V7/vi입니다.',
+        text: '마지막 후렴는 F에서 반음 위 F#으로 조를 옮깁니다. 진행의 모양은 그대로 두고 전체를 반음 올려 마지막 후렴에 힘을 싣는 흔한 방법입니다. 새 조에서 A#7은 vi로 향하는 V7/vi입니다.',
       },
     ],
     sources: [
@@ -88,38 +88,38 @@ const SONGS: Song[] = [
     bpmNote: 'Shazam 93, ChordU 93.2, Chordify 94',
     keyNote: 'Chordify와 UkuTabs 모두 G',
     dataNote:
-      'ChordU 채보의 코드 순서를 옮겼다. 구간 이름이 없어 반복되는 묶음으로 나누었다. UkuTabs는 B 대신 B7로 적는다. 마디 길이는 출처에 없어 한 코드를 한 마디로 재생한다.',
+      'Ultimate Guitar 사용자 채보(투표 27개)의 구간 이름과 코드를 옮겼다. UkuTabs도 같은 자리에 B7을 적는다. 채보의 한 줄을 한 마디로 보되 1절 끝의 일곱 코드 줄은 다른 줄과 같은 모양으로 둘로 나누었고, 한 줄로만 적힌 간주와 반복되는 마지막 후렴은 줄였다.',
     sections: [
-      { name: '시작 부분', bars: [['B'], ['Em'], ['G'], ['Bm'], ['Em'], ['B'], ['C'], ['D'], ['G']] },
-      { name: '묶음 1', bars: [['G'], ['B'], ['Em'], ['G'], ['C'], ['D'], ['G']] },
-      { name: '묶음 2', bars: [['B'], ['Em'], ['B'], ['C'], ['D'], ['G']] },
-      { name: '묶음 3', bars: [['Em'], ['G'], ['C'], ['D']] },
-      { name: '끝맺음', bars: [['C'], ['D'], ['G']] },
+      { name: '1절', bars: [['G', 'B7', 'Em'], ['C', 'D', 'G'], ['G', 'B7', 'Em', 'B7'], ['C', 'D', 'G']] },
+      { name: '후렴', bars: [['B7', 'Em', 'B7'], ['B7', 'Em'], ['B7', 'Em', 'C', 'D'], ['G', 'B7', 'Em', 'G7'], ['C', 'D', 'G'], ['G', 'B7', 'Em', 'B7'], ['C', 'D', 'G']] },
+      { name: '2절', bars: [['B7', 'Em', 'B7'], ['B7', 'Em'], ['B7', 'Em', 'C', 'D']] },
+      { name: '마지막 후렴', bars: [['G', 'B7', 'Em', 'G7'], ['C', 'D', 'G'], ['G', 'B7', 'Em', 'B7'], ['C', 'D', 'G'], ['C', 'D', 'G']] },
     ],
     points: [
       {
-        title: '세컨더리 도미넌트 B',
-        chords: ['B', 'Em'],
-        text: 'G 장조의 3도 화음은 원래 Bm입니다. 이 곡은 3음을 반음 올린 B 장화음을 써서 G 장조 밖의 D#음을 만듭니다. D#은 바로 위 E로 끌려 올라가므로 B 다음에 오는 Em이 해결처럼 들립니다. 이런 화음을 vi로 향하는 세컨더리 도미넌트, V/vi라고 부릅니다.',
+        title: '세컨더리 도미넌트 B7',
+        chords: ['B7', 'Em'],
+        text: 'G 장조의 3도 화음은 원래 Bm입니다. 이 곡은 3음을 반음 올린 B7을 써서 G 장조 밖의 D#음을 만듭니다. D#은 바로 위 E로 끌려 올라가므로 B7 다음에 오는 Em이 해결처럼 들립니다. 이런 화음을 vi로 향하는 세컨더리 도미넌트, V7/vi라고 부릅니다.',
       },
       {
-        title: 'Bm과 B 비교',
-        chords: ['Bm', 'B'],
-        text: '시작 부분에는 Bm도 한 번 나옵니다. 같은 자리에서 Bm은 조 안의 iii로 부드럽게, B는 D# 때문에 Em으로 강하게 끌립니다. 둘을 번갈아 들어 보면 3음 하나가 진행의 방향을 바꾼다는 것을 알 수 있습니다.',
+        title: 'B7과 Em을 오가는 후렴 시작',
+        chords: ['B7', 'Em'],
+        text: '후렴과 2절은 B7과 Em을 몇 번 오간 뒤에야 C, D로 넘어갑니다. 곡의 중심은 G인데 이 동안은 Em이 잠시 중심처럼 들려서 분위기가 어두워집니다.',
+      },
+      {
+        title: 'IV로 가는 G7',
+        chords: ['G7', 'C'],
+        text: '후렴의 G, B7, Em 다음에 G7이 나옵니다. 으뜸화음에 단7음 F를 더하면 C의 딸림7화음처럼 들려서 다음 C로 자연스럽게 넘어갑니다.',
       },
       {
         title: 'IV, V, I로 닫기',
         chords: ['C', 'D', 'G'],
-        text: '묶음마다 C, D, G로 끝납니다. 버금딸림, 딸림, 으뜸 순서로 가는 가장 기본적인 마침입니다.',
-      },
-      {
-        title: 'vi, I, IV, V',
-        chords: ['Em', 'G', 'C', 'D'],
-        text: '묶음 3은 단화음 vi에서 시작하는 팝의 흔한 순환입니다. 같은 네 코드라도 Em에서 시작하면 G에서 시작할 때보다 어둡게 들립니다.',
+        text: '줄마다 C, D, G로 끝납니다. 버금딸림, 딸림, 으뜸 순서로 가는 가장 기본적인 마침입니다.',
       },
     ],
     sources: [
-      { label: 'ChordU: 사랑하게 될 거야 (채보, 템포)', url: 'https://chordu.com/chords-tabs--mv-%ED%95%9C%EB%A1%9C%EB%A1%9C-hanroro-%EC%82%AC%EB%9E%91%ED%95%98%EA%B2%8C-%EB%90%A0-%EA%B1%B0%EC%95%BC-landing-in-love--id_h0KIWaUEIgQ' },
+      { label: 'Ultimate Guitar: 사랑하게 될 거야 Chords (사용자 채보)', url: 'https://tabs.ultimate-guitar.com/tab/5734544' },
+      { label: 'ChordU: 사랑하게 될 거야 (템포)', url: 'https://chordu.com/chords-tabs--mv-%ED%95%9C%EB%A1%9C%EB%A1%9C-hanroro-%EC%82%AC%EB%9E%91%ED%95%98%EA%B2%8C-%EB%90%A0-%EA%B1%B0%EC%95%BC-landing-in-love--id_h0KIWaUEIgQ' },
       { label: 'UkuTabs: Landing in Love (G 장조 편곡)', url: 'https://ukutabs.com/h/hanroro/landing-in-love-%EC%82%AC%EB%9E%91%ED%95%98%EA%B2%8C-%EB%90%A0-%EA%B1%B0%EC%95%BC/' },
       { label: 'Shazam: 사랑하게 될 거야', url: 'https://www.shazam.com/ko-kr/song/1703196825/%EC%82%AC%EB%9E%91%ED%95%98%EA%B2%8C-%EB%90%A0-%EA%B1%B0%EC%95%BC' },
       { label: '벅스: 사랑하게 될 거야', url: 'https://music.bugs.co.kr/track/32944687' },
@@ -137,12 +137,12 @@ const SONGS: Song[] = [
     bpmNote: '확인된 템포 자료가 없어 재생은 연습용 템포를 쓴다',
     keyNote: 'Ultimate Guitar, UkuTabs, 악보바다 모두 A',
     capo: '출처 채보는 2프렛에 카포를 끼우고 G 모양으로 친다. 여기서는 실제로 소리 나는 A 장조로 옮겨 적었다.',
-    dataNote: 'Ultimate Guitar 사용자 채보를 실제 음높이로 옮겼다. UkuTabs의 코드 목록과 일치한다. 구간 이름이 없어 반복되는 묶음으로 나누었다.',
+    dataNote: 'Ultimate Guitar 사용자 채보를 실제 음높이로 옮겼다. UkuTabs의 코드 목록과 일치한다. 채보에 1절, 후렴 같은 구간 이름이 없어서, 곡 안의 위치에 따라 앞부분, 중간 부분, 뒷부분, 끝으로 나누었다.',
     sections: [
-      { name: '묶음 1', bars: [['A', 'Amaj7', 'F#sus4', 'F#'], ['Bm7'], ['E']] },
-      { name: '묶음 2', bars: [['D', 'E', 'A', 'G', 'F#'], ['Bm7'], ['Dm7']] },
-      { name: '묶음 3', bars: [['A', 'C#m7'], ['Em', 'F#', 'Bm7'], ['Dm7', 'C#m7'], ['Bm7', 'Dm7', 'E']] },
-      { name: '끝맺음', bars: [['D', 'E', 'A', 'G'], ['F#', 'Bm7', 'E', 'A']] },
+      { name: '앞부분', bars: [['A', 'Amaj7', 'F#sus4', 'F#'], ['Bm7'], ['E']] },
+      { name: '중간 부분', bars: [['D', 'E', 'A', 'G', 'F#'], ['Bm7'], ['Dm7']] },
+      { name: '뒷부분', bars: [['A', 'C#m7'], ['Em', 'F#', 'Bm7'], ['Dm7', 'C#m7'], ['Bm7', 'Dm7', 'E']] },
+      { name: '끝', bars: [['D', 'E', 'A', 'G'], ['F#', 'Bm7', 'E', 'A']] },
     ],
     points: [
       {
