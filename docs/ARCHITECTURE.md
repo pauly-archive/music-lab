@@ -54,13 +54,15 @@ engine은 React와 화면을 모르고, content는 engine의 타입만 씁니다
 ### 왜 Web Audio API를 직접 쓰는가
 
 - 합성음은 음원 파일이 없어 라이선스 문제가 없고 배포 용량이 작습니다.
-- 다만 합성 피아노는 실제 피아노와 많이 달라, 피아노만 녹음 샘플을 씁니다. smplr 라이브러리와 Splendid Grand Piano 샘플을 쓰며, 샘플은 오디오를 처음 켤 때 smpldsnds.github.io에서 내려받습니다. 내려받는 동안과 실패했을 때는 합성 피아노로 대신 재생합니다.
+- 다만 합성 피아노와 합성 기타는 실제 악기와 많이 달라 녹음 샘플을 씁니다. 기타와 베이스는 FluidR3_GM 사운드폰트(CC BY 3.0)를 smplr의 Soundfont로 불러오며, 처음 재생할 때 gleitz.github.io에서 고른 악기 하나만 내려받고 Cache Storage에 둡니다. 피아노는 smplr 라이브러리와 Splendid Grand Piano 샘플을 쓰며, 샘플은 오디오를 처음 켤 때 smpldsnds.github.io에서 내려받습니다. 내려받는 동안과 실패했을 때는 합성 피아노로 대신 재생합니다.
 - 필요한 기능이 음 하나 재생, 화음 재생, 반복 재생, 재생 중인 음 표시로 단순합니다.
 - Tone.js 같은 라이브러리보다 의존성이 적고 동작을 직접 통제할 수 있습니다.
 
 ### 구조
 
-- 악기는 piano, guitar, guitar-mute, bass, click, click-accent, kick, snare, hat입니다. piano는 녹음 샘플을 쓰고, 나머지와 대체용 합성 피아노는 오실레이터와 필터, 잡음으로 합성합니다.
+- 악기는 piano, guitar, guitar-mute, bass, click, click-accent, kick, snare, hat입니다. piano, guitar, guitar-mute, bass는 녹음 샘플을 쓰고, 드럼과 클릭, 샘플을 쓸 수 없을 때의 대체음은 오실레이터와 필터, 잡음으로 합성합니다.
+- guitar와 bass는 설정의 guitarTone, bassTone에 따라 General MIDI 악기(distortion_guitar, acoustic_guitar_steel, electric_bass_finger 등)를 고릅니다. guitar-mute는 같은 샘플을 짧게 끊고 저역 통과 필터를 거쳐 팜 뮤트를 흉내 냅니다.
+- usePlayer는 재생 전에 audio.prepare로 필요한 샘플을 최대 8초 기다리고, 그동안 loading 값을 화면에 넘깁니다.
 - 재생은 시간과 MIDI 번호를 가진 이벤트 목록으로 표현합니다. 엔진은 25ms마다 0.15초 앞까지를 미리 예약하는 방식으로 반복 재생합니다.
 - 이벤트의 index로 화면이 지금 재생 중인 칸, 마디, 코드를 표시합니다.
 - 브라우저 자동 재생 정책 때문에 AudioContext는 사용자의 첫 클릭, 터치, 키 입력 뒤에 시작합니다.

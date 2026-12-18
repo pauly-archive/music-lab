@@ -102,6 +102,9 @@
 - [VexFlow](https://github.com/vexflow/vexflow): 오선 악보 그리기
 - [smplr](https://github.com/danigb/smplr): 피아노 샘플 재생 라이브러리, MIT 라이선스
 - [Splendid Grand Piano](https://github.com/sfzinstruments/SplendidGrandPiano): 피아노 녹음 샘플. Akai가 퍼블릭 도메인으로 공개한 스타인웨이 그랜드 피아노 녹음
+- [midi-js-soundfonts](https://github.com/gleitz/midi-js-soundfonts): 기타와 베이스 샘플. FluidR3_GM 사운드폰트에서 만든 파일이며 README에 Creative Commons Attribution 3.0으로 공개되었다고 적혀 있다(2026-12-18 확인)
+- [Have I Been Pwned API v3](https://haveibeenpwned.com/API/v3): 유출 비밀번호 확인용 Pwned Passwords 범위 API. 키 없이 쓰며 SHA-1 앞 5글자만 보낸다
+- [OWASP Password Storage Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html): scrypt 설정 N=2^15, r=8, p=3의 근거
 - [MDN Web Audio API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API): 소리 합성
 - [MDN Autoplay guide](https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Autoplay): 사용자 동작 뒤에 소리를 시작하는 이유
 - [web.dev A tale of two clocks](https://web.dev/articles/audio-scheduling): 미리 예약하는 재생 방식

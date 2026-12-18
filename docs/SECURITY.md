@@ -2,7 +2,7 @@
 
 이 문서는 두 부분으로 되어 있습니다.
 1부는 지금 배포된 구글 로그인과 동기화의 보안 구조입니다.
-2부는 아직 만들지 않은 아이디와 비밀번호 회원가입의 보안 설계 초안입니다.
+2부는 이메일 회원가입의 보안 설계와 구현입니다.
 
 마지막 확인: 2026-12-18
 
@@ -51,95 +51,76 @@
 4. 발급한 클라이언트 ID를 src/sync/config.ts에 넣습니다. 클라이언트 ID는 공개되어도 되는 값입니다.
 5. 동의 화면이 테스트 상태이면 테스트 사용자로 등록한 계정만 로그인할 수 있습니다.
 
-## 2부. 아이디와 비밀번호 회원가입 설계 초안
+## 2부. 이메일 회원가입
 
-상태: 설계 초안. 구현하지 않았습니다.
+상태: 화면, 서버 코드, 테스트까지 만들었고 서버는 아직 배포하지 않았습니다.
+서버 주소(VITE_AUTH_API)가 비어 있으면 로그인 화면의 가입 양식은 입력 규칙만 보여 주고 보내기 버튼은 꺼집니다.
 
-### 왜 지금 구조로는 안 되는가
+### 왜 서버가 필요한가
 
 비밀번호 확인은 반드시 서버에서 해야 합니다. 브라우저에서 확인하면 누구나 검사 코드를 건너뛸 수 있습니다.
-GitHub Pages는 정적 파일만 제공하므로 서버와 데이터베이스를 따로 두어야 합니다.
+GitHub Pages는 정적 파일만 제공하므로 서버와 데이터베이스를 따로 둡니다.
 
-### 제안 구성
+### 구성
 
-| 구성 요소 | 후보 | 메모 |
+| 구성 요소 | 선택 | 파일 |
 | --- | --- | --- |
-| 서버 | Cloudflare Workers | 무료 플랜은 요청당 CPU 시간이 10ms입니다 |
-| 데이터베이스 | Cloudflare D1, SQLite 기반 | 무료 플랜은 하루 읽기 500만 행, 쓰기 10만 행, 저장 5GB입니다 |
-| 사이트 | 지금처럼 GitHub Pages | Workers API를 fetch로 부릅니다 |
+| 서버 | Cloudflare Workers | worker/src/index.ts, worker/src/app.ts |
+| 데이터베이스 | Cloudflare D1, SQLite 기반 | worker/schema.sql |
+| 가입 규칙 | 브라우저와 서버가 같은 코드 사용 | src/auth/policy.ts |
+| 화면 | 로그인 화면, 이메일 계정 동기화 | src/features/my/LoginPage.tsx, src/store/account.ts |
+
+app.ts는 저장소, 시간, 난수, 해시, 메일 발송을 밖에서 받습니다. 테스트(src/tests/auth.test.ts)는 Node에 들어 있는 SQLite로 schema.sql을 그대로 만들어 같은 코드를 실행합니다.
+
+### 가입 메일 제한
+
+1. 스팸 가입을 막기 위해 허용 목록 방식을 씁니다. Gmail, 네이버, 카카오, 다음과 한메일, 네이트, iCloud, Outlook과 Hotmail과 Live, Yahoo, Proton 도메인만 받습니다.
+2. 일회용 메일 도메인은 계속 새로 생기므로 차단 목록 방식은 쓰지 않습니다.
+3. 허용한 도메인이라도 메일 확인 링크를 열어야 계정이 활성화됩니다. 확인 링크는 24시간 동안 한 번만 쓸 수 있습니다.
 
 ### 비밀번호 저장
 
-OWASP Password Storage Cheat Sheet의 권장값을 따릅니다.
+1. scrypt, N=2^15(32MiB), r=8, p=3, 솔트 16바이트, 결과 32바이트를 씁니다. OWASP Password Storage Cheat Sheet가 같은 수준으로 제시한 설정 가운데 하나입니다.
+2. Argon2id나 N=2^17 설정을 고르지 않은 이유: Cloudflare Workers는 실행 중 WebAssembly 컴파일을 허용하지 않고, isolate 메모리가 128MB입니다. 그래서 순수 JavaScript 구현(@noble/hashes)으로 메모리 32MiB 설정을 씁니다.
+3. 이 계산은 Workers 무료 플랜의 요청당 CPU 10ms를 넘으므로 Workers Paid 플랜이 필요합니다. CPU 제한에 맞추려고 설정을 권장값보다 낮추지 않습니다.
+4. 비교는 걸린 시간으로 결과가 드러나지 않도록 끝까지 합니다.
 
-| 방식 | 최소 설정 |
-| --- | --- |
-| Argon2id, 1순위 | 메모리 19MiB, 반복 2, 병렬 1 |
-| scrypt | N 2의 17제곱, r 8, p 1 |
-| PBKDF2, FIPS가 필요할 때 | HMAC-SHA-256, 반복 600,000회 이상 |
+### 비밀번호 규칙
 
-주의할 점: 이 정도의 해시 계산은 Workers 무료 플랜의 CPU 10ms 제한을 넘을 가능성이 큽니다.
-그래서 회원가입을 만든다면 유료 플랜을 쓰거나, 검증된 인증 서비스를 쓰는 쪽을 먼저 검토해야 합니다.
-CPU 제한에 맞추려고 반복 횟수를 권장값보다 낮추지 않습니다.
-
-### 계정 규칙
-
-1. 비밀번호 길이: 최소 15자, 다중 인증을 함께 쓰면 최소 8자. 최대 길이는 64자 이상을 허용합니다. NIST SP800-63B를 인용한 OWASP Authentication Cheat Sheet 기준입니다.
-2. 유출된 적이 있는 흔한 비밀번호는 거부합니다.
-3. 문자 종류 조합 강제와 주기적 변경 강제는 하지 않습니다.
-4. 아이디는 이메일로 받고, 이메일 확인을 마쳐야 계정이 활성화됩니다.
-5. 로그인 실패 시 아이디가 틀렸는지 비밀번호가 틀렸는지 구분해 알려 주지 않습니다.
+1. 길이 15자 이상, 128자 이하. 다중 인증이 없을 때의 NIST SP800-63B 기준이며, 문자 종류 조합과 주기적 변경은 강제하지 않습니다.
+2. 같은 글자만 반복한 것과 이메일 아이디가 들어간 것은 거부합니다.
+3. Have I Been Pwned의 Pwned Passwords 범위 API로 유출된 비밀번호를 거부합니다. SHA-1 해시의 앞 5글자만 보내고 Add-Padding 머리글을 씁니다. 응답을 받지 못하면 가입을 막지 않습니다.
 
 ### 세션
 
-1. 로그인에 성공하면 무작위 세션 토큰을 만들고, 데이터베이스에는 토큰의 해시만 저장합니다.
-2. 쿠키는 HttpOnly, Secure, SameSite 설정을 씁니다. 사이트와 API의 도메인이 다르면 SameSite None과 CORS 허용 목록이 필요하므로, 가능하면 같은 상위 도메인 아래에 둡니다.
-3. 세션은 일정 시간 쓰지 않으면 만료하고, 비밀번호를 바꾸면 모든 세션을 끊습니다.
-4. 상태를 바꾸는 요청에는 CSRF 방어를 둡니다.
+1. 로그인하면 32바이트 무작위 토큰을 만들고, 데이터베이스에는 SHA-256 해시만 저장합니다. 세션은 30일 뒤 만료됩니다.
+2. 토큰은 쿠키가 아니라 Authorization 머리글로 보냅니다. 사이트(github.io)와 서버의 도메인이 달라 브라우저가 서버 쿠키를 제3자 쿠키로 막을 수 있기 때문입니다.
+3. 그 대가로 토큰이 브라우저 LocalStorage에 있어, 사이트에 악성 스크립트가 들어오면 토큰을 읽을 수 있습니다. 외부 스크립트는 구글 로그인 스크립트만 쓰고, 사용자 입력을 HTML로 넣지 않습니다. 같은 상위 도메인을 쓰게 되면 HttpOnly 쿠키로 바꿉니다.
+4. 쿠키를 쓰지 않으므로 CSRF 토큰은 필요 없습니다. 서버는 허용한 사이트 주소(ALLOWED_ORIGIN)가 아닌 Origin의 요청을 거절합니다.
 
 ### 공격 대응
 
 | 공격 | 대응 |
 | --- | --- |
-| 비밀번호 대입 | 계정과 IP 기준 속도 제한, 실패가 이어지면 지연 시간 증가 |
-| 계정 존재 확인 | 가입, 로그인, 비밀번호 찾기의 응답 문구와 응답 시간을 같게 함 |
-| SQL 주입 | D1의 prepared statement와 bind만 사용 |
-| 비밀번호 재설정 악용 | 한 번만 쓰는 짧은 만료 토큰, 사용 후 즉시 폐기 |
-| 로그 유출 | 비밀번호, 토큰, 이메일 원문을 로그에 남기지 않음 |
+| 비밀번호 대입 | 이메일 기준 15분에 10번, IP 기준 30번을 넘으면 거절. 로그인에 성공하면 이메일 기준 횟수를 지움 |
+| 가입 폭주 | IP 기준 15분에 5번 |
+| 계정 존재 확인 | 가입 응답은 계정이 있든 없든 같고, 로그인 실패 문구도 같음. 없는 계정도 가짜 해시로 같은 시간 동안 검증 |
+| SQL 주입 | prepared statement와 bind만 사용 |
+| 큰 요청 | 본문 200KB 초과는 거절, 비밀번호는 1024자까지만 검증 |
+| 로그 유출 | 오류 내용, 비밀번호, 토큰, 이메일을 응답과 로그에 남기지 않음. 속도 제한 키도 해시로 저장 |
+| 기록 덮어쓰기 | 학습 기록 저장은 rev가 맞을 때만 받고, 다르면 409로 거절한 뒤 브라우저가 병합해 다시 보냄 |
 
-### 데이터 테이블 초안
+### 회원 탈퇴
 
-```sql
-CREATE TABLE users (
-  id TEXT PRIMARY KEY,
-  email TEXT NOT NULL UNIQUE,
-  email_verified_at INTEGER,
-  password_hash TEXT NOT NULL,
-  created_at INTEGER NOT NULL
-);
+비밀번호를 다시 확인한 뒤 계정, 세션, 확인 토큰, 학습 기록을 모두 지웁니다.
 
-CREATE TABLE sessions (
-  token_hash TEXT PRIMARY KEY,
-  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  expires_at INTEGER NOT NULL,
-  created_at INTEGER NOT NULL
-);
+### 배포하려면 운영자가 할 일
 
-CREATE TABLE progress (
-  user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
-  rev INTEGER NOT NULL,
-  data TEXT NOT NULL,
-  updated_at INTEGER NOT NULL
-);
-```
-
-progress 테이블은 구글 동기화와 같은 문서 형식과 rev 규칙을 쓰므로 병합 코드를 그대로 다시 씁니다.
-
-### 결정이 필요한 것
-
-1. 회원가입을 정말 만들지, 아니면 구글 로그인만으로 충분한지
-2. 만든다면 유료 플랜이나 외부 인증 서비스를 쓸지
-3. 개인정보 처리방침과 회원 탈퇴 시 데이터 삭제 절차
+1. Cloudflare 계정을 만들고 Workers Paid 플랜을 켭니다.
+2. worker/wrangler.toml.example을 wrangler.toml로 복사하고, D1 데이터베이스를 만들어 schema.sql을 실행합니다.
+3. 메일 발송 서비스를 정해 MAIL_ENDPOINT, MAIL_FROM을 넣고, 토큰은 wrangler secret으로만 넣습니다. 메일 발송 수단이 없으면 서버는 가입을 받지 않습니다.
+4. 서버 주소를 GitHub 저장소 변수 VITE_AUTH_API에 넣으면 다음 배포부터 가입 양식이 켜집니다.
+5. 개인정보 처리방침을 사이트에 둡니다.
 
 ## 참고 자료
 
@@ -147,5 +128,7 @@ progress 테이블은 구글 동기화와 같은 문서 형식과 rev 규칙을 
 - [OWASP Authentication Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html)
 - [Cloudflare Workers limits](https://developers.cloudflare.com/workers/platform/limits/)
 - [Cloudflare D1 pricing](https://developers.cloudflare.com/d1/platform/pricing/)
+- [Cloudflare Workers web standards](https://developers.cloudflare.com/workers/runtime-apis/web-standards/)
+- [Have I Been Pwned API v3](https://haveibeenpwned.com/API/v3)
 - [Google Identity Services, token model](https://developers.google.com/identity/oauth2/web/guides/use-token-model)
 - [Google Drive API, application data folder](https://developers.google.com/workspace/drive/api/guides/appdata)
