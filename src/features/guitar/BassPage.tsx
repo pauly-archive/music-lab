@@ -167,7 +167,7 @@ export default function BassPage() {
           rows={BASS_TUNINGS.map((t) => [
             t.name,
             <span key={t.id}>
-              {t.strings.join(', ')}. {t.desc}
+              {t.strings.join(', ')} / {t.desc}
             </span>,
           ])}
         />

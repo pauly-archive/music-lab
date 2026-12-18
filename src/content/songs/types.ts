@@ -13,6 +13,8 @@ export interface SongSection {
   bars: string[][];
   /** 구간 위치를 찾기 위한 가사 첫 몇 단어. 가사 전체는 싣지 않는다 */
   cue?: string;
+  /** 코드마다 그 자리에서 부르는 낱말 하나. 세 글자가 넘으면 앞 세 글자와 ~ 로 줄인다. 노래가 없으면 null */
+  words?: (string | null)[];
   /** 이 구간만 조가 다를 때 */
   key?: string;
   note?: string;

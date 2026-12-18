@@ -27,7 +27,7 @@ export const CHOIYUREE: Artist = {
       key: 'D',
       mode: 'major',
       bpm: 114,
-      bpmNote: `SongBPM 114. ${AUTO_BPM}`,
+      bpmNote: `SongBPM 값은 114이다. ${AUTO_BPM}`,
       keyNote: 'Ultimate Guitar 채보와 SongBPM 모두 D',
       dataNote: 'Ultimate Guitar 사용자 채보를 옮겼다. 투표가 아직 없는 채보라 실제 음원과 다를 수 있다. 마디 길이가 출처에 없어 코드 하나를 한 마디로 재생한다.',
       sections: [
@@ -38,11 +38,13 @@ export const CHOIYUREE: Artist = {
         },
         {
           name: '후렴 직전',
+          words: ['터', '돼', null, '지나치~', '날', null, '널', '돼', null, '보며', null, null],
           cue: '길을 터',
           bars: [['Gmaj7'], ['D/F#'], ['Bm7'], ['Em7'], ['A'], ['Dmaj7'], ['Gmaj7'], ['D/F#'], ['B7'], ['Em7'], ['Asus4'], ['A7']],
         },
         {
           name: '후렴',
+          words: ['숲이', null, '높은', null, null, '하나라~', null, '이제', '가라앉~', null],
           cue: '아, 숲이',
           bars: [['Gmaj7'], ['F#m7'], ['Gmaj7'], ['F#m7'], ['D7'], ['Gmaj7'], ['D/F#'], ['Bm7'], ['Em7'], ['Gm6']],
         },
@@ -80,7 +82,7 @@ export const CHOIYUREE: Artist = {
       key: 'Db',
       mode: 'major',
       bpm: 44,
-      bpmNote: `SongBPM 44. ${AUTO_BPM}`,
+      bpmNote: `SongBPM 값은 44이다. ${AUTO_BPM}`,
       keyNote: 'Ultimate Guitar 채보는 Db, SongBPM은 C#/Db로 같은 조',
       dataNote:
         'Ultimate Guitar 사용자 채보를 옮겼다. 투표가 아직 없는 채보라 실제 음원과 다를 수 있다. 마디 길이가 출처에 없어 코드 하나를 한 마디로 재생한다. 채보의 B는 Db 장조에 맞게 Cb으로 적었다.',

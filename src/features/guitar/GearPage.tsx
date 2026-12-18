@@ -86,7 +86,7 @@ export default function GearPage() {
             <li>제품 사진은 권리 관계를 확인하기 어려워 싣지 않고 공식 페이지로 연결했습니다.</li>
           </ul>
         </More>
-        <Sources items={SIGNATURE_EXAMPLE.sources} note="2026-12-17 확인." />
+        <Sources items={SIGNATURE_EXAMPLE.sources} note="2026-12-17에 확인했습니다." />
       </Section>
 
       <Note>

@@ -183,7 +183,7 @@ function GenreDetail({ g }: { g: Genre }) {
           <p className="faint mt-2 text-xs">대표 밴드 페이지의 공식 스트리밍 링크로 들을 수 있습니다.</p>
         </aside>
       </div>
-      <Sources items={g.sources} note="정의와 배경은 출처 도입부를 요약했습니다 (2026-12-17 확인)." />
+      <Sources items={g.sources} note="정의와 배경은 출처 도입부를 요약했고, 2026-12-17에 확인했습니다." />
     </div>
   );
 }

@@ -464,7 +464,7 @@ export default function ProgressionLabPage() {
             )}
           </div>
           {mode === 'minor' ? (
-            <p className="faint mt-2 text-xs">단조에서도 같은 으뜸음의 장음계를 기준으로 ♭III, ♭VI, ♭VII처럼 표기한다(팝, 재즈 관습). 클래식 분석은 III, VI, VII로 쓴다.</p>
+            <p className="faint mt-2 text-xs">단조에서도 같은 으뜸음의 장음계를 기준으로 ♭III, ♭VI, ♭VII처럼 표기한다. 팝과 재즈의 관습이다. 클래식 분석은 III, VI, VII로 쓴다.</p>
           ) : null}
         </div>
         <div className="text-sm">

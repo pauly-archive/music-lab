@@ -104,7 +104,7 @@ export default function CircleOfFifthsPage() {
               {sig.label}
             </text>
           </svg>
-          <p className="faint mt-2 text-center text-xs">바깥 원은 장조, 안쪽 원은 나란한 단조. 연한 칸은 이웃한 조.</p>
+          <p className="faint mt-2 text-center text-xs">바깥 원은 장조, 안쪽 원은 나란한 단조입니다. 연한 칸은 이웃한 조입니다.</p>
         </div>
 
         <div className="min-w-0">

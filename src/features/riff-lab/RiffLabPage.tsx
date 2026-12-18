@@ -258,13 +258,13 @@ export default function RiffLabPage() {
           onDrum={toggleDrum}
         />
         <p className="faint mt-1 text-xs">
-          칸 하나가 16분음표, 굵은 세로선이 한 박. 음 칸을 누르면 그 음이 들어가고 다시 누르면 쉼이 된다. 파워, 뮤트, 강세는 음이 있는 칸에서만 켤 수 있다.
+          칸 하나가 16분음표이고 굵은 세로선이 한 박이다. 음 칸을 누르면 그 음이 들어가고 다시 누르면 쉼이 된다. 파워, 뮤트, 강세는 음이 있는 칸에서만 켤 수 있다.
         </p>
       </Section>
 
       <Section title="타브와 지판">
         <TabGrid phrase={phrase} active={active} />
-        <p className="faint mt-1 text-xs">위쪽이 1번 줄. 칸 위치는 12프렛 안에서 가장 낮은 줄을 고른 결과이며, 실제로는 다른 위치에서도 칠 수 있다.</p>
+        <p className="faint mt-1 text-xs">위쪽이 1번 줄이다. 칸 위치는 12프렛 안에서 가장 낮은 줄을 고른 결과이며, 실제로는 다른 위치에서도 칠 수 있다.</p>
         <div className="mt-3 max-w-3xl">
           <Fretboard tuning={tuning} frets={maxFret} posMarks={posMarks} labels="letter" />
           <p className="faint mt-1 text-xs">

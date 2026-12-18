@@ -90,7 +90,7 @@ function ProgressTab() {
                 <tr key={lv.level}>
                   <td>
                     <Link to={`/learn/level/${lv.level}`} className="link">
-                      {lv.level}. {lv.title}
+                      레벨 {lv.level} / {lv.title}
                     </Link>
                   </td>
                   <td className="tabular-nums">{ls.length ? `${n}/${ls.length}` : '레슨 준비 중'}</td>

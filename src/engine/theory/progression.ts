@@ -296,16 +296,16 @@ export interface ProgressionPreset {
 }
 
 export const PROGRESSION_PRESETS: ProgressionPreset[] = [
-  { id: 'i-iv-v-i', name: 'I - IV - V - I', mode: 'major', romans: ['I', 'IV', 'V', 'I'], note: '가장 기본적인 T-SD-D-T 흐름.' },
+  { id: 'i-iv-v-i', name: 'I - IV - V - I', mode: 'major', romans: ['I', 'IV', 'V', 'I'], note: '가장 기본적인 T-SD-D-T 흐름이다.' },
   { id: 'ii-v-i', name: 'ii - V - I (재즈)', mode: 'major', romans: ['ii7', 'V7', 'Imaj7', 'Imaj7'], note: '재즈의 기본 단위다. 근음이 완전4도씩 올라간다.' },
-  { id: 'pop-axis', name: 'I - V - vi - IV', mode: 'major', romans: ['I', 'V', 'vi', 'IV'], note: '팝에서 매우 흔한 진행.' },
-  { id: 'fifties', name: 'I - vi - IV - V', mode: 'major', romans: ['I', 'vi', 'IV', 'V'], note: '1950년대 팝과 두왑에서 흔한 진행.' },
-  { id: 'turnaround', name: 'I - vi - ii - V', mode: 'major', romans: ['Imaj7', 'vi7', 'ii7', 'V7'], note: '곡의 끝에서 처음으로 돌아가는 턴어라운드.' },
-  { id: 'canon', name: 'I - V - vi - iii - IV - I - IV - V', mode: 'major', romans: ['I', 'V', 'vi', 'iii', 'IV', 'I', 'IV', 'V'], note: '베이스가 순차적으로 내려가는 진행. 파헬벨 카논에서 유래해 널리 쓰인다.' },
+  { id: 'pop-axis', name: 'I - V - vi - IV', mode: 'major', romans: ['I', 'V', 'vi', 'IV'], note: '팝에서 매우 흔한 진행이다.' },
+  { id: 'fifties', name: 'I - vi - IV - V', mode: 'major', romans: ['I', 'vi', 'IV', 'V'], note: '1950년대 팝과 두왑에서 흔한 진행이다.' },
+  { id: 'turnaround', name: 'I - vi - ii - V', mode: 'major', romans: ['Imaj7', 'vi7', 'ii7', 'V7'], note: '곡의 끝에서 처음으로 돌아가는 턴어라운드다.' },
+  { id: 'canon', name: 'I - V - vi - iii - IV - I - IV - V', mode: 'major', romans: ['I', 'V', 'vi', 'iii', 'IV', 'I', 'IV', 'V'], note: '베이스가 순차적으로 내려가는 진행이다. 파헬벨 카논에서 유래해 널리 쓰인다.' },
   { id: 'blues', name: '12마디 블루스', mode: 'major', romans: ['I7', 'I7', 'I7', 'I7', 'IV7', 'IV7', 'I7', 'I7', 'V7', 'IV7', 'I7', 'V7'], note: '블루스는 I7처럼 도미넌트 7화음을 으뜸화음으로 쓴다.' },
   { id: 'secondary', name: 'I - V7/vi - vi - IV', mode: 'major', romans: ['I', 'V7/vi', 'vi', 'IV'], note: '세컨더리 도미넌트가 vi로 이끈다.' },
-  { id: 'borrowed', name: 'I - IV - iv - I', mode: 'major', romans: ['I', 'IV', 'iv', 'I'], note: '같은으뜸음 단조에서 빌린 iv의 반음 하행.' },
-  { id: 'minor-basic', name: 'i - iv - V - i', mode: 'minor', romans: ['i', 'iv', 'V7', 'i'], note: '단조의 기본 진행. V는 화성단음계에서 온다.' },
+  { id: 'borrowed', name: 'I - IV - iv - I', mode: 'major', romans: ['I', 'IV', 'iv', 'I'], note: '같은으뜸음 단조에서 빌린 iv로 반음씩 내려간다.' },
+  { id: 'minor-basic', name: 'i - iv - V - i', mode: 'minor', romans: ['i', 'iv', 'V7', 'i'], note: '단조의 기본 진행이다. V는 화성단음계에서 온다.' },
   { id: 'minor-rock', name: 'i - ♭VI - ♭III - ♭VII', mode: 'minor', romans: ['i', 'bVI', 'bIII', 'bVII'], note: '록과 메탈, 팝에서 흔한 단조 진행이다.' },
   { id: 'andalusian', name: 'i - ♭VII - ♭VI - V', mode: 'minor', romans: ['i', 'bVII', 'bVI', 'V'], note: '베이스가 한 음씩 내려가는 안달루시아 종지.' },
 ];

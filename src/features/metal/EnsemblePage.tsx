@@ -134,7 +134,7 @@ export default function EnsemblePage() {
             );
           })}
         </div>
-        <p className="faint mt-1 text-xs">위부터 코드 이름, 로마 숫자, 내슈빌 넘버.</p>
+        <p className="faint mt-1 text-xs">위부터 코드 이름 / 로마 숫자 / 내슈빌 넘버</p>
 
         <div className="mt-4 overflow-x-auto">
           <table className="table-ml text-sm">

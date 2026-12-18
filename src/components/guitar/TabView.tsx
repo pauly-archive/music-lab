@@ -69,8 +69,8 @@ export function TabView({ phrase, fretboard = true }: { phrase: TabPhrase; fretb
 
       <TabGrid phrase={phrase} active={player.step} />
       <p className="faint mt-1 text-xs">
-        위쪽이 1번 줄(가장 높은 줄). ⊓ 다운, V 업, PM 팜 뮤트, &gt; 강세.
-        {marksUsed.length ? ` ${marksUsed.map((m) => `${m} ${TAB_MARK_LABEL[m]}`).join(', ')}.` : ''}
+        위쪽이 가장 높은 1번 줄입니다. 기호는 ⊓ 다운 / V 업 / PM 팜 뮤트 / &gt; 강세입니다.
+        {marksUsed.length ? ` 이 리프에는 ${marksUsed.map((m) => `${m} ${TAB_MARK_LABEL[m]}`).join(' / ')} 기호도 나옵니다.` : ''}
       </p>
       {phrase.note ? <p className="muted mt-1 text-sm">{phrase.note}</p> : null}
 

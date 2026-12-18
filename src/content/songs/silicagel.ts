@@ -26,8 +26,8 @@ export const SILICAGEL: Artist = {
       key: 'Ab',
       mode: 'major',
       bpm: 94,
-      bpmNote: `SongBPM 94. ${AUTO_BPM}`,
-      keyNote: 'SongBPM은 Ab. 채보에는 키 표기가 없지만 코드가 모두 Ab 장조 안의 화음이다',
+      bpmNote: `SongBPM 값은 94이다. ${AUTO_BPM}`,
+      keyNote: 'SongBPM은 Ab로 본다. 채보에는 키 표기가 없지만 코드가 모두 Ab 장조 안의 화음이다',
       dataNote: 'Ultimate Guitar 사용자 채보(투표 6개)를 옮겼다. 마디 길이가 출처에 없어 코드 하나를 한 마디로 재생한다. 채보의 2절 뒤 반복은 줄였다.',
       sections: [
         {

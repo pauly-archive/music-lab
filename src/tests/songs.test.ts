@@ -168,3 +168,30 @@ describe('가사 첫머리', () => {
     expect(count).toBeGreaterThan(0);
   });
 });
+
+describe('코드 아래 낱말', () => {
+  it('코드 수와 같고 낱말 하나를 세 글자 이내로 줄인다', () => {
+    let count = 0;
+    for (const song of ALL_SONGS)
+      for (const sec of song.sections)
+        if (sec.words) {
+          count++;
+          expect(sec.words.length, `${song.id} ${sec.name}`).toBe(sec.bars.flat().length);
+          for (const w of sec.words) if (w !== null) expect(w, `${song.id} ${sec.name}`).toMatch(/^\S{1,3}~?$/u);
+        }
+    expect(count).toBeGreaterThan(0);
+  });
+});
+
+describe('곡 설명 문장', () => {
+  it('마침표로 끝나는 문장은 명사로 끝나지 않는다', () => {
+    const bad: string[] = [];
+    for (const song of ALL_SONGS) {
+      const texts = [song.keyNote, song.bpmNote, song.dataNote, song.capo ?? '', ...song.sections.map((s) => s.note ?? ''), ...song.points.map((p) => p.text)];
+      for (const t of texts)
+        for (const m of t.matchAll(/(\S+)\.(?=\s|$)/g)) if (!/(다|요|니다)$/.test(m[1])) bad.push(`${song.id}: ${m[1]}.`);
+    }
+    for (const a of ARTISTS) for (const m of a.summary.matchAll(/(\S+)\.(?=\s|$)/g)) if (!/(다|요|니다)$/.test(m[1])) bad.push(`${a.id}: ${m[1]}.`);
+    expect(bad).toEqual([]);
+  });
+});

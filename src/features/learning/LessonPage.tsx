@@ -28,7 +28,7 @@ export default function LessonPage() {
         </Link>{' '}
         /{' '}
         <Link to={`/learn/level/${lesson.level}`} className="hover:underline">
-          레벨 {lesson.level}. {level?.title}
+          레벨 {lesson.level} / {level?.title}
         </Link>
       </nav>
       <header className="mt-1 mb-4">

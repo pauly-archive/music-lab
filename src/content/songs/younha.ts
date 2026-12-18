@@ -26,7 +26,7 @@ export const YOUNHA: Artist = {
       key: 'A',
       mode: 'major',
       bpm: 98,
-      bpmNote: `SongBPM 98. ${AUTO_BPM}`,
+      bpmNote: `SongBPM 값은 98이다. ${AUTO_BPM}`,
       keyNote: 'Ultimate Guitar 채보 두 개는 모두 A, SongBPM은 B로 서로 다르다. 여기서는 채보를 따라 A로 분석한다',
       dataNote: 'Ultimate Guitar 사용자 채보 두 개(투표 3개, 0개)를 맞춰 보고 둘이 같은 부분만 실었다. 두 채보는 이 사이의 화음을 서로 다르게 적었다. 채보의 한 줄을 한 마디로 재생한다.',
       sections: [

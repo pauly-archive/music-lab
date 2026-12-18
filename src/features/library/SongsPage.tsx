@@ -100,7 +100,7 @@ function SongList() {
         </Section>
       ))}
       <Note>
-        코드 진행만 학습용으로 분석합니다. 가사는 구간이 어디인지 찾을 수 있도록 각 구간의 첫머리 몇 단어만 적었습니다. 코드는 사용자 채보 자료를 옮긴 것이라 공식 악보와 다를 수 있으며, 곡마다 출처와 채보의 투표 수를 적었습니다. 템포는 대부분 Spotify 자동 분석 값이라 실제 박의 두 배나 절반으로 잡혔을 수 있습니다. 원곡은 공식 음원으로 들어 주세요.
+        코드 진행만 학습용으로 분석합니다. 가사는 위치를 찾을 수 있도록 구간 첫머리나 코드마다 부르는 낱말 하나만 세 글자까지 적었습니다. 코드는 사용자 채보 자료를 옮긴 것이라 공식 악보와 다를 수 있으며, 곡마다 출처와 채보의 투표 수를 적었습니다. 템포는 대부분 Spotify 자동 분석 값이라 실제 박의 두 배나 절반으로 잡혔을 수 있습니다. 원곡은 공식 음원으로 들어 주세요.
       </Note>
     </div>
   );
@@ -158,7 +158,7 @@ function SongDetail({ song }: { song: Song }) {
 
   return (
     <div>
-      <PageHeader title={song.title} desc={`${song.artist}${song.titleEn ? `, ${song.titleEn}` : ''}. ${song.release}.`} />
+      <PageHeader title={song.title} desc={[song.artist, song.titleEn, song.release].filter(Boolean).join(' / ')} />
       <p className="-mt-3 mb-4 text-sm">
         <TextLink to="/library/songs">곡 목록</TextLink>
       </p>
@@ -300,7 +300,7 @@ function SongDetail({ song }: { song: Song }) {
               <div key={sec.name} className="panel p-3">
                 <div className="mb-2 flex flex-wrap items-center gap-2">
                   <h3 className="font-medium">{sec.name}</h3>
-                  {sec.cue ? <span className="muted text-sm">가사 &ldquo;{sec.cue} &hellip;&rdquo;부터</span> : null}
+                  {sec.cue && !sec.words ? <span className="muted text-sm">가사 &ldquo;{sec.cue} &hellip;&rdquo;부터</span> : null}
                   {sec.key !== sections[0].key || (song.sections[i].key && song.sections[i].key !== song.key) ? (
                     <span className="faint text-xs">이 구간의 조: {fmt(sec.key)}</span>
                   ) : null}
@@ -332,6 +332,7 @@ function SongDetail({ song }: { song: Song }) {
                             title={a ? `${a.roman}, ${a.kind}` : undefined}
                           >
                             <div className="font-medium">{show(sym)}</div>
+                            {sec.words ? <div className="faint text-xs">{sec.words[idx] ?? '\u00a0'}</div> : null}
                             {capo ? <div className="faint text-xs">모양 {show(capoShape(sym, capo))}</div> : null}
                             {view !== 'chord' ? (
                               <div className="text-xs" style={{ color: on ? undefined : color }}>
@@ -386,10 +387,10 @@ function SongDetail({ song }: { song: Song }) {
         <More summary="분석에 쓴 용어">
           <ul className="list-disc space-y-1 pl-5 text-sm">
             <li>
-              <TextLink to="/library/dictionary/secondary-dominant">세컨더리 도미넌트</TextLink>: 조 안의 다른 화음을 잠깐 으뜸음처럼 만드는 딸림화음.
+              <TextLink to="/library/dictionary/secondary-dominant">세컨더리 도미넌트</TextLink>: 조 안의 다른 화음을 잠깐 으뜸음처럼 만드는 딸림화음이다.
             </li>
             <li>
-              <TextLink to="/library/dictionary/borrowed-chord">차용화음</TextLink>: 같은 으뜸음의 다른 조, 주로 단조에서 빌려 온 화음.
+              <TextLink to="/library/dictionary/borrowed-chord">차용화음</TextLink>: 같은 으뜸음의 다른 조, 주로 단조에서 빌려 온 화음이다.
             </li>
             <li>로마 숫자는 대문자가 장화음, 소문자가 단화음이다. 내슈빌 넘버는 단화음에 - 를 붙인다.</li>
           </ul>
@@ -443,7 +444,7 @@ function SongQuiz({ song, bpm, onRecord }: QuizProps) {
   return (
     <div>
       <p className="faint mb-2 text-xs">
-        이 곡의 원래 키 기준으로 문제를 냅니다. 맞힌 수 {score.correct} / {score.total}. 틀린 문제는 내 학습의 오답 노트에 저장됩니다.
+        이 곡의 원래 키 기준으로 문제를 냅니다. 맞힌 수는 {score.total}문제 중 {score.correct}문제입니다. 틀린 문제는 내 학습의 오답 노트에 저장됩니다.
       </p>
       <div className="panel p-4">
         <p className="font-medium">{q.prompt}</p>

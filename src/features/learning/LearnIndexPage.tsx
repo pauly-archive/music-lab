@@ -34,7 +34,7 @@ export default function LearnIndexPage() {
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <h2 className="h2">
                   <Link to={`/learn/level/${lv.level}`} className="hover:underline">
-                    레벨 {lv.level}. {lv.title}
+                    레벨 {lv.level} / {lv.title}
                   </Link>
                 </h2>
                 <span className="faint text-xs">

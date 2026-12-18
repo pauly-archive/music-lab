@@ -24,7 +24,7 @@ export const TRACKS: TrackInfo[] = [
   { id: 'bass', label: '베이스', plays: '근음을 킥과 같은 자리에서 치고, 마디 끝에서 5음으로 다음 코드를 준비' },
   { id: 'rhythm', label: '리듬 기타', plays: '근음과 5음만 있는 파워코드로 리듬을 채움' },
   { id: 'keys', label: '건반', plays: '3음과 7음이 들어간 화음을 길게 눌러 장, 단 색을 결정' },
-  { id: 'lead', label: '리드', plays: '보컬이나 리드 악기 자리. 코드 구성음으로 만든 단순한 선율' },
+  { id: 'lead', label: '리드', plays: '보컬이나 리드 악기 자리 / 코드 구성음으로 만든 단순한 선율' },
 ];
 
 export type TrackSet = Record<TrackId, boolean>;

@@ -70,7 +70,7 @@ export function chordTonesQuestion(rng: Rng): Question {
     prompt: `${sym}의 구성음은?`,
     choices,
     answer,
-    explain: `${sym} = ${CHORD_TYPE_MAP[id].formula.map(fmtToken).join(' ')}. 철자는 도수에 맞춰 쓴다.`,
+    explain: `${sym}의 공식은 ${CHORD_TYPE_MAP[id].formula.map(fmtToken).join(' ')}이고, 철자는 도수에 맞춰 쓴다.`,
     notes: chord.tones.map((t) => t.pitch),
     link: `/explore/chords?c=${encodeURIComponent(`${root}${CHORD_TYPE_MAP[id].suffix}`)}`,
   };

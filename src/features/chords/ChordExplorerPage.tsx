@@ -231,7 +231,7 @@ export default function ChordExplorerPage() {
             <div>
               <Fretboard tuning={tuning} marks={fretMarks} spellings={chord.tones.map((t) => t.pc)} frets={12} />
               <p className="faint mt-1 text-xs">
-                {tuning.name} 튜닝. 지판에서 구성음이 나오는 모든 위치입니다. 튜닝은{' '}
+                {tuning.name} 튜닝의 지판에서 구성음이 나오는 모든 위치입니다. 튜닝은{' '}
                 <TextLink to="/metal/guitar?tab=fretboard">기타 지판</TextLink> 에서 바꿀 수 있습니다.
               </p>
             </div>
@@ -367,7 +367,7 @@ export default function ChordExplorerPage() {
         <p className="mt-2 text-sm">{type.summary}</p>
         {type.practical ? (
           <Callout tone="warn">
-            <strong>이론과 실제 연주의 차이.</strong> {type.practical.reason}
+            <strong>이론과 실제 연주의 차이</strong> {type.practical.reason}
           </Callout>
         ) : null}
         {type.usage ? (

@@ -229,7 +229,7 @@ export default function GuitarBasicsPage() {
             <ChordDiagram key={c.name} shape={c} />
           ))}
         </div>
-        <p className="faint mt-1 text-xs">위가 너트, 세로줄 왼쪽이 6번 줄. 숫자는 손가락 번호(1 검지, 2 중지, 3 약지, 4 새끼). x는 치지 않는 줄, o는 개방현. 누르면 소리가 납니다.</p>
+        <p className="faint mt-1 text-xs">위가 너트이고 세로줄 왼쪽이 6번 줄입니다. 숫자는 손가락 번호이며 1 검지 / 2 중지 / 3 약지 / 4 새끼입니다. x는 치지 않는 줄, o는 개방현입니다. 누르면 소리가 납니다.</p>
         <More summary="피크 사용과 자세">
           <ul className="list-disc space-y-1 pl-5">
             <li>피크는 엄지와 검지 옆면으로 잡고 끝이 조금만 나오게 합니다. 너무 길게 잡으면 줄에 걸립니다.</li>
@@ -284,7 +284,7 @@ function TuningTable({ current, onPick }: { current: string; onPick: (id: string
           })}
         </tbody>
       </table>
-      <p className="faint mt-1 text-xs">숫자는 줄 번호(1번이 가장 높은 줄). 튜닝 이름을 누르면 위 지판이 바뀝니다.</p>
+      <p className="faint mt-1 text-xs">숫자는 줄 번호이며 1번이 가장 높은 줄입니다. 튜닝 이름을 누르면 위 지판이 바뀝니다.</p>
     </div>
   );
 }
