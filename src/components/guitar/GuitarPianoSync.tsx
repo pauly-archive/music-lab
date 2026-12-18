@@ -62,7 +62,6 @@ export function GuitarPianoSync({ tuning, frets = 15, marks, spellings = [], sho
         pcMarks={marks}
         marks={pianoMarks}
         height={96}
-        minWhiteWidth={18}
         onKeyDown={(m) => setSel({ midi: m, from: 'piano' })}
         ariaLabel="기타 음역 피아노"
       />

@@ -229,6 +229,21 @@ body {
     @apply border-b border-[var(--border)] px-2 py-1.5 align-top;
   }
 
+  /* 휴대폰에서는 표가 화면 밖으로 나가지 않도록 칸 안에서 줄을 바꾼다 */
+  @media (max-width: 639px) {
+    .table-ml th,
+    .table-ml td {
+      @apply px-1.5;
+      white-space: normal !important;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+    }
+    .table-tight th,
+    .table-tight td {
+      @apply px-0.5 text-xs;
+    }
+  }
+
   .prose-ml {
     @apply text-[15px] leading-7;
   }

@@ -82,7 +82,7 @@ export function Fretboard({
         width="100%"
         role="group"
         aria-label={`${ariaLabel} (${tuning.name})`}
-        style={{ minWidth: width * 0.78, display: 'block' }}
+        style={{ display: 'block' }}
       >
         {/* 지판 */}
         <rect x={OPEN_W} y={PAD_T - 8} width={frets * FW} height={(n - 1) * SG + 16} fill="var(--bg-subtle)" />

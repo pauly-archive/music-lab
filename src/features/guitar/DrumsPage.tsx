@@ -154,14 +154,14 @@ function GrooveSection() {
           </button>
         ) : null}
       </div>
-      <div className="mt-3 grid items-start gap-4 lg:grid-cols-[auto_minmax(0,30rem)]">
+      <div className="mt-3 grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,30rem)]">
       <div className="order-2 overflow-x-auto lg:order-1">
-        <table className="text-xs" role="grid" aria-label="드럼 패턴, 칸을 눌러 켜고 끕니다">
+        <table className="w-full max-w-xl table-fixed text-xs" role="grid" aria-label="드럼 패턴, 칸을 눌러 켜고 끕니다">
           <thead>
             <tr>
-              <th />
+              <th className="w-[3.5rem]" />
               {pattern.kick.map((_, i) => (
-                <th key={i} className={cn('faint w-7 pb-1 text-center font-normal', i % 4 === 0 && 'text-[var(--fg)]')}>
+                <th key={i} className={cn('faint pb-1 text-center font-normal', i % 4 === 0 && 'text-[var(--fg)]')}>
                   {i % 4 === 0 ? i / 4 + 1 : ''}
                 </th>
               ))}
@@ -177,7 +177,7 @@ function GrooveSection() {
                   </span>
                 </td>
                 {pattern[r.id].map((on, i) => (
-                  <td key={i} className={cn('p-0.5', i % 4 === 0 && 'pl-1.5')}>
+                  <td key={i} className={cn('p-px sm:p-0.5', i % 4 === 0 && 'pl-1 sm:pl-1.5')}>
                     <button
                       type="button"
                       aria-pressed={on}
@@ -185,7 +185,7 @@ function GrooveSection() {
                       onClick={() => toggle(r.id, i)}
                       style={on ? { background: LIMB[r.limb].color } : undefined}
                       className={cn(
-                        'h-6 w-6 rounded border',
+                        'block h-6 w-full rounded border',
                         on ? 'border-transparent' : 'border-[var(--border-strong)] bg-[var(--bg)]',
                         player.step === i && 'ring-2 ring-[var(--playing)]',
                       )}

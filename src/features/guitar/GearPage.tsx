@@ -30,11 +30,7 @@ export default function GearPage() {
       <p className="muted mb-3 text-sm">{group.intro}</p>
       {GEAR_ART_NOTE[group.id] ? (
         <figure className="mb-4 max-w-4xl">
-          <div className="overflow-x-auto">
-            <div className="min-w-[36rem]">
-              <GearArt group={group.id} selected={sel} onPick={pick} names={names} />
-            </div>
-          </div>
+          <GearArt group={group.id} selected={sel} onPick={pick} names={names} />
           <figcaption className="faint mt-1 text-xs">
             {GEAR_ART_NOTE[group.id]} 그림의 부분이나 아래 이름을 누르면 서로 강조됩니다.
           </figcaption>

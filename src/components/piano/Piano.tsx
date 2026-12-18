@@ -60,7 +60,7 @@ export function Piano({
   onKeyDown,
   onKeyUp,
   height = 120,
-  minWhiteWidth = 26,
+  minWhiteWidth = 12,
   ariaLabel = '피아노 건반',
 }: PianoProps) {
   const active = useActiveNotes();

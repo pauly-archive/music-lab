@@ -87,7 +87,7 @@ export function TabGrid({ phrase, active = null, barLength = 16 }: { phrase: Tab
   const starts = phrase.steps.reduce<number[]>((acc, _st, i) => [...acc, i ? acc[i - 1] + phrase.steps[i - 1].len : 0], []);
   return (
       <div className="overflow-x-auto rounded border border-[var(--border)] bg-[var(--bg-subtle)] p-2">
-        <div className="flex font-mono text-xs leading-5" role="img" aria-label={`${phrase.title} 타브`}>
+        <div className="flex max-w-3xl font-mono text-xs leading-5" role="img" aria-label={`${phrase.title} 타브`}>
           <div className="pr-1 text-right">
             <div className="h-5" />
             {[...names].reverse().map((nm, i) => (
@@ -104,7 +104,7 @@ export function TabGrid({ phrase, active = null, barLength = 16 }: { phrase: Tab
               <div
                 key={i}
                 className={cn('shrink-0 text-center', barStart && 'border-l border-[var(--border-strong)]', on && 'bg-[var(--bg)] font-bold')}
-                style={{ width: Math.max(26, st.len * CELL) }}
+                style={{ flex: `${st.len} 1 0`, minWidth: 16, maxWidth: Math.max(26, st.len * CELL) }}
               >
                 <div className="faint h-5 text-[10px] whitespace-nowrap">{head}</div>
                 {Array.from({ length: n }, (_, k) => n - 1 - k).map((s) => {

@@ -122,7 +122,7 @@ function MiniPiano({ midis, marks }: { midis: number[]; marks: Map<number, KeyMa
   const r = rangeFor(midis, 2);
   return (
     <div className="mt-2 overflow-x-auto">
-      <Piano from={r.from} to={r.to} marks={marks} labels={labels} height={96} minWhiteWidth={18} />
+      <Piano from={r.from} to={r.to} marks={marks} labels={labels} height={96} />
     </div>
   );
 }

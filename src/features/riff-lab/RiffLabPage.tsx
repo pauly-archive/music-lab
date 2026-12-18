@@ -371,16 +371,16 @@ function RiffGrid({ riff, rows, active, onNote, onFlag, onDrum }: GridProps) {
   const idx = riff.steps.map((_, i) => i);
   const col = (i: number) => cn('p-0 border-b border-[var(--border)]', i % 4 === 3 ? 'border-r-2 border-r-[var(--border-strong)]' : 'border-r', active === i && 'bg-[var(--accent-soft)]');
   const head = 'sticky left-0 z-10 bg-[var(--bg)] pr-2 text-right font-normal whitespace-nowrap';
-  const cell = 'block h-6 w-6 text-[10px] leading-6';
+  const cell = 'block h-6 w-full text-[10px] leading-6';
   const noteRows = rows.map((row, r) => ({ row, r })).reverse();
   return (
-    <div className="mt-3 max-w-full overflow-x-auto pb-1">
-      <table className="border-collapse text-xs" aria-label="리프 입력 격자">
+    <div className="mt-3 w-full max-w-full overflow-x-auto pb-1 lg:w-auto">
+      <table className="w-full table-fixed border-collapse text-xs" style={{ minWidth: idx.length > 16 ? 72 + idx.length * 20 : undefined, maxWidth: 72 + idx.length * 28 }} aria-label="리프 입력 격자">
         <thead>
           <tr>
-            <th className={head} />
+            <th className={cn(head, 'w-[4.5rem]')} />
             {idx.map((i) => (
-              <th key={i} className={cn('h-5 w-6 font-normal', active === i ? 'bg-[var(--playing)] text-black' : 'faint')}>
+              <th key={i} className={cn('h-5 font-normal', active === i ? 'bg-[var(--playing)] text-black' : 'faint')}>
                 {i % 4 === 0 ? i / 4 + 1 : ''}
               </th>
             ))}

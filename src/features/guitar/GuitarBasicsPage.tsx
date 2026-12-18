@@ -248,7 +248,7 @@ function TuningTable({ current, onPick }: { current: string; onPick: (id: string
   const maxStrings = Math.max(...TUNINGS.map((t) => t.strings.length));
   return (
     <div className="overflow-x-auto">
-      <table className="table-ml w-full text-sm">
+      <table className="table-ml table-tight w-full text-sm">
         <thead>
           <tr>
             <th className="text-left">튜닝</th>
@@ -308,7 +308,7 @@ function FretSemitone({ tuningId }: { tuningId: string }) {
         />
       </div>
       <div className="overflow-x-auto">
-        <table className="table-ml text-center text-sm">
+        <table className="table-ml table-tight text-center text-sm">
           <tbody>
             <tr>
               <th className="text-left font-normal">프렛</th>

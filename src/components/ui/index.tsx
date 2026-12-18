@@ -150,7 +150,7 @@ export function Tabs<T extends string>({
   onChange: (v: T) => void;
 }) {
   return (
-    <div role="tablist" className="mb-4 flex gap-1 overflow-x-auto border-b border-[var(--border)]">
+    <div role="tablist" className="mb-4 flex flex-wrap gap-x-1 border-b border-[var(--border)]">
       {tabs.map((t) => (
         <button
           key={t.value}

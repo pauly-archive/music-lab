@@ -229,7 +229,7 @@ function PowerChordSection() {
         <Fretboard tuning={tuning} frets={12} posMarks={posMarks} labels="letter" ariaLabel="파워코드 위치" />
       </div>
       <div className="mt-2">
-        <Piano from={36} to={71} marks={pianoMarks} height={90} minWhiteWidth={16} />
+        <Piano from={36} to={71} marks={pianoMarks} height={90} />
       </div>
       <table className="table-ml mt-4 w-full max-w-2xl text-sm">
         <thead>

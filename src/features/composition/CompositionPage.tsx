@@ -237,6 +237,7 @@ export default function CompositionPage() {
         <p className="muted mb-2 text-sm">
           빈 칸을 누르면 고른 길이의 음이 들어가고, 음을 누르면 지워집니다. 멜로디는 한 번에 한 음만 나오므로 겹치는 음은 새 음으로 바뀝니다. 색이 진한 음은 그 마디 코드의 구성음이고, 테두리만 있는 음은 코드 밖의 음입니다.
         </p>
+        <p className="faint mb-1 text-xs sm:hidden">휴대폰에서는 격자를 옆으로 밀어 뒤의 마디를 봅니다.</p>
         <div className="overflow-x-auto">
           <div
             className="relative grid select-none"
