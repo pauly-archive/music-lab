@@ -4,6 +4,7 @@ import { Field, Note, PageHeader, Segmented, Tabs } from '@/components/ui';
 import { CURRICULUM } from '@/content/curriculum';
 import { LESSONS, lessonsOfLevel } from '@/content/lessons';
 import { SONG_MAP } from '@/content/songs/hanroro';
+import { CloudSection } from './CloudSync';
 import { TUNINGS } from '@/engine/theory/guitar';
 import type { AccidentalPref, LabelMode } from '@/engine/theory/notes';
 import { useProgress, validateImport, type ExportFile, type Favorite } from '@/store/progress';
@@ -53,7 +54,7 @@ export default function MyLearningPage() {
   const current = (TABS.some((t) => t.value === tab) ? tab : 'progress') as Tab;
   return (
     <div>
-      <PageHeader title="내 학습" desc="학습 기록은 이 브라우저의 LocalStorage에만 저장된다. 다른 기기와 동기화되지 않는다." />
+      <PageHeader title="내 학습" desc="학습 기록은 이 브라우저에 저장된다. 구글 계정으로 로그인하면 다른 기기와 자동으로 동기화된다." />
       <Tabs value={current} onChange={(v) => navigate(`/my/${v}`)} tabs={TABS} />
       {current === 'progress' ? <ProgressTab /> : null}
       {current === 'favorites' ? <FavoritesTab /> : null}
@@ -373,7 +374,7 @@ function SettingsTab() {
       </section>
       <section className="space-y-3">
         <h2 className="h2">데이터</h2>
-        <Note>로그인과 서버가 없어 기록은 이 브라우저에만 남는다. 브라우저 데이터를 지우면 사라지고, 다른 기기와 자동으로 동기화되지 않는다. 다른 기기로 옮기려면 JSON 파일로 내보낸 뒤 가져오기를 쓴다.</Note>
+        <Note>기록은 이 브라우저에 저장된다. 구글 계정으로 로그인하지 않으면 브라우저 데이터를 지울 때 사라지고 다른 기기와 동기화되지 않는다. 로그인하지 않고 옮기려면 JSON 파일로 내보낸 뒤 가져오기를 쓴다.</Note>
         <div className="flex flex-wrap gap-2">
           <button className="btn" onClick={exportJson}>
             JSON 내보내기
@@ -406,6 +407,7 @@ function SettingsTab() {
         </div>
         {msg ? <p className="text-sm">{msg}</p> : null}
       </section>
+      <CloudSection />
     </div>
   );
 }
