@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { TabView } from '@/components/guitar/TabView';
-import { KV, More, Note, PageHeader, Section, Segmented } from '@/components/ui';
+import { KV, More, Note, PageHeader, Section, Segmented, Tag, TagList, type TagTone } from '@/components/ui';
 import { TECHNIQUES, TECHNIQUE_MAP } from '@/content/metal/techniques';
 import type { Technique, TechniqueLevel } from '@/content/metal/types';
 import { ArtistLinks, BackLink, GenreLinks, TechniqueLinks } from '@/features/metal/common';
 
 const LEVEL_LABEL: Record<TechniqueLevel, string> = { basic: '기본', advanced: '고급' };
+const LEVEL_TONE: Record<TechniqueLevel, TagTone> = { basic: 'sage', advanced: 'clay' };
 
 export default function TechniquesPage() {
   const { techId } = useParams();
@@ -75,9 +76,16 @@ function TechniqueDetail({ t }: { t: Technique }) {
   return (
     <div>
       <BackLink to="/metal/techniques" label="연주 기법 목록" />
-      <PageHeader title={t.nameKo} desc={`${t.name}, ${LEVEL_LABEL[t.level]}`} />
-      <p className="max-w-3xl leading-7">{t.definition}</p>
-      <p className="muted mt-1 max-w-3xl text-sm">{t.purpose}</p>
+      <h1 className="page-title">{t.nameKo}</h1>
+      <div className="mt-2 mb-4">
+        <TagList>
+          <Tag tone="stone">{t.name}</Tag>
+          <Tag tone={LEVEL_TONE[t.level]}>{LEVEL_LABEL[t.level]}</Tag>
+        </TagList>
+      </div>
+      <p className="max-w-3xl leading-7">
+        {t.definition} {t.purpose}
+      </p>
 
       {t.tab ? (
         <Section title={`연습 패턴: ${t.tab.title}`}>
@@ -95,9 +103,8 @@ function TechniqueDetail({ t }: { t: Technique }) {
             </ol>
           </Section>
           <More summary="소리, 흔한 실수, 단계별 연습">
-            <p>
-              <b>소리.</b> {t.sound}
-            </p>
+            <p className="font-medium">소리</p>
+            <p>{t.sound}</p>
             <p className="mt-2 font-medium">흔한 실수</p>
             <ul className="list-disc pl-5">
               {t.mistakes.map((m) => (

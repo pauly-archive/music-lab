@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { Tag, TagList } from '@/components/ui';
 import type { Source } from '@/content/metal/types';
 import { ARTIST_MAP } from '@/content/metal/artists';
 import { GENRE_MAP } from '@/content/metal/genres';
@@ -26,16 +27,13 @@ export function GenreLinks({ ids }: { ids: string[] }) {
   const list = ids.map((id) => GENRE_MAP[id]).filter(Boolean);
   if (!list.length) return <span className="faint">없음</span>;
   return (
-    <>
-      {list.map((g, i) => (
-        <span key={g.id}>
-          {i ? ', ' : ''}
-          <Link className="link" to={`/metal/genres/${g.id}`}>
-            {g.nameKo}
-          </Link>
-        </span>
+    <TagList>
+      {list.map((x) => (
+        <Tag key={x.id} tone="sage" to={`/metal/genres/${x.id}`}>
+          {x.nameKo}
+        </Tag>
       ))}
-    </>
+    </TagList>
   );
 }
 
@@ -43,16 +41,13 @@ export function ArtistLinks({ ids }: { ids: string[] }) {
   const list = ids.map((id) => ARTIST_MAP[id]).filter(Boolean);
   if (!list.length) return <span className="faint">없음</span>;
   return (
-    <>
-      {list.map((a, i) => (
-        <span key={a.id}>
-          {i ? ', ' : ''}
-          <Link className="link" to={`/metal/artists/${a.id}`}>
-            {a.name}
-          </Link>
-        </span>
+    <TagList>
+      {list.map((x) => (
+        <Tag key={x.id} tone="sky" to={`/metal/artists/${x.id}`}>
+          {x.name}
+        </Tag>
       ))}
-    </>
+    </TagList>
   );
 }
 
@@ -60,16 +55,13 @@ export function TechniqueLinks({ ids }: { ids: string[] }) {
   const list = ids.map((id) => TECHNIQUE_MAP[id]).filter(Boolean);
   if (!list.length) return <span className="faint">없음</span>;
   return (
-    <>
-      {list.map((t, i) => (
-        <span key={t.id}>
-          {i ? ', ' : ''}
-          <Link className="link" to={`/metal/techniques/${t.id}`}>
-            {t.nameKo}
-          </Link>
-        </span>
+    <TagList>
+      {list.map((x) => (
+        <Tag key={x.id} tone="sand" to={`/metal/techniques/${x.id}`}>
+          {x.nameKo}
+        </Tag>
       ))}
-    </>
+    </TagList>
   );
 }
 

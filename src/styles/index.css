@@ -32,6 +32,20 @@
   --bad: #dc2626;
   --playing-dark-key: #a16207;
 
+  /* 태그 색: 채도를 낮춘 자연색. 배경과 글자 한 쌍씩 쓴다. */
+  --tag-sage-bg: #e9f0e6;
+  --tag-sage-fg: #3d5a3a;
+  --tag-sand-bg: #f4ede0;
+  --tag-sand-fg: #6b5530;
+  --tag-sky-bg: #e4edf3;
+  --tag-sky-fg: #34566b;
+  --tag-clay-bg: #f5e7e1;
+  --tag-clay-fg: #7a4535;
+  --tag-lilac-bg: #ede9f3;
+  --tag-lilac-fg: #554a70;
+  --tag-stone-bg: #eeeeec;
+  --tag-stone-fg: #4b4b47;
+
   --key-white: #ffffff;
   --key-black: #27272a;
   --key-border: #a1a1aa;
@@ -62,6 +76,19 @@
   --ok: #4ade80;
   --bad: #f87171;
   --playing-dark-key: #facc15;
+
+  --tag-sage-bg: #1f2a1e;
+  --tag-sage-fg: #b5ccaf;
+  --tag-sand-bg: #2b251a;
+  --tag-sand-fg: #d9c6a0;
+  --tag-sky-bg: #1a2530;
+  --tag-sky-fg: #a9c4d6;
+  --tag-clay-bg: #2e1f1a;
+  --tag-clay-fg: #dcb3a5;
+  --tag-lilac-bg: #241f2e;
+  --tag-lilac-fg: #c3b8da;
+  --tag-stone-bg: #232325;
+  --tag-stone-fg: #c4c4c0;
 
   --key-white: #e4e4e7;
   --key-black: #18181b;
@@ -141,6 +168,31 @@ body {
 
   .btn-ghost {
     @apply border-transparent bg-transparent;
+  }
+
+  .tag {
+    @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs leading-5 font-medium whitespace-nowrap;
+  }
+  .tag-sage {
+    @apply bg-[var(--tag-sage-bg)] text-[var(--tag-sage-fg)];
+  }
+  .tag-sand {
+    @apply bg-[var(--tag-sand-bg)] text-[var(--tag-sand-fg)];
+  }
+  .tag-sky {
+    @apply bg-[var(--tag-sky-bg)] text-[var(--tag-sky-fg)];
+  }
+  .tag-clay {
+    @apply bg-[var(--tag-clay-bg)] text-[var(--tag-clay-fg)];
+  }
+  .tag-lilac {
+    @apply bg-[var(--tag-lilac-bg)] text-[var(--tag-lilac-fg)];
+  }
+  .tag-stone {
+    @apply bg-[var(--tag-stone-bg)] text-[var(--tag-stone-fg)];
+  }
+  a.tag:hover {
+    @apply underline underline-offset-2;
   }
 
   .chip {

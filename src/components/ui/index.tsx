@@ -171,3 +171,21 @@ export function Tabs<T extends string>({
     </div>
   );
 }
+
+export type TagTone = 'sage' | 'sand' | 'sky' | 'clay' | 'lilac' | 'stone';
+
+/** 둥근 태그. 분류, 난이도, 관련 항목처럼 짧은 낱말에 쓴다. */
+export function Tag({ tone = 'stone', children, to }: { tone?: TagTone; children: ReactNode; to?: string }) {
+  const cls = `tag tag-${tone}`;
+  return to ? (
+    <Link to={to} className={cls}>
+      {children}
+    </Link>
+  ) : (
+    <span className={cls}>{children}</span>
+  );
+}
+
+export function TagList({ children }: { children: ReactNode }) {
+  return <div className="flex flex-wrap gap-1.5">{children}</div>;
+}
