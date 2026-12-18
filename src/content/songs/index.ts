@@ -11,8 +11,23 @@ import { JANNABI } from './jannabi';
 import { DAY6 } from './day6';
 import { NERDCONNECTION } from './nerdconnection';
 import { YOUNHA } from './younha';
+import { BEAT_SOURCES, SECTION_BEATS } from './beats';
+import { chordU } from './sources';
 
 export const ARTISTS: Artist[] = [HANRORO, SILICAGEL, WAVETOEARTH, CHOIYUREE, JANNABI, DAY6, NERDCONNECTION, YOUNHA];
+
+// 코드 길이와 그 출처를 곡 데이터에 붙인다
+for (const artist of ARTISTS) {
+  for (const song of artist.songs) {
+    const beats = SECTION_BEATS[song.id];
+    if (!beats) continue;
+    song.sections = song.sections.map((sec, i) => ({ ...sec, beats: beats[i] }));
+    const url = chordU('', BEAT_SOURCES[song.id]).url;
+    const has = song.sources.find((s) => s.url === url);
+    if (has) has.label = `${has.label.replace(/\)$/, '')}, 코드 길이)`;
+    else song.sources = [...song.sources, { label: 'ChordU: 박 단위 코드 자동 분석 (코드 길이)', url }];
+  }
+}
 
 export const ALL_SONGS: Song[] = ARTISTS.flatMap((a) => a.songs);
 

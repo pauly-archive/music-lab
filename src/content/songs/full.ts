@@ -9,6 +9,8 @@ export interface FullPart {
   name: string;
   key?: string;
   bars: string[][];
+  /** 코드마다 몇 박을 끄는지. beats.ts 의 FULL_BEATS 에서 채운다 */
+  beats?: number[];
 }
 
 export interface FullSong {

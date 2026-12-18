@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { analyzeChordInKey, nashvilleOf } from '@/engine/theory/progression';
 import { parseChordSymbol } from '@/engine/theory/chords/parse';
 import { ALL_TRACKS, bandEvents, TRACKS } from '@/engine/theory/ensemble';
-import { chordBeats, flattenBars, rng, songEvents, songQuestion, strumEvents, transposeBars, transposeKey } from '@/engine/theory/song';
+import { beatsLabel, chordBeats, flattenBars, rng, songEvents, songQuestion, strumEvents, toMeasures, transposeBars, transposeKey } from '@/engine/theory/song';
+import { FULL_BEATS, SECTION_BEATS } from '@/content/songs/beats';
+import { FULL_SONGS as FULL } from '@/content/songs/full';
 import { ALL_SONGS, ARTISTS, ARTIST_OF, SONG_MAP } from '@/content/songs';
 
 describe('내슈빌 넘버', () => {
@@ -229,5 +231,68 @@ describe('전곡 모드', () => {
       }
     }
     expect(Object.keys(FULL_SONGS).sort()).toEqual(ALL_SONGS.map((s) => s.id).sort());
+  });
+});
+
+describe('코드 길이', () => {
+  const count = (bars: string[][]) => bars.reduce((n, b) => n + b.length, 0);
+  it('구간마다 코드 수와 길이 수가 같고 마디가 딱 떨어진다', () => {
+    for (const [id, secs] of Object.entries(SECTION_BEATS)) {
+      const song = SONG_MAP[id];
+      expect(song, id).toBeDefined();
+      expect(secs.length, id).toBe(song.sections.length);
+      const bar = chordBeats(song.meter);
+      song.sections.forEach((sec, i) => {
+        expect(secs[i].length, `${id} ${sec.name}`).toBe(count(sec.bars));
+        expect(sec.beats, `${id} ${sec.name}`).toEqual(secs[i]);
+        expect(secs[i].every((b) => Number.isInteger(b) && b > 0), `${id} ${sec.name}`).toBe(true);
+        expect(secs[i].reduce((a, b) => a + b, 0) % bar, `${id} ${sec.name}`).toBe(0);
+      });
+    }
+  });
+
+  it('전곡 모드 파트마다 코드 수와 길이 수가 같다', () => {
+    for (const [id, parts] of Object.entries(FULL_BEATS)) {
+      const full = FULL[id];
+      expect(parts.length, id).toBe(full.parts.length);
+      full.parts.forEach((p, i) => {
+        expect(parts[i].length, `${id} ${p.name}`).toBe(count(p.bars));
+        expect(parts[i].every((b) => Number.isInteger(b) && b > 0), `${id} ${p.name}`).toBe(true);
+      });
+    }
+  });
+
+  it('0+0 앞부분은 코드 하나가 두 마디 이상이고 한 마디에 코드 넷이 몰리지 않는다', () => {
+    const sec = SONG_MAP['zero-plus-zero'].sections[0];
+    const slots = flattenBars(sec.bars, 4, sec.beats);
+    expect(slots.map((s) => s.beats)).toEqual([8, 8, 8, 8, 16, 16]);
+    const measures = toMeasures(slots, 4);
+    expect(measures).toHaveLength(16);
+    expect(measures.every((m) => m.length === 1)).toBe(true);
+    // A가 두 마디 이어지고 둘째 마디는 이어진 칸이다
+    expect(measures[0][0]).toMatchObject({ symbol: 'A', tie: false });
+    expect(measures[1][0]).toMatchObject({ symbol: 'A', tie: true });
+  });
+
+  it('마디를 넘는 코드는 다음 마디로 나누고 반 마디 코드는 한 마디에 둘이 들어간다', () => {
+    const measures = toMeasures(
+      [
+        { symbol: 'C', bar: 0, beats: 6 },
+        { symbol: 'G', bar: 0, beats: 2 },
+      ],
+      4,
+    );
+    expect(measures.map((m) => m.map((c) => `${c.symbol}${c.beats}${c.tie ? '~' : ''}`))).toEqual([['C4'], ['C2~', 'G2']]);
+    expect(beatsLabel(8, 4)).toBe('2마디');
+    expect(beatsLabel(2, 4)).toBe('반 마디');
+    expect(beatsLabel(6, 4)).toBe('1마디 반');
+    expect(beatsLabel(1, 4)).toBe('1박');
+  });
+
+  it('재생 길이는 코드 길이의 합과 같다', () => {
+    const song = SONG_MAP['landing-in-love'];
+    const sec = song.sections[0];
+    const { length } = songEvents(flattenBars(sec.bars, 4, sec.beats), song.key, song.mode, 120);
+    expect(length).toBeCloseTo((sec.beats!.reduce((a, b) => a + b, 0) * 60) / 120, 5);
   });
 });

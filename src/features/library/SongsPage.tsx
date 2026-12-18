@@ -12,9 +12,10 @@ import { fmtSymbol } from '@/engine/theory/chords/build';
 import { parseChordSymbol } from '@/engine/theory/chords/parse';
 import { fmt } from '@/engine/theory/notes';
 import { analyzeChordInKey, nashvilleOf, voiceLead } from '@/engine/theory/progression';
-import { capoOptions, capoShape, chordBeats, flattenBars, plainLabel, songEvents, songQuestion, strumEvents, transposeBars, transposeKey } from '@/engine/theory/song';
+import { beatsLabel, capoOptions, capoShape, chordBeats, flattenBars, plainLabel, songEvents, songQuestion, strumEvents, toMeasures, transposeBars, transposeKey, type ChordSlot } from '@/engine/theory/song';
 import { ARTISTS, SONG_MAP } from '@/content/songs';
 import { FULL_SONGS } from '@/content/songs/full';
+import { FULL_BEATS } from '@/content/songs/beats';
 import type { Song } from '@/content/songs/types';
 import type { ScheduledEvent } from '@/engine/audio/engine';
 import { playNotes, usePlayer } from '@/hooks/useAudio';
@@ -31,6 +32,58 @@ const show = (symbol: string) => {
 };
 
 const FN_COLOR: Record<string, string> = { T: 'var(--role-fifth)', SD: 'var(--role-third)', D: 'var(--role-seventh)' };
+
+/**
+ * 코드를 마디 칸에 나눠 그린다. 세로선 하나가 한 마디이고, 코드가 여러 마디 이어지면 다음 마디에 흐린 글씨로 다시 적는다.
+ * 칸 너비는 박 수에 비례한다.
+ */
+function Measures(props: {
+  slots: ChordSlot[];
+  bpb: number;
+  chordKey: string;
+  mode: Song['mode'];
+  view: View;
+  capo: number;
+  words?: (string | null)[];
+  active: number | null;
+  onHear: (symbol: string, key: string) => void;
+  compact?: boolean;
+}) {
+  const { slots, bpb, chordKey, mode, view, capo, words, active, onHear, compact } = props;
+  const measures = toMeasures(slots, bpb);
+  return (
+    <div className="flex flex-wrap gap-y-2">
+      {measures.map((cells, m) => (
+        <div key={m} className={cn('flex border-l-2 border-[var(--border-strong)]', compact ? 'w-24' : 'w-32')}>
+          {cells.map((cell, c) => {
+            const a = analyzeChordInKey(cell.symbol, chordKey, mode);
+            const on = active === cell.index;
+            const color = a ? (a.diatonic ? FN_COLOR[a.fn ?? ''] : 'var(--role-tension)') : undefined;
+            return (
+              <button
+                key={c}
+                type="button"
+                style={{ flex: cell.beats }}
+                className={cn('min-w-0 rounded px-1 py-1 text-left', compact && 'text-sm', on && 'bg-[var(--playing)] text-black')}
+                onClick={() => onHear(cell.symbol, chordKey)}
+                title={`${show(cell.symbol)}, ${beatsLabel(slots[cell.index].beats, bpb)}${a ? `, ${a.roman}` : ''}`}
+              >
+                <div className={cn('truncate font-medium', cell.tie && !on && 'faint font-normal')}>{show(cell.symbol)}</div>
+                {!cell.tie && words ? <div className="faint truncate text-xs">{words[cell.index] ?? '\u00a0'}</div> : null}
+                {!cell.tie && capo ? <div className="faint truncate text-xs">모양 {show(capoShape(cell.symbol, capo))}</div> : null}
+                {!cell.tie && view !== 'chord' ? (
+                  <div className="truncate text-xs" style={{ color: on ? undefined : color }}>
+                    {view === 'plain' ? plainLabel(cell.symbol, chordKey, mode) : view === 'roman' ? (a?.roman ?? '?') : nashvilleOf(cell.symbol, chordKey)}
+                  </div>
+                ) : null}
+              </button>
+            );
+          })}
+        </div>
+      ))}
+    </div>
+  );
+}
 
 const listen = (song: Song) => {
   const q = encodeURIComponent(`${song.artist} ${song.title}`);
@@ -129,6 +182,8 @@ function SongDetail({ song }: { song: Song }) {
   const [click, setClick] = useState(false);
   const [unit, setUnit] = useState<'bar' | 'half'>('bar');
   const per = chordBeats(song.meter, unit);
+  const bpb = chordBeats(song.meter);
+  const hasBeats = song.sections.every((sec) => sec.beats);
   const [playing, setPlaying] = useState<number | null>(null);
 
   const sections = song.sections.map((sec) => {
@@ -140,7 +195,7 @@ function SongDetail({ song }: { song: Song }) {
   const playSection = (i: number, loop: boolean) => {
     const sec = sections[i];
     const make = accomp === 'guitar' ? strumEvents : songEvents;
-    const { events, length } = make(flattenBars(sec.bars, per), sec.key, song.mode, bpm, click, song.meter);
+    const { events, length } = make(flattenBars(sec.bars, per, sec.beats), sec.key, song.mode, bpm, click, song.meter);
     setPlaying(i);
     if (loop) void player.loop(events, length);
     else void player.run(events);
@@ -151,7 +206,7 @@ function SongDetail({ song }: { song: Song }) {
   };
 
   const full = FULL_SONGS[song.id];
-  const fullParts = (full?.parts ?? []).map((p) => ({ ...p, key: transposeKey(p.key ?? song.key, song.key, target), bars: transposeBars(p.bars, song.key, target) }));
+  const fullParts = (full?.parts ?? []).map((p, i) => ({ ...p, beats: FULL_BEATS[song.id]?.[i], key: transposeKey(p.key ?? song.key, song.key, target), bars: transposeBars(p.bars, song.key, target) }));
   /** 전곡 모드: 구간마다 반주를 만든 뒤 시간과 코드 번호를 이어 붙인다. playing 은 -1 로 둔다 */
   const playFull = () => {
     const make = accomp === 'guitar' ? strumEvents : songEvents;
@@ -159,7 +214,7 @@ function SongDetail({ song }: { song: Song }) {
     let offset = 0;
     let count = 0;
     for (const part of fullParts) {
-      const slots = flattenBars(part.bars, per);
+      const slots = flattenBars(part.bars, per, part.beats);
       const { events, length } = make(slots, part.key, song.mode, bpm, click, song.meter);
       for (const e of events) all.push({ ...e, time: e.time + offset, index: e.index === undefined ? undefined : e.index + count });
       offset += length;
@@ -178,8 +233,8 @@ function SongDetail({ song }: { song: Song }) {
     const a = analyzeChordInKey(symbol, key, song.mode);
     if (a) void playNotes(voiceLead(a.chord, null), 1.2, accomp === 'guitar' ? 'guitar-acoustic' : 'piano');
   };
-  const labLink = (bars: string[][], key: string) => {
-    const slots = flattenBars(bars, per);
+  const labLink = (bars: string[][], key: string, lengths?: number[]) => {
+    const slots = flattenBars(bars, per, lengths);
     const q = new URLSearchParams({ chords: slots.map((s) => s.symbol).join(','), key, mode: song.mode, bpm: String(bpm) });
     // 마디 안 코드 수가 다르면 박 수를 맞출 수 없으므로 가장 흔한 길이로 보낸다
     const beats = Math.max(1, Math.round(slots.reduce((sum, s) => sum + s.beats, 0) / slots.length));
@@ -251,20 +306,22 @@ function SongDetail({ song }: { song: Song }) {
             <span className="label">빠르기 (BPM)</span>
             <input type="number" className="input w-24" min={40} max={200} value={bpm} onChange={(e) => setBpm(Math.max(40, Math.min(200, Number(e.target.value) || bpm)))} />
           </label>
-          <label>
-            <span className="label">코드 길이</span>
-            <select
-              className="input"
-              value={unit}
-              onChange={(e) => {
-                stop();
-                setUnit(e.target.value as 'bar' | 'half');
-              }}
-            >
-              <option value="bar">한 마디</option>
-              <option value="half">반 마디</option>
-            </select>
-          </label>
+          {hasBeats ? null : (
+            <label>
+              <span className="label">코드 길이</span>
+              <select
+                className="input"
+                value={unit}
+                onChange={(e) => {
+                  stop();
+                  setUnit(e.target.value as 'bar' | 'half');
+                }}
+              >
+                <option value="bar">한 마디</option>
+                <option value="half">반 마디</option>
+              </select>
+            </label>
+          )}
           {song.bpm && bpm !== song.bpm ? (
             <button type="button" className="btn btn-sm" onClick={() => setBpm(song.bpm ?? bpm)}>
               원곡 빠르기
@@ -353,7 +410,6 @@ function SongDetail({ song }: { song: Song }) {
 
         <div className="mt-3 space-y-4">
           {sections.map((sec, i) => {
-            let n = 0;
             return (
               <div key={sec.name} className="panel p-3">
                 <div className="mb-2 flex flex-wrap items-center gap-2">
@@ -369,46 +425,27 @@ function SongDetail({ song }: { song: Song }) {
                   <button type="button" className="btn btn-sm" onClick={() => playSection(i, true)}>
                     반복
                   </button>
-                  <Link className="btn btn-sm btn-ghost" to={labLink(sec.bars, sec.key)}>
+                  <Link className="btn btn-sm btn-ghost" to={labLink(sec.bars, sec.key, sec.beats)}>
                     진행 실험실에서 열기
                   </Link>
                 </div>
-                <div className="flex flex-wrap gap-1">
-                  {sec.bars.map((bar, b) => (
-                    <div key={b} className="flex border-l-2 border-[var(--border-strong)] pl-1">
-                      {bar.map((sym, c) => {
-                        const idx = n++;
-                        const a = analyzeChordInKey(sym, sec.key, song.mode);
-                        const on = playing === i && active === idx;
-                        const color = a ? (a.diatonic ? FN_COLOR[a.fn ?? ''] : 'var(--role-tension)') : undefined;
-                        return (
-                          <button
-                            key={c}
-                            type="button"
-                            className={cn('min-w-14 rounded px-2 py-1 text-center', on && 'bg-[var(--playing)] text-black')}
-                            onClick={() => hear(sym, sec.key)}
-                            title={a ? `${a.roman}, ${a.kind}` : undefined}
-                          >
-                            <div className="font-medium">{show(sym)}</div>
-                            {sec.words ? <div className="faint text-xs">{sec.words[idx] ?? '\u00a0'}</div> : null}
-                            {capo ? <div className="faint text-xs">모양 {show(capoShape(sym, capo))}</div> : null}
-                            {view !== 'chord' ? (
-                              <div className="text-xs" style={{ color: on ? undefined : color }}>
-                                {view === 'plain' ? plainLabel(sym, sec.key, song.mode) : view === 'roman' ? (a?.roman ?? '?') : nashvilleOf(sym, sec.key)}
-                              </div>
-                            ) : null}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  ))}
-                </div>
+                <Measures
+                  slots={flattenBars(sec.bars, per, sec.beats)}
+                  bpb={bpb}
+                  chordKey={sec.key}
+                  mode={song.mode}
+                  view={view}
+                  capo={capo}
+                  words={sec.words}
+                  active={playing === i ? active : null}
+                  onHear={hear}
+                />
                 {sec.note ? <p className="faint mt-2 text-xs">{sec.note}</p> : null}
               </div>
             );
           })}
         </div>
-        <p className="faint mt-2 text-xs">세로선 하나는 채보의 한 줄입니다. 채보에는 코드마다 몇 박을 끄는지 적혀 있지 않아서, 코드 하나를 한 마디로 재생합니다. 원곡에서 코드가 더 빨리 바뀌는 곳은 코드 길이를 반 마디로 바꿔 들어 보세요.</p>
+        <p className="faint mt-2 text-xs">{hasBeats ? '세로선 하나가 한 마디입니다. 코드가 여러 마디 이어지면 다음 마디에 흐린 글씨로 다시 적었습니다. 코드 길이는 ChordU의 음원 자동 분석을 채보에 맞춰 반 마디 단위로 반올림한 값이라 원곡과 조금 다를 수 있습니다. 코드를 누르고 있으면 몇 마디인지 보입니다.' : '세로선 하나가 한 마디입니다. 이 곡은 코드 길이를 확인할 자료를 찾지 못해 코드 하나를 한 마디로 적었습니다. 원곡에서 코드가 더 빨리 바뀌는 곳은 코드 길이를 반 마디로 바꿔 들어 보세요.'}</p>
         <More summary="도수와 로마 숫자 읽는 법">
           <ul className="list-disc space-y-1 pl-5 text-sm">
             <li>도수는 코드의 근음이 그 조의 으뜸음에서 몇 번째 음인지를 나타냅니다. F 장조라면 F가 1도, Bb이 4도, C가 5도입니다.</li>
@@ -462,7 +499,7 @@ function SongDetail({ song }: { song: Song }) {
       {full ? (
         <Section title="전곡 모드 (참고용)">
           <p className="muted text-sm">
-            채보에 적힌 순서대로 곡 전체의 코드를 처음부터 끝까지 이어서 재생합니다. 가사는 싣지 않았습니다. 투표 {full.votes}개를 받은 Ultimate Guitar 사용자 채보를 옮긴 것이라 실제 음원의 구성, 반복 횟수, 코드 길이와 다를 수 있습니다. 위에서 고른 반주 악기, 빠르기, 코드 길이, 조, 메트로놈 설정을 그대로 씁니다. 위쪽 재생 버튼 옆의 전곡 재생도 같은 기능입니다.
+            채보에 적힌 순서대로 곡 전체의 코드를 처음부터 끝까지 이어서 재생합니다. 가사는 싣지 않았습니다. 투표 {full.votes}개를 받은 Ultimate Guitar 사용자 채보를 옮긴 것이라 실제 음원의 구성이나 반복 횟수와 다를 수 있습니다. {hasBeats ? '코드 길이는 ChordU 자동 분석으로 맞췄습니다.' : '코드 길이 자료가 없어 코드 하나를 한 마디로 재생합니다.'} 위에서 고른 반주 악기, 빠르기, 조, 메트로놈 설정을 그대로 씁니다. 위쪽 재생 버튼 옆의 전곡 재생도 같은 기능입니다.
           </p>
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <button type="button" className="btn btn-primary" onClick={playFull}>
@@ -476,42 +513,32 @@ function SongDetail({ song }: { song: Song }) {
           <div className="mt-3 space-y-2">
             {(() => {
               let n = 0;
-              return fullParts.map((part, pi) => (
+              return fullParts.map((part, pi) => {
+                const slots = flattenBars(part.bars, per, part.beats);
+                const base = n;
+                n += slots.length;
+                return (
                 <div key={pi} className="flex flex-wrap items-baseline gap-x-2 gap-y-1 border-t border-[var(--border)] pt-2">
                   <span className="w-20 shrink-0 text-sm font-medium">
                     {part.name}
                     {part.key !== fullParts[0].key || (full.parts[pi].key && full.parts[pi].key !== song.key) ? <span className="faint block text-xs">조 {fmt(part.key)}</span> : null}
                   </span>
-                  <div className="flex flex-1 flex-wrap gap-1">
-                    {part.bars.map((bar, b) => (
-                      <div key={b} className="flex border-l-2 border-[var(--border-strong)] pl-1">
-                        {bar.map((sym, c) => {
-                          const idx = n++;
-                          const a = analyzeChordInKey(sym, part.key, song.mode);
-                          const on = playing === -1 && active === idx;
-                          const color = a ? (a.diatonic ? FN_COLOR[a.fn ?? ''] : 'var(--role-tension)') : undefined;
-                          return (
-                            <button
-                              key={c}
-                              type="button"
-                              className={cn('min-w-11 rounded px-1.5 py-0.5 text-center text-sm', on && 'bg-[var(--playing)] text-black')}
-                              onClick={() => hear(sym, part.key)}
-                              title={a ? `${a.roman}, ${a.kind}` : undefined}
-                            >
-                              <div className="font-medium">{show(sym)}</div>
-                              {view !== 'chord' ? (
-                                <div className="text-xs" style={{ color: on ? undefined : color }}>
-                                  {view === 'plain' ? plainLabel(sym, part.key, song.mode) : view === 'roman' ? (a?.roman ?? '?') : nashvilleOf(sym, part.key)}
-                                </div>
-                              ) : null}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    ))}
+                  <div className="flex-1">
+                    <Measures
+                      slots={slots}
+                      bpb={bpb}
+                      chordKey={part.key}
+                      mode={song.mode}
+                      view={view}
+                      capo={0}
+                      active={playing === -1 && active !== null && active >= base && active < base + slots.length ? active - base : null}
+                      onHear={hear}
+                      compact
+                    />
                   </div>
                 </div>
-              ));
+                );
+              });
             })()}
           </div>
         </Section>
@@ -551,11 +578,11 @@ function SongQuiz({ song, bpm, onRecord }: QuizProps) {
   const playBlank = () => {
     if (q.section === undefined) return;
     const sec = song.sections[q.section];
-    const { events, length } = songEvents(flattenBars(sec.bars, chordBeats(song.meter)), sec.key ?? song.key, song.mode, bpm, false, song.meter);
+    const { events, length } = songEvents(flattenBars(sec.bars, chordBeats(song.meter), sec.beats), sec.key ?? song.key, song.mode, bpm, false, song.meter);
     void player.loop(events, length);
   };
 
-  const blankSlots = q.section !== undefined ? flattenBars(song.sections[q.section].bars) : [];
+  const blankSlots = q.section !== undefined ? flattenBars(song.sections[q.section].bars, chordBeats(song.meter), song.sections[q.section].beats) : [];
 
   return (
     <div>

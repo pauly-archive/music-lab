@@ -15,6 +15,8 @@ export interface SongSection {
   cue?: string;
   /** 코드마다 그 자리에서 부르는 낱말 하나. 세 글자가 넘으면 앞 세 글자와 ~ 로 줄인다. 노래가 없으면 null */
   words?: (string | null)[];
+  /** 코드마다 몇 박을 끄는지. beats.ts 에서 채운다. 없으면 코드 하나를 한 마디로 본다 */
+  beats?: number[];
   /** 이 구간만 조가 다를 때 */
   key?: string;
   note?: string;

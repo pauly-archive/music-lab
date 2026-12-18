@@ -21,8 +21,52 @@ export interface ChordSlot {
  * 채보에는 코드 길이가 없으므로 코드 하나를 같은 길이로 재생한다. 기본은 한 마디(4/4에서 4박)이다.
  * 대부분의 가요 채보는 코드 하나가 한 마디 안팎이라, 코드가 바뀔 때만 짧게 넘어가면 원곡보다 훨씬 빠르게 들린다.
  */
-export function flattenBars(bars: string[][], beatsPerChord = 4): ChordSlot[] {
-  return bars.flatMap((chords, bar) => chords.map((symbol) => ({ symbol, bar, beats: beatsPerChord })));
+export function flattenBars(bars: string[][], beatsPerChord = 4, beats?: number[]): ChordSlot[] {
+  let k = 0;
+  return bars.flatMap((chords, bar) => chords.map((symbol) => ({ symbol, bar, beats: beats?.[k++] ?? beatsPerChord })));
+}
+
+export interface MeasureCell {
+  symbol: string;
+  /** 이 칸이 차지하는 박 수 */
+  beats: number;
+  /** 몇 번째 코드인지. 재생 중 강조와 가사 자리에 쓴다 */
+  index: number;
+  /** 앞 마디에서 이어지는 코드면 true */
+  tie: boolean;
+}
+
+/** 코드 길이를 마디로 나눈다. 마디를 넘는 코드는 다음 마디에 이어진 칸으로 다시 적는다 */
+export function toMeasures(slots: ChordSlot[], beatsPerBar: number): MeasureCell[][] {
+  const out: MeasureCell[][] = [];
+  let cur: MeasureCell[] = [];
+  let used = 0;
+  slots.forEach((slot, index) => {
+    let left = slot.beats;
+    let tie = false;
+    while (left > 0) {
+      const take = Math.min(left, beatsPerBar - used);
+      cur.push({ symbol: slot.symbol, beats: take, index, tie });
+      used += take;
+      left -= take;
+      tie = true;
+      if (used >= beatsPerBar) {
+        out.push(cur);
+        cur = [];
+        used = 0;
+      }
+    }
+  });
+  if (cur.length) out.push(cur);
+  return out;
+}
+
+/** 박 수를 읽기 쉬운 말로 */
+export function beatsLabel(beats: number, beatsPerBar: number): string {
+  if (beats % beatsPerBar === 0) return `${beats / beatsPerBar}마디`;
+  if (beats * 2 === beatsPerBar) return '반 마디';
+  if (beats > beatsPerBar && (beats * 2) % beatsPerBar === 0) return `${Math.floor(beats / beatsPerBar)}마디 반`;
+  return `${beats}박`;
 }
 
 /** 코드 하나의 박 수. 6/8은 점4분음표 두 박이 한 마디다 */
