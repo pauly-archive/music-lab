@@ -206,7 +206,7 @@ function SongDetail({ song }: { song: Song }) {
         </div>
         <p className="faint mt-2 text-xs">
           색: <span style={{ color: FN_COLOR.T }}>으뜸</span>, <span style={{ color: FN_COLOR.SD }}>버금딸림</span>, <span style={{ color: FN_COLOR.D }}>딸림</span>,{' '}
-          <span style={{ color: 'var(--role-tension)' }}>조 밖에서 빌려 온 화음</span>. 피아노와 베이스로 재생하는 학습용 합성 음원입니다.
+          <span style={{ color: 'var(--role-tension)' }}>조 밖에서 빌려 온 화음</span>. 피아노 녹음 샘플과 합성 베이스로 재생합니다.
         </p>
 
         <div className="mt-3 space-y-4">

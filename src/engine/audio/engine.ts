@@ -1,13 +1,23 @@
 /**
  * 오디오 엔진 (Web Audio API, 외부 음원 없음)
  *
- * - 모든 소리는 브라우저에서 직접 합성한다 (라이선스 문제 없음).
+ * - 피아노 외의 소리는 브라우저에서 직접 합성한다.
  * - 브라우저 자동재생 정책 때문에 사용자의 첫 클릭/터치/키 입력 이후에 AudioContext 를 시작한다.
  * - 페이지 이동, 탭 숨김 시 stopAll() 로 남은 소리와 예약된 재생을 모두 정리한다.
  * - 재생 중인 음(MIDI)을 구독할 수 있어 건반/지판에 현재 소리 나는 음을 표시한다.
  *
- * 음색은 학습용 합성음이며 실제 악기 녹음과 다르다.
+ * 피아노는 퍼블릭 도메인 그랜드 피아노 녹음 샘플을 쓴다. 샘플은 smplr 라이브러리가 불러오며,
+ * 불러오는 동안이나 불러오지 못하면 합성 피아노로 대신 재생한다.
+ * 기타, 베이스, 드럼, 클릭은 학습용 합성음이며 실제 악기 녹음과 다르다.
  */
+import type { NoteHandle } from 'smplr';
+
+export type PianoSampleState = 'idle' | 'loading' | 'ready' | 'failed';
+
+interface SampledPiano {
+  start(event: { note: number; velocity: number; time: number; duration: number | null }): NoteHandle;
+  stop(): void;
+}
 
 export type Instrument = 'piano' | 'guitar' | 'guitar-mute' | 'bass' | 'click' | 'click-accent' | 'kick' | 'snare' | 'hat';
 
@@ -64,6 +74,10 @@ class AudioEngine {
   private active = new Map<number, number>();
   private listeners = new Set<Listener>();
   private snapshot: ReadonlySet<number> = new Set();
+  private piano: SampledPiano | null = null;
+  private pianoBus: GainNode | null = null;
+  private pianoState: PianoSampleState = 'idle';
+  private pianoListeners = new Set<Listener>();
   private volume = 0.8;
   private muted = false;
 
@@ -90,6 +104,7 @@ class AudioEngine {
       this.master.connect(comp);
       comp.connect(this.ctx.destination);
       this.applyVolume();
+      this.loadPianoSamples();
       // iOS 에서 오디오 출력을 확실히 열기 위해 무음 버퍼를 한 번 재생한다.
       const buf = this.ctx.createBuffer(1, 1, 22050);
       const src = this.ctx.createBufferSource();
@@ -105,6 +120,40 @@ class AudioEngine {
       }
     }
     return this.ctx.state === 'running';
+  }
+
+  /** 녹음 피아노 샘플을 한 번만 불러온다. 라이브러리도 필요할 때만 내려받는다. */
+  private loadPianoSamples() {
+    if (this.pianoState !== 'idle' || !this.ctx || !this.master) return;
+    const ctx = this.ctx;
+    this.pianoBus = ctx.createGain();
+    this.pianoBus.gain.value = 0.9;
+    this.pianoBus.connect(this.master);
+    this.setPianoState('loading');
+    import('smplr')
+      .then(async ({ SplendidGrandPiano, CacheStorage }) => {
+        // 한 번 받은 샘플은 브라우저 Cache Storage에 두어 다음 방문 때 다시 내려받지 않는다. https에서만 된다.
+        const storage = window.isSecureContext && 'caches' in window ? CacheStorage('music-lab-piano') : undefined;
+        const p = SplendidGrandPiano(ctx, { destination: this.pianoBus!, decayTime: 0.6, ...(storage ? { storage } : {}) });
+        await p.ready;
+        this.piano = p as unknown as SampledPiano;
+        this.setPianoState('ready');
+      })
+      .catch(() => this.setPianoState('failed'));
+  }
+
+  private setPianoState(s: PianoSampleState) {
+    this.pianoState = s;
+    for (const l of this.pianoListeners) l();
+  }
+
+  getPianoState(): PianoSampleState {
+    return this.pianoState;
+  }
+
+  subscribePiano(l: Listener): () => void {
+    this.pianoListeners.add(l);
+    return () => this.pianoListeners.delete(l);
   }
 
   setVolume(v: number) {
@@ -205,6 +254,15 @@ class AudioEngine {
     const nodes: AudioScheduledSourceNode[] = [];
     const end = duration !== undefined ? start + duration : Infinity;
     let release = 0.25;
+
+    if (instrument === 'piano' && this.piano && midis.length) {
+      // 녹음 샘플. 화음 때문에 낮춘 velocity를 그대로 쓰면 음색이 너무 여려지므로 범위를 좁혀 옮긴다.
+      const vel = Math.round(40 + Math.min(1, Math.max(0, velocity)) * 80);
+      const handles = midis.map((m) => this.piano!.start({ note: m, velocity: vel, time: start, duration: duration ?? null }));
+      return this.finishVoice(out, nodes, track ? midis : [], start, end, 0.3, midis, (t) => {
+        for (const h of handles) h.stop(t);
+      });
+    }
 
     if (instrument === 'piano') {
       const n = midis.length;
@@ -367,6 +425,7 @@ class AudioEngine {
     end: number,
     release: number,
     midis: number[] = tracked,
+    onStop?: (t: number) => void,
   ): Voice {
     const ctx = this.ctx!;
     let stopped = false;
@@ -390,6 +449,7 @@ class AudioEngine {
         clearTimeout(offTimer);
         unmark();
         const t = Math.max(at ?? ctx.currentTime, ctx.currentTime);
+        onStop?.(t);
         try {
           out.gain.cancelScheduledValues(t);
           out.gain.setValueAtTime(out.gain.value, t);
@@ -557,6 +617,7 @@ class AudioEngine {
     this.timers.clear();
     for (const v of [...this.voices]) v.stop();
     for (const k of [...this.held.keys()]) this.noteOff(k);
+    this.piano?.stop();
     this.active.clear();
     this.emit();
   }

@@ -226,7 +226,7 @@ export function Layout() {
       </main>
       <footer className="border-t border-[var(--border)]">
         <div className="container-ml faint flex flex-wrap justify-between gap-2 py-4 text-xs">
-          <span>Music Lab. 학습 기록은 이 브라우저에 저장되며, 구글 로그인을 하면 내 구글 드라이브와 동기화됩니다. 모든 소리는 브라우저에서 만든 학습용 합성 음원입니다.</span>
+          <span>Music Lab. 학습 기록은 이 브라우저에 저장되며, 구글 로그인을 하면 내 구글 드라이브와 동기화됩니다. 피아노는 퍼블릭 도메인 그랜드 피아노 녹음 샘플이고, 그 밖의 소리는 브라우저에서 만든 학습용 합성 음원입니다.</span>
           <a className="link" href="https://github.com/pauly-archive/music-lab" target="_blank" rel="noreferrer">
             GitHub
           </a>

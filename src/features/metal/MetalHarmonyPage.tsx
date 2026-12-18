@@ -223,7 +223,7 @@ function PowerChordSection() {
         <button type="button" className="btn btn-sm" onClick={player.stop} disabled={!player.playing}>
           정지
         </button>
-        <span className="faint self-center text-xs">학습용 합성 음원. 비교 화음은 피아노 소리</span>
+        <span className="faint self-center text-xs">기타는 학습용 합성 음원. 비교 화음은 피아노 녹음 샘플</span>
       </div>
       <div className="mt-3 max-w-3xl">
         <Fretboard tuning={tuning} frets={12} posMarks={posMarks} labels="letter" ariaLabel="파워코드 위치" />

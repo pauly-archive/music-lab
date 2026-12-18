@@ -1,10 +1,11 @@
-import { useRef, useState } from 'react';
+import { useRef, useState, useSyncExternalStore } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Field, Note, PageHeader, Segmented, Tabs } from '@/components/ui';
 import { CURRICULUM } from '@/content/curriculum';
 import { LESSONS, lessonsOfLevel } from '@/content/lessons';
 import { SONG_MAP } from '@/content/songs/hanroro';
 import { CloudSection } from './CloudSync';
+import { audio, type PianoSampleState } from '@/engine/audio/engine';
 import { TUNINGS } from '@/engine/theory/guitar';
 import type { AccidentalPref, LabelMode } from '@/engine/theory/notes';
 import { useProgress, validateImport, type ExportFile, type Favorite } from '@/store/progress';
@@ -267,6 +268,22 @@ function ProgressionsTab() {
   );
 }
 
+const PIANO_LABEL: Record<PianoSampleState, string> = {
+  idle: '소리를 한 번 내면 녹음 샘플을 불러온다',
+  loading: '녹음 샘플을 불러오는 중. 그동안 합성 피아노로 재생',
+  ready: '그랜드 피아노 녹음 샘플',
+  failed: '샘플을 불러오지 못해 합성 피아노로 재생',
+};
+
+function PianoSoundStatus() {
+  const state = useSyncExternalStore(
+    (l) => audio.subscribePiano(l),
+    () => audio.getPianoState(),
+    () => 'idle' as PianoSampleState,
+  );
+  return <p className="text-sm">피아노 소리: {PIANO_LABEL[state]}</p>;
+}
+
 function SettingsTab() {
   const settings = useSettings();
   const progress = useProgress();
@@ -353,6 +370,7 @@ function SettingsTab() {
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" checked={settings.muted} onChange={(e) => settings.set('muted', e.target.checked)} /> 소리 끄기
         </label>
+        <PianoSoundStatus />
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" checked={settings.showFrequency} onChange={(e) => settings.set('showFrequency', e.target.checked)} /> 피아노에서 주파수 표시
         </label>
