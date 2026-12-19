@@ -114,3 +114,9 @@
 
 - 장르, 아티스트, 기법, 장비, 역사 항목의 출처는 src/content/metal의 각 항목 sources 필드와 화면의 출처 영역에 있습니다.
 - 곡으로 배우기의 출처는 src/content/songs/ 아래 가수별 파일과 각 곡 화면 아래에 있습니다. 코드는 Ultimate Guitar 사용자 채보이며 투표 수를 함께 적었습니다. 키는 채보와 SongBPM(Spotify 자동 분석)을 맞춰 보고, 서로 다르면 그 사실을 곡 정보에 적었습니다. 템포는 SongBPM 값을 기본으로 하고, 원곡 템포로 만든 Karaoke Version 반주 음원이나 ChordU 자동 분석과 비교했습니다. 두 자료가 맞으면 그 값을 쓰고, 두 배나 절반으로 어긋나면 반주 음원의 값을 따르며, 확인하지 못한 곡은 곡 정보에 그렇게 적었습니다. 6/8박자 곡은 점4분음표를 한 박으로 셉니다. 가수 소개는 한국어와 영어 위키백과에서 확인한 내용만 적었습니다.
+
+
+### 클래식 원곡 연주
+
+- [BWV 846 전주곡 녹음](https://commons.wikimedia.org/wiki/File:Kimiko_Ishizaka_-_Bach_-_Well-Tempered_Clavier,_Book_1_-_01_Prelude_No._1_in_C_major,_BWV_846.ogg), [푸가 녹음](https://commons.wikimedia.org/wiki/File:Kimiko_Ishizaka_-_Bach_-_Well-Tempered_Clavier,_Book_1_-_02_Fugue_No._1_in_C_major,_BWV_846.ogg): Kimiko Ishizaka 연주, 2015년 공개, CC0.
+- [전주곡과 푸가 전체 악보](https://commons.wikimedia.org/wiki/File:Bach-_Well-Tempered_Clavier,_Book_1_-_01_Prelude_No._1_in_C_major,_BWV_846.pdf): 조성, 박자, 음형, 성부 확인 자료이며 CC0로 공개되었습니다.

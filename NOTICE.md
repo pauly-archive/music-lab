@@ -35,6 +35,12 @@
 | 가사 낱말 | 각 곡의 저작권자 | 위치를 찾는 데 필요한 구간 첫머리 세 단어, 또는 코드마다 세 글자 이내 낱말만 적습니다 |
 | 아티스트, 장르, 장비 설명 | 참고한 문서의 저작권자 | 출처를 확인한 사실을 새 문장으로 정리하고 출처를 링크합니다 |
 
+클래식 원곡 연주의 바흐 BWV 846 전주곡과 푸가는 저작권이 만료된 작품입니다. 두 곡의 Kimiko Ishizaka 피아노 녹음과 전체 악보는 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)으로 공개된 자료이며 Wikimedia Commons의 원본에 연결합니다.
+
+- [전주곡 녹음](https://commons.wikimedia.org/wiki/File:Kimiko_Ishizaka_-_Bach_-_Well-Tempered_Clavier,_Book_1_-_01_Prelude_No._1_in_C_major,_BWV_846.ogg)
+- [푸가 녹음](https://commons.wikimedia.org/wiki/File:Kimiko_Ishizaka_-_Bach_-_Well-Tempered_Clavier,_Book_1_-_02_Fugue_No._1_in_C_major,_BWV_846.ogg)
+- [전체 악보](https://commons.wikimedia.org/wiki/File:Bach-_Well-Tempered_Clavier,_Book_1_-_01_Prelude_No._1_in_C_major,_BWV_846.pdf)
+
 저작권이 있는 음원, 악보, 타브, 가사 전문, 앨범 표지는 싣지 않습니다. 예제 리프, 선율, 편곡 패턴은 직접 만들었습니다.
 
 ## 4. 책임의 한계
