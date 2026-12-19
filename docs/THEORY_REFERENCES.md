@@ -120,3 +120,10 @@
 
 - [BWV 846 전주곡 녹음](https://commons.wikimedia.org/wiki/File:Kimiko_Ishizaka_-_Bach_-_Well-Tempered_Clavier,_Book_1_-_01_Prelude_No._1_in_C_major,_BWV_846.ogg), [푸가 녹음](https://commons.wikimedia.org/wiki/File:Kimiko_Ishizaka_-_Bach_-_Well-Tempered_Clavier,_Book_1_-_02_Fugue_No._1_in_C_major,_BWV_846.ogg): Kimiko Ishizaka 연주, 2015년 공개, CC0.
 - [전주곡과 푸가 전체 악보](https://commons.wikimedia.org/wiki/File:Bach-_Well-Tempered_Clavier,_Book_1_-_01_Prelude_No._1_in_C_major,_BWV_846.pdf): 조성, 박자, 음형, 성부 확인 자료이며 CC0로 공개되었습니다.
+
+
+### 밴드 원곡 듣기
+
+- [If I was alone EP](https://faircamp.lorenzosmusic.com/if-i-was-alone-ep/), [Friction](https://faircamp.lorenzosmusic.com/friction/index.html): Lorenzo's Music 공식 공개 음원, CC BY-SA 4.0.
+- [If I was alone 곡 정보](https://freemusicarchive.org/music/Lorenzos_Music/single/if-i-was-alone/), [Friction called quest 곡 정보](https://freemusicarchive.org/music/Lorenzos_Music/single/friction-called-quest/): 곡의 악기 구성과 리듬 정보.
+- [밴드 공식 소개](https://www.lorenzosmusic.com/about/), [공개 리믹스 자료](https://lorenzosmusic.blocsonic.com/): 실제 밴드와 악기별 녹음 자료.

@@ -17,6 +17,8 @@ import { accompEvents, ringOut, strumNotes, beatsLabel, capoOptions, capoShape, 
 import { ARTISTS, SONG_MAP } from '@/content/songs';
 import { CLASSICAL_PIECES } from '@/content/songs/classical';
 import { ClassicalSongDetail, ClassicalSongList } from './ClassicalSongs';
+import { BAND_RECORDINGS } from '@/content/songs/bandRecordings';
+import { BandSongDetail, BandSongList } from './BandSongs';
 import { FULL_SONGS } from '@/content/songs/full';
 import { FULL_BEATS } from '@/content/songs/beats';
 import { FULL_CUES } from '@/content/songs/cues';
@@ -110,6 +112,8 @@ const listen = (song: Song) => {
 
 export default function SongsPage() {
   const { songId } = useParams();
+  const bandSong = BAND_RECORDINGS.find((piece) => piece.id === songId);
+  if (bandSong) return <BandSongDetail key={bandSong.id} song={bandSong} />;
   const classicalPiece = CLASSICAL_PIECES.find((piece) => piece.id === songId);
   if (classicalPiece) return <ClassicalSongDetail key={classicalPiece.id} piece={classicalPiece} />;
   const song = songId ? SONG_MAP[songId] : undefined;
@@ -127,7 +131,7 @@ export default function SongsPage() {
 function ArrangeNote() {
   return (
     <Note tone="warn">
-      저작권이 있는 대중음악의 원곡 음원과 노래 멜로디는 싣지 않았습니다. 여기서 들리는 반주는 공개 채보의 코드 진행만 가져와 이 사이트가 통기타, 피아노, 드럼의 기본 패턴으로 새로 편곡한 것이라 원곡의 연주와 다릅니다. 원곡은 공식 음원으로 들어 주세요.
+      일반 대중음악 코드 분석 구역에는 재배포 허가가 없는 원곡 음원과 노래 멜로디를 싣지 않았습니다. 여기서 들리는 반주는 공개 채보의 코드 진행만 가져와 이 사이트가 통기타, 피아노, 드럼의 기본 패턴으로 새로 편곡한 것이라 원곡의 연주와 다릅니다. 원곡은 공식 음원으로 들어 주세요.
     </Note>
   );
 }
@@ -210,16 +214,17 @@ function Uncharted({ items }: { items: NonNullable<Artist['uncharted']> }) {
 function SongList() {
   return (
     <div>
-      <PageHeader title="곡으로 배우기" desc="클래식 원곡 연주와 대중음악 코드 진행으로 음악 이론을 학습합니다." />
+      <PageHeader title="곡으로 배우기" desc="밴드 원곡과 대중음악 코드 진행으로 음악 이론을 학습합니다." />
       <TagList>
-        <a href="#classical" className="tag tag-stone">클래식</a>
+        <a href="#band-recordings" className="tag tag-stone">밴드 원곡</a>
         {ARTISTS.map((a) => (
           <a key={a.id} href={`#${a.id}`} className="tag tag-stone">
             {a.name}
           </a>
         ))}
+        <a href="#classical" className="tag tag-stone">클래식</a>
       </TagList>
-      <ClassicalSongList />
+      <BandSongList />
       <Section title="대중음악 코드 분석"><ArrangeNote /></Section>
       {ARTISTS.map((a) => (
         <Section key={a.id} id={a.id} title={`${a.name} (${a.nameEn})`}>
@@ -238,8 +243,9 @@ function SongList() {
           <Sources items={a.sources} />
         </Section>
       ))}
+      <ClassicalSongList />
       <Note>
-        대중음악은 코드 진행만 학습용으로 분석합니다. 가사는 위치를 찾을 수 있도록 구간 첫머리나 코드마다 부르는 낱말 하나만 세 글자까지 적었습니다. 코드는 사용자 채보 자료를 옮긴 것이라 공식 악보와 다를 수 있으며, 곡마다 출처와 채보의 투표 수를 적었습니다. 템포는 Spotify 자동 분석 값을 원곡 템포 반주 음원이나 다른 분석 자료와 비교해 맞췄고, 확인하지 못한 곡은 곡 정보에 그렇게 적었습니다. 곡마다 맨 아래 전곡 모드에서 채보 순서대로 곡 전체를 들을 수 있습니다. 원곡은 공식 음원으로 들어 주세요.
+        일반 대중음악 분석 구역은 코드 진행만 학습용으로 분석합니다. 가사는 위치를 찾을 수 있도록 구간 첫머리나 코드마다 부르는 낱말 하나만 세 글자까지 적었습니다. 코드는 사용자 채보 자료를 옮긴 것이라 공식 악보와 다를 수 있으며, 곡마다 출처와 채보의 투표 수를 적었습니다. 템포는 Spotify 자동 분석 값을 원곡 템포 반주 음원이나 다른 분석 자료와 비교해 맞췄고, 확인하지 못한 곡은 곡 정보에 그렇게 적었습니다. 곡마다 맨 아래 전곡 모드에서 채보 순서대로 곡 전체를 들을 수 있습니다. 원곡은 공식 음원으로 들어 주세요.
       </Note>
     </div>
   );

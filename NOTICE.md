@@ -41,7 +41,12 @@
 - [푸가 녹음](https://commons.wikimedia.org/wiki/File:Kimiko_Ishizaka_-_Bach_-_Well-Tempered_Clavier,_Book_1_-_02_Fugue_No._1_in_C_major,_BWV_846.ogg)
 - [전체 악보](https://commons.wikimedia.org/wiki/File:Bach-_Well-Tempered_Clavier,_Book_1_-_01_Prelude_No._1_in_C_major,_BWV_846.pdf)
 
-저작권이 있는 음원, 악보, 타브, 가사 전문, 앨범 표지는 싣지 않습니다. 예제 리프, 선율, 편곡 패턴은 직접 만들었습니다.
+밴드 원곡 듣기의 If I was alone 및 Friction called quest 녹음은 Lorenzo's Music이 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)으로 공개한 공식 발매 자료입니다. 녹음은 수정하지 않고 밴드의 공식 Faircamp 파일에 연결합니다. 소스 코드의 MIT 라이선스가 음악 녹음에 적용되는 것은 아닙니다.
+
+- [If I was alone EP](https://faircamp.lorenzosmusic.com/if-i-was-alone-ep/)
+- [Friction](https://faircamp.lorenzosmusic.com/friction/index.html)
+
+재배포 허가가 없는 음원, 악보, 타브, 가사 전문, 앨범 표지는 싣지 않습니다. 예제 리프, 선율, 편곡 패턴은 직접 만들었습니다.
 
 ## 4. 책임의 한계
 
