@@ -6,7 +6,7 @@
  * - 페이지 이동, 탭 숨김 시 stopAll() 로 남은 소리와 예약된 재생을 모두 정리한다.
  * - 재생 중인 음(MIDI)을 구독할 수 있어 건반/지판에 현재 소리 나는 음을 표시한다.
  *
- * 피아노는 퍼블릭 도메인 그랜드 피아노 녹음 샘플을 쓴다. 기타와 베이스는 FluidR3_GM 사운드폰트의
+ * 피아노는 퍼블릭 도메인 그랜드 피아노 녹음 샘플을 쓴다. 기타, 베이스, 가이드 멜로디의 플루트는 FluidR3_GM 사운드폰트의
  * 악기 샘플(CC BY 3.0)을 쓴다. 샘플은 smplr 라이브러리가 불러오며, 불러오는 동안이나 불러오지 못하면
  * 합성음으로 대신 재생한다. 드럼은 LinnDrum 드럼 머신(Linn Electronics, 1982~1985)의 디지털 샘플을 쓴다.
  * 이 샘플은 smpldsnds/drum-machines 저장소가 퍼블릭 도메인으로 공개한 것이다. 받는 동안이나 받지 못하면 합성음으로 재생한다.
@@ -27,6 +27,7 @@ export type Instrument =
   | 'guitar-mute'
   | 'guitar-acoustic'
   | 'bass'
+  | 'lead'
   | 'click'
   | 'click-accent'
   | 'kick'
@@ -58,6 +59,9 @@ export const BASS_TONE_SAMPLE: Record<BassTone, string> = {
 };
 
 type SampledKey = string;
+
+/** 가이드 멜로디 소리. FluidR3_GM 의 플루트 샘플이다 */
+export const LEAD_SAMPLE = 'flute';
 
 /** 드럼 악기 이름과 LinnDrum 샘플 파일 이름 */
 const DRUM_SAMPLE: Partial<Record<Instrument, string>> = {
@@ -280,6 +284,7 @@ class AudioEngine {
       if (i === 'guitar' || i === 'guitar-mute') names.add(GUITAR_TONE_SAMPLE[this.guitarTone]);
       else if (i === 'guitar-acoustic') names.add(GUITAR_TONE_SAMPLE.acoustic);
       else if (i === 'bass') names.add(BASS_TONE_SAMPLE[this.bassTone]);
+      else if (i === 'lead') names.add(LEAD_SAMPLE);
       else if (DRUM_SAMPLE[i]) this.loadDrums();
     }
     const drums = this.drumState === 'loading';
@@ -330,6 +335,7 @@ class AudioEngine {
     else if (instrument === 'guitar-mute') name = GUITAR_TONE_SAMPLE[this.guitarTone];
     else if (instrument === 'guitar-acoustic') name = GUITAR_TONE_SAMPLE.acoustic;
     else if (instrument === 'bass') name = BASS_TONE_SAMPLE[this.bassTone];
+    else if (instrument === 'lead') name = LEAD_SAMPLE;
     if (!name) return null;
     const e = this.sampled.get(name);
     if (!e) {
@@ -493,7 +499,8 @@ class AudioEngine {
       });
     }
 
-    if (instrument === 'piano') {
+    // 플루트 샘플을 받기 전에는 피아노 합성음으로 대신 낸다
+    if (instrument === 'piano' || instrument === 'lead') {
       const n = midis.length;
       const level = (0.32 * velocity) / Math.sqrt(Math.max(1, n));
       for (const m of midis) {

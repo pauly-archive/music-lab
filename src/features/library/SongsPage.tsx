@@ -237,6 +237,16 @@ const ACCOMP_NOTE: Record<Accomp, string> = {
   band: `통기타, 피아노, 드럼을 함께 냅니다. 피아노는 기타와 겹치지 않도록 작게 냅니다. ${DRUM_NOTE}`,
 };
 
+const MELODY_NOTE =
+  '가이드 멜로디는 원곡의 노래 멜로디가 아닙니다. 노래 멜로디는 저작권으로 보호되는 곡의 핵심이라 옮기지 않았고, 이 사이트가 코드 진행에 맞춰 만든 연습용 선율을 플루트 소리로 냅니다. 박 머리에서는 코드 구성음을, 박 사이에서는 음계 음을 짚으므로 코드와 멜로디가 어떻게 맞물리는지 들을 수 있습니다.';
+
+/** 문자열로 만드는 간단한 seed (FNV-1a) */
+function seedOf(text: string): number {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193);
+  return h >>> 0;
+}
+
 function SongDetail({ song }: { song: Song }) {
   const player = usePlayer();
   const recordAnswer = useProgress((s) => s.recordAnswer);
@@ -246,6 +256,9 @@ function SongDetail({ song }: { song: Song }) {
   const [accomp, setAccomp] = useState<Accomp>('guitar');
   const [capo, setCapo] = useState(0);
   const [click, setClick] = useState(false);
+  const [melody, setMelody] = useState(true);
+  /** 함께 반주에서 가이드 멜로디를 켰을 때 구간마다 다른 선율이 나오도록 곡과 구간 이름으로 seed 를 만든다 */
+  const melodySeed = (name: string) => (accomp === 'band' && melody ? seedOf(`${song.id}:${name}`) : null);
   const [unit, setUnit] = useState<'bar' | 'half'>('bar');
   const per = chordBeats(song.meter, unit);
   const bpb = chordBeats(song.meter);
@@ -260,7 +273,7 @@ function SongDetail({ song }: { song: Song }) {
 
   const playSection = (i: number, loop: boolean) => {
     const sec = sections[i];
-    const { events, length } = accompEvents(accomp, flattenBars(sec.bars, per, sec.beats), sec.key, song.mode, bpm, click, song.meter, drumFeelFor(sec.name));
+    const { events, length } = accompEvents(accomp, flattenBars(sec.bars, per, sec.beats), sec.key, song.mode, bpm, click, song.meter, drumFeelFor(sec.name), melodySeed(sec.name));
     setPlaying(i);
     if (loop) void player.loop(events, length);
     else void player.run(events);
@@ -279,7 +292,7 @@ function SongDetail({ song }: { song: Song }) {
     let count = 0;
     for (const part of fullParts) {
       const slots = flattenBars(part.bars, per, part.beats);
-      const { events, length } = accompEvents(accomp, slots, part.key, song.mode, bpm, click, song.meter, drumFeelFor(part.name));
+      const { events, length } = accompEvents(accomp, slots, part.key, song.mode, bpm, click, song.meter, drumFeelFor(part.name), melodySeed(part.name));
       for (const e of events) all.push({ ...e, time: e.time + offset, index: e.index === undefined ? undefined : e.index + count });
       offset += length;
       count += slots.length;
@@ -368,6 +381,19 @@ function SongDetail({ song }: { song: Song }) {
               <option value="band">함께 (통기타, 피아노, 드럼)</option>
             </select>
           </label>
+          {accomp === 'band' ? (
+            <label className="flex items-center gap-1 self-center text-sm">
+              <input
+                type="checkbox"
+                checked={melody}
+                onChange={(e) => {
+                  stop();
+                  setMelody(e.target.checked);
+                }}
+              />
+              가이드 멜로디
+            </label>
+          ) : null}
           <div>
             <span className="label">빠르기 (BPM)</span>
             <BpmInput value={bpm} onChange={setBpm} min={40} max={200} />
@@ -406,6 +432,7 @@ function SongDetail({ song }: { song: Song }) {
         </div>
         <p className="muted mt-2 text-sm">
           {ACCOMP_NOTE[accomp]}
+          {accomp === 'band' && melody ? ` ${MELODY_NOTE}` : ''}
         </p>
         {accomp === 'drums' || accomp === 'band' ? <SongDrumLegend /> : null}
 
