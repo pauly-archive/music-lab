@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { accompEvents, ringOut, drumBar, drumBarKind, drumEvents, drumFeelFor, type ChordSlot } from '@/engine/theory/song';
+import { accompEvents, ringOut, drumBar, drumBarKind, drumEvents, drumFeelFor, guideMelody, type ChordSlot } from '@/engine/theory/song';
 
 const slots = (bars: number, beats = 4): ChordSlot[] => Array.from({ length: bars }, (_, i) => ({ symbol: i % 2 ? 'G' : 'C', bar: i, beats }));
 const count = (evs: { instrument?: string }[], inst: string) => evs.filter((e) => e.instrument === inst).length;
@@ -62,5 +62,31 @@ describe('ringOut', () => {
       { time: 2, midis: [], duration: 0.3, instrument: 'kick' },
     ]);
     expect(ev.map((e) => e.duration)).toEqual([1, 2.1, 0.3]);
+  });
+});
+
+describe('전곡 가이드 멜로디', () => {
+  it('같은 조와 seed 에서 같은 선율을 생성하고 반주 이벤트에는 섞이지 않는다', () => {
+    const backing = accompEvents('band', slots(2), 'C', 'major', 120);
+    expect(count(backing.events, 'lead')).toBe(0);
+    const melody = guideMelody(slots(2), 'C', 'major', 120, '4/4', 17);
+    expect(melody).toEqual(guideMelody(slots(2), 'C', 'major', 120, '4/4', 17));
+    expect(melody.length).toBeGreaterThan(0);
+    expect(melody.at(-1)!.midis[0] % 12).toBe(7);
+    for (const e of melody) {
+      expect(e.instrument).toBe('lead');
+      expect(e.index).toBeUndefined();
+      expect(e.midis[0]).toBeGreaterThanOrEqual(60);
+      expect(e.midis[0]).toBeLessThanOrEqual(79);
+      expect(e.time + e.duration).toBeLessThanOrEqual(backing.length + 1e-8);
+    }
+  });
+  it('6/8의 덜 찬 마지막 마디와 빈 구간을 처리한다', () => {
+    const part: ChordSlot[] = [{ symbol: 'Am', bar: 0, beats: 2 }, { symbol: 'E7', bar: 1, beats: 1 }];
+    const melody = guideMelody(part, 'A', 'minor', 60, '6/8', 3);
+    expect(melody.length).toBeGreaterThan(0);
+    expect(melody.every((e) => e.time >= 0 && e.time + e.duration <= 3 + 1e-8)).toBe(true);
+    expect(melody.at(-1)?.midis[0]! % 12).toBe(4);
+    expect(guideMelody([], 'A', 'minor', 60, '6/8')).toEqual([]);
   });
 });

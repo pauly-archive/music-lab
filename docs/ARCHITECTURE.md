@@ -54,13 +54,13 @@ engine은 React와 화면을 모르고, content는 engine의 타입만 씁니다
 ### 왜 Web Audio API를 직접 쓰는가
 
 - 합성음은 음원 파일이 없어 라이선스 문제가 없고 배포 용량이 작습니다.
-- 다만 합성 피아노와 합성 기타는 실제 악기와 많이 달라 녹음 샘플을 씁니다. 기타와 베이스는 FluidR3_GM 사운드폰트(CC BY 3.0)를 smplr의 Soundfont로 불러오며, 처음 재생할 때 gleitz.github.io에서 고른 악기 하나만 내려받고 Cache Storage에 둡니다. 피아노는 smplr 라이브러리와 Splendid Grand Piano 샘플을 쓰며, 샘플은 오디오를 처음 켤 때 smpldsnds.github.io에서 내려받습니다. 내려받는 동안과 실패했을 때는 합성 피아노로 대신 재생합니다.
+- 다만 합성 피아노와 합성 기타는 실제 악기와 많이 달라 녹음 샘플을 씁니다. 기타, 베이스, 가이드 멜로디의 플루트는 FluidR3_GM 사운드폰트(CC BY 3.0)를 smplr의 Soundfont로 불러오며, 처음 재생할 때 gleitz.github.io에서 고른 악기 하나만 내려받고 Cache Storage에 둡니다. 피아노는 smplr 라이브러리와 Splendid Grand Piano 샘플을 쓰며, 샘플은 오디오를 처음 켤 때 smpldsnds.github.io에서 내려받습니다. 내려받는 동안과 실패했을 때는 합성 피아노로 대신 재생합니다.
 - 필요한 기능이 음 하나 재생, 화음 재생, 반복 재생, 재생 중인 음 표시로 단순합니다.
 - Tone.js 같은 라이브러리보다 의존성이 적고 동작을 직접 통제할 수 있습니다.
 
 ### 구조
 
-- 악기는 piano, guitar, guitar-mute, bass, click, click-accent, kick, snare, hat입니다. piano, guitar, guitar-mute, bass는 녹음 샘플을 쓰고, 드럼과 클릭, 샘플을 쓸 수 없을 때의 대체음은 오실레이터와 필터, 잡음으로 합성합니다.
+- 악기는 piano, guitar, guitar-mute, bass, lead, click, click-accent, kick, snare, hat입니다. piano, guitar, guitar-mute, bass, lead는 녹음 샘플을 쓰고, 드럼과 클릭, 샘플을 쓸 수 없을 때의 대체음은 오실레이터와 필터, 잡음으로 합성합니다.
 - guitar와 bass는 설정의 guitarTone, bassTone에 따라 General MIDI 악기(distortion_guitar, acoustic_guitar_steel, electric_bass_finger 등)를 고릅니다. guitar-mute는 같은 샘플을 짧게 끊고 저역 통과 필터를 거쳐 팜 뮤트를 흉내 냅니다.
 - usePlayer는 재생 전에 audio.prepare로 필요한 샘플을 최대 8초 기다리고, 그동안 loading 값을 화면에 넘깁니다.
 - 재생은 시간과 MIDI 번호를 가진 이벤트 목록으로 표현합니다. 엔진은 25ms마다 0.15초 앞까지를 미리 예약하는 방식으로 반복 재생합니다.
@@ -106,7 +106,7 @@ engine은 React와 화면을 모르고, content는 engine의 타입만 씁니다
 
 - 레슨은 블록 배열로 표현합니다. 문단, 표, 안내, 코드, 음계, 음정, 음 묶음, 펼침 영역, 도구 링크 블록이 있고, 코드와 음계와 음정 블록은 엔진이 계산해 그립니다. 레슨 퀴즈는 블록과 따로 둡니다.
 - 메탈과 기타 콘텐츠의 사실 정보에는 sources 필드가 있습니다. 확인하지 못한 값은 비워 두고 화면에서 확인된 자료가 없다고 표시합니다.
-- 곡 분석 데이터는 구간, 마디, 코드 기호를 가집니다. 구간마다 위치를 찾기 위한 가사 첫머리(cue, 세 단어 이내)와 코드마다 부르는 낱말 하나(words, 세 글자 이내)를 둘 수 있습니다. 멜로디와 그 밖의 가사는 넣지 않습니다.
+- 곡 분석 데이터는 구간, 마디, 코드 기호를 가집니다. 구간마다 위치를 찾기 위한 가사 첫머리(cue, 세 단어 이내)와 코드마다 부르는 낱말 하나(words, 세 글자 이내)를 둘 수 있습니다. 원곡 멜로디와 그 밖의 가사는 넣지 않습니다. 전곡 모드의 가이드 멜로디는 곡 데이터에서 따로 가져오지 않고 코드와 박자로 생성합니다.
 - 테스트가 참조 id, 코드 기호 해석 가능 여부, 출처 존재, 가운데점 문자 사용 여부를 검사합니다.
 
 ## 7. 품질 도구
@@ -129,3 +129,5 @@ engine은 React와 화면을 모르고, content는 engine의 타입만 씁니다
 
 이 방식에서는 저장소 설정 화면을 직접 바꾸지 않아도 main에 push하는 것만으로 배포가 끝납니다.
 강제 push를 쓰지 않으므로 gh-pages 브랜치에는 배포 이력이 커밋으로 쌓입니다.
+
+- 공식 원곡 영상은 src/content/songs/official.ts에 확인된 영상 ID와 제공 채널을 보관하고 출처에도 붙입니다. 사용자가 전곡 듣기에서 원곡 플레이어를 열면 youtube-nocookie.com의 공식 iframe을 표시합니다. 반주를 재생하거나 화면을 벗어나면 iframe을 닫으며 원곡을 내려받거나 서버에 저장하지 않습니다.

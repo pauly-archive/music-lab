@@ -7,7 +7,8 @@
 import type { ScheduledEvent } from '../audio/engine';
 import { Interval, Note } from 'tonal';
 import { analyzeChordInKey, bassMidi, transposeSymbol, voiceLead, type KeyMode } from './progression';
-import { midiOf, pcOf } from './notes';
+import { chromaOf, midiOf, pcOf } from './notes';
+import { buildScale } from './scales/build';
 import { guitarVoicing } from './guitarVoicing';
 
 export interface ChordSlot {
@@ -408,6 +409,95 @@ export function ringOut(events: ScheduledEvent[], tail = 1.6): ScheduledEvent[] 
   if (!pitched.length) return events;
   const lastStart = Math.max(...pitched.map((e) => e.time));
   return events.map((e) => (e.midis.length && e.time >= lastStart - 0.001 ? { ...e, duration: e.duration + tail } : e));
+}
+
+/**
+ * 가이드 멜로디. 원곡의 노래 멜로디가 아니라 이 사이트가 코드 진행만 보고 만드는 연습용 선율이다.
+ * 박 머리에는 그 순간 코드의 구성음을, 박 사이에는 조의 음계 음을 골라 앞 음에서 가까운 쪽으로 움직인다.
+ * 리듬은 미리 만든 몇 가지 모양 중 구간마다 하나를 골라 매 마디 되풀이하고, 구간 마지막 음은 마지막 코드의 근음으로 길게 끝낸다.
+ * 같은 곡, 같은 구간이면 seed 가 같아 늘 같은 선율이 나온다.
+ */
+const MELODY_RHYTHMS: Record<Meter, number[][]> = {
+  // 칸 길이. 4/4는 8분음표 칸 8개, 6/8은 8분음표 칸 6개가 한 마디다
+  '4/4': [
+    [2, 2, 2, 2],
+    [3, 1, 2, 2],
+    [2, 1, 1, 4],
+    [1, 1, 2, 2, 2],
+    [4, 2, 2],
+    [2, 2, 1, 1, 2],
+  ],
+  '6/8': [
+    [3, 3],
+    [2, 1, 3],
+    [1, 1, 1, 3],
+    [3, 2, 1],
+  ],
+};
+const MELODY_LOW = 60;
+const MELODY_HIGH = 79;
+
+export function guideMelody(slots: ChordSlot[], key: string, mode: KeyMode, bpm: number, meter: Meter = '4/4', seed = 1): ScheduledEvent[] {
+  if (!Number.isFinite(bpm) || bpm <= 0) return [];
+  const { beatsPerBar, sub } = METER[meter];
+  const cell = 60 / bpm / sub;
+  const barCells = beatsPerBar * sub;
+  const rand = rng(seed);
+  const rhythms = MELODY_RHYTHMS[meter];
+  const rhythm = rhythms[Math.floor(rand() * rhythms.length)];
+  const scale = buildScale(key, mode === 'major' ? 'major' : 'natural-minor').notes.map((n) => chromaOf(n.pc));
+  // 칸마다 그때 울리는 코드의 구성음
+  const chordAt: number[][] = [];
+  for (const slot of slots) {
+    const a = analyzeChordInKey(slot.symbol, key, mode);
+    const tones = a ? a.chord.tones.map((t) => chromaOf(t.pc)) : scale;
+    for (let k = 0; k < Math.round(slot.beats * sub); k++) chordAt.push(tones);
+  }
+  const total = chordAt.length;
+  if (!total) return [];
+  const inRange = (pcs: number[]) => {
+    const out: number[] = [];
+    for (let m = MELODY_LOW; m <= MELODY_HIGH; m++) if (pcs.includes(((m % 12) + 12) % 12)) out.push(m);
+    return out;
+  };
+  const nearest = (cands: number[], from: number, dir: number, back: number | null) => {
+    // 같은 음과 바로 앞에서 떠나온 음은 피해 두 음 사이를 오가지 않게 하고, 가까운 음 가운데 정한 방향을 먼저 고른다
+    const fresh = cands.filter((m) => m !== from && m !== back);
+    const pool = fresh.length ? fresh : cands.filter((m) => m !== from);
+    const sorted = pool.sort((x, y) => Math.abs(x - from) - Math.abs(y - from) || (dir > 0 ? y - x : x - y));
+    return sorted[0] ?? from;
+  };
+  const events: ScheduledEvent[] = [];
+  let prev = inRange(chordAt[0]).find((m) => m >= 67) ?? 67;
+  let back: number | null = null;
+  let dir = rand() < 0.5 ? 1 : -1;
+  let pos = 0;
+  let first = true;
+  while (pos < total) {
+    for (const len of rhythm) {
+      if (pos >= total) break;
+      const last = pos + len >= total;
+      const dur = Math.min(len, total - pos);
+      let m: number;
+      if (last) {
+        // 마지막 코드의 근음 가운데 앞 음과 가장 가까운 음
+        const root = chordAt[total - 1][0];
+        m = inRange([root]).sort((x, y) => Math.abs(x - prev) - Math.abs(y - prev))[0] ?? prev;
+      } else if (first) m = prev;
+      else if (pos % sub === 0) m = nearest(inRange(chordAt[pos]), prev, dir, back);
+      else m = nearest(inRange(scale), prev, dir, back);
+      if (m >= MELODY_HIGH - 2) dir = -1;
+      else if (m <= MELODY_LOW + 2) dir = 1;
+      else if (rand() < 0.3) dir = -dir;
+      events.push({ time: pos * cell, midis: [m], duration: dur * cell * 0.92, instrument: 'lead', velocity: pos % barCells === 0 ? 0.8 : 0.68 });
+      back = prev;
+      prev = m;
+      first = false;
+      pos += len;
+      if (last) break;
+    }
+  }
+  return events;
 }
 
 /** 고른 반주 악기로 이벤트를 만든다. band 는 통기타가 코드 번호를 맡고 피아노는 작게, 드럼은 그대로 더한다 */

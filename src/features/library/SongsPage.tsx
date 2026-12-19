@@ -13,11 +13,12 @@ import { fmtSymbol } from '@/engine/theory/chords/build';
 import { parseChordSymbol } from '@/engine/theory/chords/parse';
 import { fmt } from '@/engine/theory/notes';
 import { analyzeChordInKey, nashvilleOf, voiceLead } from '@/engine/theory/progression';
-import { accompEvents, ringOut, strumNotes, beatsLabel, capoOptions, capoShape, chordBeats, drumFeelFor, flattenBars, meterSub, plainLabel, songQuestion, toMeasures, transposeBars, transposeKey, type Accomp, type ChordSlot } from '@/engine/theory/song';
+import { accompEvents, ringOut, strumNotes, beatsLabel, capoOptions, capoShape, chordBeats, drumFeelFor, flattenBars, guideMelody, meterSub, plainLabel, songQuestion, toMeasures, transposeBars, transposeKey, type Accomp, type ChordSlot } from '@/engine/theory/song';
 import { ARTISTS, SONG_MAP } from '@/content/songs';
 import { FULL_SONGS } from '@/content/songs/full';
 import { FULL_BEATS } from '@/content/songs/beats';
 import { FULL_CUES } from '@/content/songs/cues';
+import { OFFICIAL_RECORDINGS, officialWatchUrl } from '@/content/songs/official';
 import { countNotes, loadMyMelody, myMelodyEvents, saveMyMelody, type MyMelody } from '@/engine/theory/myMelody';
 import { MyMelodyRoll } from './MyMelodyRoll';
 import type { Artist, Song } from '@/content/songs/types';
@@ -29,6 +30,14 @@ import { SongDrumBars, SongDrumLegend } from '@/components/drums/SongDrumBars';
 
 const KEYS = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
 type View = 'plain' | 'chord' | 'roman' | 'nashville';
+type FullListen = 'backing' | 'guide' | 'mine';
+
+/** 곡과 파트 이름에서 고정 seed 를 만들어 같은 파트가 같은 선율로 반복되게 한다. */
+function seedOf(text: string): number {
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) hash = Math.imul(hash ^ text.charCodeAt(i), 0x01000193);
+  return hash >>> 0;
+}
 
 const show = (symbol: string) => {
   const p = parseChordSymbol(symbol);
@@ -253,6 +262,43 @@ const ACCOMP_NOTE: Record<Accomp, string> = {
 /** 출처 채보가 카포를 끼운 프렛. 곡 데이터의 카포 설명에서 읽는다 */
 const chartCapo = (song: Song) => Number(song.capo?.match(/(\d+)프렛/)?.[1] ?? 0);
 
+function OfficialSongPlayer({ song, open, onOpen, onClose }: { song: Song; open: boolean; onOpen: () => void; onClose: () => void }) {
+  const recording = OFFICIAL_RECORDINGS[song.id];
+  return (
+    <div className="mt-3">
+      <div className="flex flex-wrap items-center gap-2 text-sm">
+        {recording ? (
+          <>
+            <button type="button" className="btn btn-primary" onClick={open ? onClose : onOpen} aria-expanded={open}>
+              {open ? '원곡 플레이어 닫기' : '원곡 전체 듣기'}
+            </button>
+            <a className="link" href={officialWatchUrl(recording.videoId)} target="_blank" rel="noreferrer" onClick={onClose}>
+              YouTube에서 직접 듣기
+            </a>
+          </>
+        ) : <span className="muted">공식 음악 서비스에서 원곡을 찾을 수 있습니다.</span>}
+        {listen(song).map((l) => (
+          <a key={l.label} className="link" href={l.url} target="_blank" rel="noreferrer" onClick={onClose}>
+            {l.label}에서 찾기
+          </a>
+        ))}
+      </div>
+      {recording ? <p className="faint mt-2 text-xs">공식 원곡은 YouTube에서 직접 재생하며 반주와는 별도로 들을 수 있습니다. 출처는 {recording.channel}입니다. 플레이어 재생이 제한되면 YouTube에서 직접 듣기를 이용해 주세요.</p> : null}
+      {open && recording ? (
+        <iframe
+          title={`${song.artist} - ${song.title} 공식 원곡 플레이어`}
+          className="mt-2 w-full max-w-2xl rounded border border-[var(--border)]"
+          style={{ aspectRatio: '16 / 9', minHeight: 200 }}
+          src={`https://www.youtube-nocookie.com/embed/${recording.videoId}?autoplay=1&playsinline=1`}
+          allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+          allowFullScreen
+          referrerPolicy="strict-origin-when-cross-origin"
+        />
+      ) : null}
+    </div>
+  );
+}
+
 function SongDetail({ song }: { song: Song }) {
   const player = usePlayer();
   const recordAnswer = useProgress((s) => s.recordAnswer);
@@ -267,6 +313,7 @@ function SongDetail({ song }: { song: Song }) {
   const bpb = chordBeats(song.meter);
   const hasBeats = song.sections.every((sec) => sec.beats);
   const [playing, setPlaying] = useState<number | null>(null);
+  const [originalOpen, setOriginalOpen] = useState(false);
 
   const sections = song.sections.map((sec) => {
     const from = sec.key ?? song.key;
@@ -275,6 +322,7 @@ function SongDetail({ song }: { song: Song }) {
   });
 
   const playSection = (i: number, loop: boolean) => {
+    setOriginalOpen(false);
     const sec = sections[i];
     const { events, length } = accompEvents(accomp, flattenBars(sec.bars, per, sec.beats), sec.key, song.mode, bpm, click, song.meter, drumFeelFor(sec.name), capo);
     setPlaying(i);
@@ -284,19 +332,22 @@ function SongDetail({ song }: { song: Song }) {
   const stop = () => {
     player.stop();
     setPlaying(null);
+    setOriginalOpen(false);
   };
 
   const full = FULL_SONGS[song.id];
   const cues = FULL_CUES[song.id] ?? [];
   const [myMel, setMyMel] = useState<MyMelody>(() => loadMyMelody(song.id));
   const [withMel, setWithMel] = useState(false);
+  const [fullListen, setFullListen] = useState<FullListen>('backing');
   const [editPart, setEditPart] = useState<number | null>(null);
   useEffect(() => saveMyMelody(song.id, myMel), [song.id, myMel]);
   const sub = meterSub(song.meter);
   const melCount = countNotes(myMel);
   const fullParts = (full?.parts ?? []).map((p, i) => ({ ...p, beats: FULL_BEATS[song.id]?.[i], key: transposeKey(p.key ?? song.key, song.key, target), bars: transposeBars(p.bars, song.key, target) }));
   /** 전곡 모드: 구간마다 반주를 만든 뒤 시간과 코드 번호를 이어 붙인다. playing 은 -1 로 둔다 */
-  const playFull = () => {
+  const playFull = (listenMode: FullListen) => {
+    setOriginalOpen(false);
     const all: ScheduledEvent[] = [];
     let offset = 0;
     let count = 0;
@@ -304,10 +355,15 @@ function SongDetail({ song }: { song: Song }) {
       const slots = flattenBars(part.bars, per, part.beats);
       const { events, length } = accompEvents(accomp, slots, part.key, song.mode, bpm, click, song.meter, drumFeelFor(part.name), capo);
       for (const e of events) all.push({ ...e, time: e.time + offset, index: e.index === undefined ? undefined : e.index + count });
+      if (listenMode === 'guide') {
+        const melody = guideMelody(slots, part.key, song.mode, bpm, song.meter, seedOf(`${song.id}:${part.name}`));
+        for (const e of melody) all.push({ ...e, time: e.time + offset });
+      }
       offset += length;
       count += slots.length;
     }
-    if (withMel && melCount) all.push(...myMelodyEvents(myMel, partSteps(), 60 / bpm / sub, target));
+    if (listenMode === 'mine' && melCount) all.push(...myMelodyEvents(myMel, partSteps(), 60 / bpm / sub, target));
+    setFullListen(listenMode);
     setPlaying(-1);
     void player.run(ringOut(all));
   };
@@ -315,6 +371,7 @@ function SongDetail({ song }: { song: Song }) {
   const partSteps = () => fullParts.map((p) => Math.round(flattenBars(p.bars, per, p.beats).reduce((n, x) => n + x.beats, 0) * sub));
   /** 파트 하나를 반주와 내 멜로디로 듣는다 */
   const playPartMel = (pi: number) => {
+    setOriginalOpen(false);
     const part = fullParts[pi];
     const { events } = accompEvents(accomp, flattenBars(part.bars, per, part.beats), part.key, song.mode, bpm, click, song.meter, drumFeelFor(part.name), capo);
     setPlaying(null);
@@ -344,6 +401,7 @@ function SongDetail({ song }: { song: Song }) {
   const allBars = sections.flatMap((sec) => sec.bars);
   const capoList = capoOptions(allBars).filter((c) => c.capo > 0).slice(0, 3);
   const hear = (symbol: string, key: string) => {
+    setOriginalOpen(false);
     const a = analyzeChordInKey(symbol, key, song.mode);
     if (!a) return;
     if (accomp === 'piano') void playNotes(voiceLead(a.chord, null), 1.2, 'piano');
@@ -448,7 +506,7 @@ function SongDetail({ song }: { song: Song }) {
             </button>
           ) : null}
           {full ? (
-            <button type="button" className="btn btn-primary" onClick={playFull}>
+            <button type="button" className="btn btn-primary" onClick={() => playFull('backing')}>
               전곡 재생
             </button>
           ) : null}
@@ -630,24 +688,28 @@ function SongDetail({ song }: { song: Song }) {
       {full ? (
         <Section id="full-mode" title="전곡 모드와 멜로디 찍기">
           <p className="muted text-sm">
-            채보에 적힌 순서대로 곡 전체의 코드를 처음부터 끝까지 이어서 재생합니다. 가사는 파트 첫머리 세 글자만 적었고 중간 가사는 싣지 않았습니다. {full.votes ? `투표 ${full.votes}개를 받은` : '아직 투표가 없는'} Ultimate Guitar 사용자 채보를 옮긴 것이라 실제 음원의 구성이나 반복 횟수와 다를 수 있습니다. {hasBeats ? '코드 길이는 ChordU 자동 분석으로 맞췄습니다.' : '코드 길이 자료가 없어 코드 하나를 한 마디로 재생합니다.'} 위에서 고른 반주 악기, 빠르기, 조, 메트로놈 설정을 그대로 씁니다. 위쪽 재생 버튼 옆의 전곡 재생도 같은 기능입니다.
+            채보에 적힌 순서대로 곡 전체의 코드를 처음부터 끝까지 이어서 재생합니다. 가사는 파트 첫머리 세 글자만 적었고 중간 가사는 싣지 않았습니다. {full.votes ? `투표 ${full.votes}개를 받은` : '아직 투표가 없는'} Ultimate Guitar 사용자 채보를 옮긴 것이라 실제 음원의 구성이나 반복 횟수와 다를 수 있습니다. {hasBeats ? '코드 길이는 ChordU 자동 분석으로 맞췄습니다.' : '코드 길이 자료가 없어 코드 하나를 한 마디로 재생합니다.'} 위에서 고른 반주 악기, 빠르기, 조, 메트로놈 설정을 그대로 씁니다. 위쪽 전곡 재생은 반주만 재생합니다. 가이드 멜로디는 이곳에서만 선택할 수 있습니다.
           </p>
           <div className="mt-3 flex flex-wrap items-center gap-2">
-            <button type="button" className="btn btn-primary" onClick={playFull}>
+            <button type="button" className="btn btn-primary" onClick={() => playFull(withMel && melCount ? 'mine' : 'backing')}>
               전곡 재생
             </button>
-            <button type="button" className="btn" onClick={stop} disabled={!player.playing}>
+            <button type="button" className="btn" onClick={() => playFull('guide')}>
+              가이드 멜로디 포함 재생
+            </button>
+            <button type="button" className="btn" onClick={stop} disabled={!player.playing && !originalOpen}>
               정지
             </button>
             <label className="flex items-center gap-1 text-sm">
               <input type="checkbox" checked={withMel} disabled={!melCount} onChange={(e) => setWithMel(e.target.checked)} />
               내 멜로디 함께
             </label>
-            {playing === -1 && active !== null ? <span className="faint text-sm">{fullPartAt(fullParts, active)} 재생 중</span> : null}
+            {playing === -1 && active !== null ? <span className="faint text-sm">{fullPartAt(fullParts, active)} {fullListen === 'guide' ? '가이드 멜로디와 ' : fullListen === 'mine' ? '내 멜로디와 ' : ''}재생 중</span> : null}
           </div>
           <Note>
-            이 사이트는 원곡 노래 멜로디를 싣지 않습니다. 원곡 멜로디는 저작권으로 보호되는 곡의 핵심이기 때문입니다. 대신 파트마다 멜로디 찍기를 눌러 직접 음을 넣고 반주와 함께 들을 수 있습니다. 찍은 음은 이 브라우저에만 저장되며 사이트나 다른 사람에게 보내지지 않습니다. 지금 찍은 음은 {melCount}개입니다.
+            가이드 멜로디는 곡의 코드, 박자, 빠르기를 바탕으로 새로 만든 연습용 플루트 선율이며 원곡 노래 멜로디가 아닙니다. 원곡 노래 멜로디는 싣지 않습니다. 파트마다 멜로디 찍기를 눌러 직접 음을 넣고 반주와 함께 들을 수도 있습니다. 찍은 음은 이 브라우저에만 저장되며 사이트나 다른 사람에게 보내지지 않습니다. 지금 찍은 음은 {melCount}개입니다.
           </Note>
+          <OfficialSongPlayer song={song} open={originalOpen} onOpen={() => { stop(); setOriginalOpen(true); }} onClose={stop} />
           <div className="mt-3 space-y-2">
             {(() => {
               let n = 0;
@@ -707,7 +769,12 @@ function SongDetail({ song }: { song: Song }) {
             })()}
           </div>
         </Section>
-      ) : null}
+      ) : (
+        <Section id="full-mode" title="전곡 듣기">
+          <p className="muted text-sm">이 곡은 전곡 반주용 채보가 아직 없습니다. 확인된 공식 원곡을 들을 수 있습니다.</p>
+          <OfficialSongPlayer song={song} open={originalOpen} onOpen={() => { stop(); setOriginalOpen(true); }} onClose={stop} />
+        </Section>
+      )}
 
       <Sources items={song.sources} note="키와 템포를 어디서 확인했는지는 곡 정보에 적었습니다. 코드 진행은 사용자 채보이므로 실제 음원과 다를 수 있습니다." />
     </div>
