@@ -129,5 +129,3 @@ engine은 React와 화면을 모르고, content는 engine의 타입만 씁니다
 
 이 방식에서는 저장소 설정 화면을 직접 바꾸지 않아도 main에 push하는 것만으로 배포가 끝납니다.
 강제 push를 쓰지 않으므로 gh-pages 브랜치에는 배포 이력이 커밋으로 쌓입니다.
-
-- 공식 원곡 영상은 src/content/songs/official.ts에 확인된 영상 ID와 제공 채널을 보관하고 출처에도 붙입니다. 사용자가 전곡 듣기에서 원곡 플레이어를 열면 youtube-nocookie.com의 공식 iframe을 표시합니다. 반주를 재생하거나 화면을 벗어나면 iframe을 닫으며 원곡을 내려받거나 서버에 저장하지 않습니다.

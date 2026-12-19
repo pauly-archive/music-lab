@@ -413,29 +413,48 @@ export function ringOut(events: ScheduledEvent[], tail = 1.6): ScheduledEvent[] 
 
 /**
  * 가이드 멜로디. 원곡의 노래 멜로디가 아니라 이 사이트가 코드 진행만 보고 만드는 연습용 선율이다.
- * 박 머리에는 그 순간 코드의 구성음을, 박 사이에는 조의 음계 음을 골라 앞 음에서 가까운 쪽으로 움직인다.
- * 리듬은 미리 만든 몇 가지 모양 중 구간마다 하나를 골라 매 마디 되풀이하고, 구간 마지막 음은 마지막 코드의 근음으로 길게 끝낸다.
+ *
+ * 노래처럼 들리도록 다음 규칙으로 만든다.
+ * 1. 두 마디를 한 묶음으로 보고, 첫 마디는 묻는 리듬, 둘째 마디는 길게 끝나는 답하는 리듬을 쓴다. 같은 구간에서는 같은 리듬과 같은 음 움직임(동기)을 되풀이한다.
+ * 2. 강박(4/4는 1박과 3박, 6/8은 각 박)에는 그때 울리는 코드의 구성음만 두고, 약박에는 음계를 한 칸씩 지나가는 음을 둔다.
+ * 3. 앞 음에서 완전5도보다 멀리 뛰지 않는다. 네 마디 묶음의 셋째 마디에서 조금 올라갔다가 넷째 마디에서 내려와 숨을 쉰다.
+ * 4. 음역은 D4부터 E5까지로 좁게 두고, 구간 마지막 음은 마지막 코드가 시작하는 칸에서 그 근음으로 길게 끝낸다. 근음이 너무 멀면 그 코드의 다른 구성음으로 끝낸다.
  * 같은 곡, 같은 구간이면 seed 가 같아 늘 같은 선율이 나온다.
  */
-const MELODY_RHYTHMS: Record<Meter, number[][]> = {
-  // 칸 길이. 4/4는 8분음표 칸 8개, 6/8은 8분음표 칸 6개가 한 마디다
-  '4/4': [
-    [2, 2, 2, 2],
-    [3, 1, 2, 2],
-    [2, 1, 1, 4],
-    [1, 1, 2, 2, 2],
-    [4, 2, 2],
-    [2, 2, 1, 1, 2],
-  ],
-  '6/8': [
-    [3, 3],
-    [2, 1, 3],
-    [1, 1, 1, 3],
-    [3, 2, 1],
-  ],
+const MELODY_RHYTHMS: Record<Meter, { ask: number[][]; answer: number[][]; end: number[] }> = {
+  // 칸 길이. 음수는 쉬는 칸이다. 4/4는 8분음표 칸 8개, 6/8은 8분음표 칸 6개가 한 마디다
+  '4/4': {
+    ask: [
+      [2, 2, 2, 2],
+      [3, 1, 2, 2],
+      [2, 1, 1, 2, 2],
+      [1, 1, 2, 2, 2],
+    ],
+    answer: [
+      [2, 2, 4],
+      [3, 1, 4],
+      [2, 2, 2, -2],
+      [4, 2, -2],
+    ],
+    end: [4, 4],
+  },
+  '6/8': {
+    ask: [
+      [2, 1, 2, 1],
+      [3, 2, 1],
+      [1, 1, 1, 3],
+    ],
+    answer: [
+      [3, 3],
+      [2, 1, 3],
+      [5, -1],
+    ],
+    end: [6],
+  },
 };
-const MELODY_LOW = 60;
-const MELODY_HIGH = 79;
+const MELODY_LOW = 62;
+const MELODY_HIGH = 76;
+const MAX_LEAP = 7;
 
 export function guideMelody(slots: ChordSlot[], key: string, mode: KeyMode, bpm: number, meter: Meter = '4/4', seed = 1): ScheduledEvent[] {
   if (!Number.isFinite(bpm) || bpm <= 0) return [];
@@ -443,10 +462,9 @@ export function guideMelody(slots: ChordSlot[], key: string, mode: KeyMode, bpm:
   const cell = 60 / bpm / sub;
   const barCells = beatsPerBar * sub;
   const rand = rng(seed);
-  const rhythms = MELODY_RHYTHMS[meter];
-  const rhythm = rhythms[Math.floor(rand() * rhythms.length)];
+  const pick = <T,>(list: T[]) => list[Math.floor(rand() * list.length)];
   const scale = buildScale(key, mode === 'major' ? 'major' : 'natural-minor').notes.map((n) => chromaOf(n.pc));
-  // 칸마다 그때 울리는 코드의 구성음
+  // 칸마다 그때 울리는 코드의 구성음. 첫째가 근음이다
   const chordAt: number[][] = [];
   for (const slot of slots) {
     const a = analyzeChordInKey(slot.symbol, key, mode);
@@ -455,47 +473,77 @@ export function guideMelody(slots: ChordSlot[], key: string, mode: KeyMode, bpm:
   }
   const total = chordAt.length;
   if (!total) return [];
+  const pcOfMidi = (m: number) => ((m % 12) + 12) % 12;
   const inRange = (pcs: number[]) => {
     const out: number[] = [];
-    for (let m = MELODY_LOW; m <= MELODY_HIGH; m++) if (pcs.includes(((m % 12) + 12) % 12)) out.push(m);
+    for (let m = MELODY_LOW; m <= MELODY_HIGH; m++) if (pcs.includes(pcOfMidi(m))) out.push(m);
     return out;
   };
-  const nearest = (cands: number[], from: number, dir: number, back: number | null) => {
-    // 같은 음과 바로 앞에서 떠나온 음은 피해 두 음 사이를 오가지 않게 하고, 가까운 음 가운데 정한 방향을 먼저 고른다
-    const fresh = cands.filter((m) => m !== from && m !== back);
-    const pool = fresh.length ? fresh : cands.filter((m) => m !== from);
-    const sorted = pool.sort((x, y) => Math.abs(x - from) - Math.abs(y - from) || (dir > 0 ? y - x : x - y));
-    return sorted[0] ?? from;
+  const scaleNotes = inRange(scale);
+  /** target 에 가장 가까운 후보. 앞 음에서 MAX_LEAP 를 넘지 않는 것만 고른다 */
+  const closest = (cands: number[], target: number, from: number, avoidSame = false) => {
+    const near = cands.filter((m) => Math.abs(m - from) <= MAX_LEAP);
+    // 같은 음을 되풀이하지 않도록 다른 음이 있으면 그쪽을 쓴다
+    const moving = avoidSame ? near.filter((m) => m !== from) : near;
+    const ok = moving.length ? moving : near;
+    const pool = ok.length ? ok : cands;
+    return [...pool].sort((x, y) => Math.abs(x - target) - Math.abs(y - target) || Math.abs(x - from) - Math.abs(y - from))[0] ?? from;
   };
+  /** 음계에서 k 칸 옮긴 음. 음역 끝에 닿으면 반대로 돈다 */
+  const stepScale = (m: number, k: number) => {
+    let i = scaleNotes.reduce((b, n, j) => (Math.abs(n - m) < Math.abs(scaleNotes[b] - m) ? j : b), 0);
+    i += k;
+    if (i < 0) i = -i;
+    if (i >= scaleNotes.length) i = 2 * (scaleNotes.length - 1) - i;
+    return scaleNotes[Math.max(0, Math.min(scaleNotes.length - 1, i))];
+  };
+  const strong = (pos: number) => pos % sub === 0 && (meter === '6/8' || (pos / sub) % 2 === 0);
+
+  const set = MELODY_RHYTHMS[meter];
+  const ask = pick(set.ask);
+  const answer = pick(set.answer);
+  // 묻는 마디의 음 움직임(음계 칸 수). 구간 안에서 되풀이한다
+  const motif = ask.map(() => pick([-1, 1, 1, 2, -2, -1]));
+  const bars = Math.ceil(total / barCells);
   const events: ScheduledEvent[] = [];
-  let prev = inRange(chordAt[0]).find((m) => m >= 67) ?? 67;
-  let back: number | null = null;
-  let dir = rand() < 0.5 ? 1 : -1;
-  let pos = 0;
-  let first = true;
-  while (pos < total) {
-    for (const len of rhythm) {
-      if (pos >= total) break;
-      const last = pos + len >= total;
+  const tonicNote = inRange([scale[0]]);
+  let prev = closest(inRange(chordAt[0]), tonicNote.find((m) => m >= 67) ?? 69, 69);
+  for (let bar = 0; bar < bars; bar++) {
+    const start = bar * barCells;
+    const lastBar = bar === bars - 1;
+    // 마지막 마디는 마지막 코드가 시작하는 칸에 맞춰 근음을 길게 둔다
+    const lastChordStart = total - Math.round(slots[slots.length - 1].beats * sub);
+    const endRhythm = lastChordStart > start ? [lastChordStart - start, total - lastChordStart] : set.end;
+    const rhythm = lastBar ? endRhythm : bar % 2 === 0 ? ask : answer;
+    // 네 마디 묶음에서 셋째 마디는 조금 위, 넷째 마디는 조금 아래를 노린다
+    const lift = [0, 1, 3, -2][bar % 4];
+    let pos = start;
+    rhythm.forEach((raw, ni) => {
+      const len = Math.abs(raw);
+      if (pos >= total) return;
       const dur = Math.min(len, total - pos);
+      if (raw < 0) {
+        pos += len;
+        return;
+      }
+      const isLast = lastBar && ni === rhythm.length - 1;
       let m: number;
-      if (last) {
-        // 마지막 코드의 근음 가운데 앞 음과 가장 가까운 음
-        const root = chordAt[total - 1][0];
-        m = inRange([root]).sort((x, y) => Math.abs(x - prev) - Math.abs(y - prev))[0] ?? prev;
-      } else if (first) m = prev;
-      else if (pos % sub === 0) m = nearest(inRange(chordAt[pos]), prev, dir, back);
-      else m = nearest(inRange(scale), prev, dir, back);
-      if (m >= MELODY_HIGH - 2) dir = -1;
-      else if (m <= MELODY_LOW + 2) dir = 1;
-      else if (rand() < 0.3) dir = -dir;
-      events.push({ time: pos * cell, midis: [m], duration: dur * cell * 0.92, instrument: 'lead', velocity: pos % barCells === 0 ? 0.8 : 0.68 });
-      back = prev;
+      if (isLast) {
+        // 근음으로 끝내되 너무 멀면 마지막 코드의 다른 구성음으로 끝낸다
+        const roots = inRange([chordAt[total - 1][0]]).filter((r) => Math.abs(r - prev) <= MAX_LEAP);
+        m = roots.length ? closest(roots, prev, prev) : closest(inRange(chordAt[total - 1]), prev, prev);
+      }
+      else if (ni === 0) m = closest(inRange(chordAt[pos]), stepScale(prev, lift), prev, true);
+      else {
+        // 묻는 마디는 동기대로, 답하는 마디는 한 칸씩 내려오며 끝난다
+        const moved = stepScale(prev, bar % 2 === 0 ? motif[ni] || 1 : -1);
+        m = strong(pos) ? closest(inRange(chordAt[pos]), moved, prev, true) : Math.abs(moved - prev) <= MAX_LEAP ? moved : prev;
+      }
+      const downbeat = pos === start;
+      events.push({ time: pos * cell, midis: [m], duration: dur * cell * 0.9, instrument: 'lead', velocity: downbeat ? 0.62 : 0.52 });
       prev = m;
-      first = false;
       pos += len;
-      if (last) break;
-    }
+    });
   }
   return events;
 }

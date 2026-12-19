@@ -90,3 +90,50 @@ describe('전곡 가이드 멜로디', () => {
     expect(guideMelody([], 'A', 'minor', 60, '6/8')).toEqual([]);
   });
 });
+
+describe('가이드 멜로디 다듬기', () => {
+  it('수록 곡 전곡 모드 모든 파트에서 강박은 코드 구성음이고 큰 도약이 없으며 반주 길이를 넘지 않는다', async () => {
+    const { ALL_SONGS } = await import('@/content/songs');
+    const { FULL_SONGS } = await import('@/content/songs/full');
+    const { FULL_BEATS } = await import('@/content/songs/beats');
+    const { flattenBars, chordBeats } = await import('@/engine/theory/song');
+    const { analyzeChordInKey } = await import('@/engine/theory/progression');
+    const { chromaOf } = await import('@/engine/theory/notes');
+    let roots = 0;
+    let parts = 0;
+    for (const song of ALL_SONGS) {
+      const full = FULL_SONGS[song.id];
+      if (!full) continue;
+      const bpm = song.bpm ?? 80;
+      const sub = song.meter === '6/8' ? 3 : 2;
+      const cell = 60 / bpm / sub;
+      full.parts.forEach((part, i) => {
+        const key = part.key ?? song.key;
+        const slots = flattenBars(part.bars, chordBeats(song.meter), FULL_BEATS[song.id]?.[i]);
+        const at: number[][] = [];
+        for (const s of slots) {
+          const tones = analyzeChordInKey(s.symbol, key, song.mode)!.chord.tones.map((t) => chromaOf(t.pc));
+          for (let k = 0; k < Math.round(s.beats * sub); k++) at.push(tones);
+        }
+        const mel = guideMelody(slots, key, song.mode, bpm, song.meter, 11);
+        const name = `${song.id} ${part.name}`;
+        expect(mel.length, name).toBeGreaterThan(0);
+        mel.forEach((e, j) => {
+          const pos = Math.round(e.time / cell);
+          const m = e.midis[0];
+          expect(m, name).toBeGreaterThanOrEqual(62);
+          expect(m, name).toBeLessThanOrEqual(76);
+          expect(pos + e.duration / cell / 0.9, name).toBeLessThanOrEqual(at.length + 1e-6);
+          const strongBeat = pos % sub === 0 && (song.meter === '6/8' || (pos / sub) % 2 === 0);
+          if (strongBeat) expect(at[pos], `${name} ${pos}칸`).toContain(m % 12);
+          if (j > 0) expect(Math.abs(m - mel[j - 1].midis[0]), name).toBeLessThanOrEqual(7);
+        });
+        expect(at[at.length - 1], name).toContain(mel[mel.length - 1].midis[0] % 12);
+        roots += mel[mel.length - 1].midis[0] % 12 === at[at.length - 1][0] ? 1 : 0;
+        parts += 1;
+      });
+    }
+    // 대부분의 파트는 근음으로 끝난다
+    expect(roots / parts).toBeGreaterThan(0.8);
+  });
+});

@@ -15,15 +15,12 @@ import { BACKNUMBER, OFFICIALHIGE, SPITZ } from './japan';
 import { BLACKSKIRTS, HYUKOH } from './kindie';
 import { BEAT_SOURCES, SECTION_BEATS } from './beats';
 import { chordU } from './sources';
-import { OFFICIAL_RECORDINGS, officialWatchUrl } from './official';
 
 export const ARTISTS: Artist[] = [HANRORO, SILICAGEL, WAVETOEARTH, CHOIYUREE, JANNABI, DAY6, NERDCONNECTION, YOUNHA, OFFICIALHIGE, SPITZ, BACKNUMBER, BLACKSKIRTS, HYUKOH];
 
 // 코드 길이와 그 출처를 곡 데이터에 붙인다
 for (const artist of ARTISTS) {
   for (const song of artist.songs) {
-    const recording = OFFICIAL_RECORDINGS[song.id];
-    if (recording) song.sources = [...song.sources, { label: `YouTube: ${recording.channel} 공식 원곡`, url: officialWatchUrl(recording.videoId) }];
     const beats = SECTION_BEATS[song.id];
     if (!beats) continue;
     song.sections = song.sections.map((sec, i) => ({ ...sec, beats: beats[i] }));
