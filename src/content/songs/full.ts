@@ -104,19 +104,6 @@ export const FULL_SONGS: Record<string, FullSong> = {
       { name: '후주', bars: [['Em7', 'A7'], ['D', 'D9/C', 'G', 'D/F#', 'Em7', 'Asus4']] },
     ],
   },
-  'ocean': {
-    votes: 0,
-    parts: [
-      { name: '전주', bars: [['Db', 'Gb', 'Bbm', 'Ab', 'Gb']] },
-      { name: '1절', bars: [['Db', 'Gb'], ['Db'], ['Gb'], ['Db'], ['Gb'], ['Db', 'Ab', 'Gb']] },
-      { name: '후렴 직전', bars: [['Fm', 'Bbm'], ['Ebm', 'Ab'], ['Fm', 'Bbm', 'Ebm'], ['Ab']] },
-      { name: '후렴', bars: [['Db', 'Fm'], ['Gb', 'Ab'], ['Db', 'Fm'], ['Gb', 'Ab'], ['Db', 'Fm'], ['Gb', 'Ab'], ['Fm', 'Bbm', 'Ebm'], ['Ab']] },
-      { name: '2절', bars: [['Db', 'Gb'], ['Db'], ['Gb'], ['Db', 'Cb'], ['Bbm', 'Gbm'], ['Ab', 'Fm', 'Gb']] },
-      { name: '후렴 직전', bars: [['Fm', 'Bbm'], ['Ebm', 'Ab'], ['Fm', 'Bb7', 'Ebm'], ['Ab']] },
-      { name: '후렴', bars: [['Db', 'Fm'], ['Gb', 'Ab'], ['Db', 'Fm'], ['Gb', 'Ab'], ['Db', 'Fm'], ['Gb', 'Ab'], ['Fm', 'Bb7', 'Ebm', 'Ab'], ['F7', 'Bbm', 'Ab', 'Gb']] },
-      { name: '후주', bars: [['Bbm', 'Ab', 'Gb'], ['Fm', 'Gb', 'Ab', 'F7', 'Bbm', 'Eb'], ['Ebm', 'Ab']] },
-    ],
-  },
   'for-lovers-who-hesitate': {
     votes: 40,
     parts: [
@@ -177,21 +164,6 @@ export const FULL_SONGS: Record<string, FullSong> = {
       { name: '후렴', bars: [['D'], ['F#'], ['Bm'], ['Bm'], ['G'], ['Gm'], ['D'], ['D'], ['D'], ['F#'], ['Bm'], ['Bm'], ['G'], ['Gm'], ['D'], ['D']] },
       { name: '브리지', bars: [['Bm'], ['Bm(maj7)'], ['Bm7'], ['Esus2'], ['G'], ['Gm'], ['D'], ['D'], ['Bm'], ['Bm(maj7)'], ['Bm7'], ['Esus2'], ['G'], ['Gm'], ['D'], ['D']] },
       { name: '후렴', bars: [['D'], ['F#'], ['Bm'], ['Bm'], ['G'], ['Gm'], ['D'], ['D'], ['D'], ['F#'], ['Bm'], ['Bm'], ['G'], ['Gm'], ['D'], ['D']] },
-    ],
-  },
-  'if-i-have-you-only': {
-    votes: 3,
-    parts: [
-      { name: '전주', bars: [['A'], ['E'], ['F#m'], ['A'], ['D'], ['Dm'], ['A'], ['E']] },
-      { name: '1절', bars: [['A'], ['C#m'], ['F#m'], ['A'], ['D'], ['E'], ['A'], ['A'], ['C#m'], ['F#m'], ['A'], ['D'], ['E'], ['A']] },
-      { name: '후렴 직전', bars: [['Bm'], ['C#m'], ['D'], ['Dm']] },
-      { name: '후렴', bars: [['A'], ['C#m'], ['F#m'], ['F#'], ['Bm'], ['D'], ['Dm'], ['A'], ['F#m'], ['Bm'], ['E']] },
-      { name: '2절', bars: [['A'], ['C#m'], ['F#m'], ['A'], ['D'], ['A'], ['Bm'], ['E'], ['A'], ['C#m'], ['F#m'], ['D'], ['Bm'], ['E'], ['A']] },
-      { name: '후렴', bars: [['A'], ['C#m'], ['F#m'], ['F#'], ['Bm'], ['D'], ['Dm'], ['A'], ['F#m'], ['Bm'], ['E']] },
-      { name: '간주', bars: [['C'], ['Am'], ['C'], ['F'], ['G'], ['C'], ['E']] },
-      { name: '후렴 직전', bars: [['Bm'], ['C#m'], ['D'], ['Dm']] },
-      { name: '후렴', key: 'Bb', bars: [['Bb'], ['Dm'], ['Gm'], ['G'], ['Cm'], ['Eb'], ['Ebm'], ['Bb'], ['Gm'], ['C'], ['F'], ['Bb'], ['Dm'], ['Gm'], ['G'], ['Cm'], ['Eb'], ['Ebm'], ['Bb'], ['Gm'], ['C'], ['F']] },
-      { name: '후주', key: 'Bb', bars: [['Bb'], ['D'], ['Gm'], ['F'], ['Bb'], ['Eb'], ['Ebm'], ['Bb']] },
     ],
   },
   'event-horizon': {

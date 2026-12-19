@@ -4,7 +4,7 @@
  * 채보가 카포를 쓰면 실제로 소리 나는 높이로 옮겼다. 멜로디는 싣지 않고, 가사는 구간 위치를 찾기 위한 첫머리 몇 단어만 적는다.
  */
 import type { Artist } from './types';
-import { AUTO_BPM, songBpm, ugChart, wiki, chordU } from './sources';
+import { songBpm, ugChart, wiki, chordU } from './sources';
 
 const KOWIKI = wiki('너드커넥션', 'ko', '너드커넥션');
 const ENWIKI = wiki('Nerd Connection', 'en', 'Nerd_Connection');
@@ -62,56 +62,6 @@ export const NERDCONNECTION: Artist = {
         },
       ],
       sources: [ugChart('좋은 밤 좋은 꿈', '4255321', '카포 2'), songBpm('Good Night Good Dream', '@nerd-connection/good-night-good-dream-fpGDlaCP8D'), chordU('좋은 밤 좋은 꿈 음원', 'audio-nerd-connection-너드커넥션-좋은-밤-좋은-꿈-gngd--id_H2ncCtw2YxA'), KOWIKI, ENWIKI],
-    },
-    {
-      id: 'if-i-have-you-only',
-      title: '그대만 있다면',
-      titleEn: 'If I Have You Only',
-      artist: '너드커넥션',
-      release: '2023년 8월 싱글 / 영화 여름날 우리와 함께 낸 곡',
-      key: 'A',
-      mode: 'major',
-      bpm: 138,
-      bpmNote: `SongBPM 값은 138입니다. ${AUTO_BPM}`,
-      keyNote: 'Ultimate Guitar 채보와 SongBPM 모두 A',
-      dataNote: 'Ultimate Guitar 사용자 채보(투표 3개)를 옮겼습니다. 마디 길이가 출처에 없어 코드 하나를 한 마디로 재생합니다. 채보 후반에 다른 조로 옮겨 가는 간주와 후주는 싣지 않았습니다.',
-      sections: [
-        {
-          name: '전주',
-          bars: [['A'], ['E'], ['F#m'], ['A'], ['D'], ['Dm'], ['A'], ['E']],
-        },
-        {
-          name: '1절',
-          words: ['사랑해~', '떠난다~', '그대의', '수', null, null, null],
-          cue: '날 사랑해서',
-          bars: [['A'], ['C#m'], ['F#m'], ['A'], ['D'], ['E'], ['A']],
-        },
-        { name: '후렴 직전', words: ['너와의', '조금씩', '날', null], cue: '온통 너와의', bars: [['Bm'], ['C#m'], ['D'], ['Dm']] },
-        {
-          name: '후렴',
-          words: ['이대로', '나를', '안돼요', null, null, '세상의', '잃어도', '괜찮아~', '있다면', '그대만', null],
-          cue: '이대로 내',
-          bars: [['A'], ['C#m'], ['F#m'], ['F#'], ['Bm'], ['D'], ['Dm'], ['A'], ['F#m'], ['Bm'], ['E']],
-        },
-      ],
-      points: [
-        {
-          title: 'IV에서 iv로',
-          chords: ['D', 'Dm', 'A'],
-          text: '전주와 후렴에서 D 다음에 Dm이 오고 A로 돌아갑니다. F#이 F로 내려갔다가 E로 다시 내려가는 반음 하행으로, A 단조에서 빌린 iv입니다.',
-        },
-        {
-          title: '단화음을 장화음으로 바꾸기',
-          chords: ['F#m', 'F#', 'Bm'],
-          text: '후렴에서 F#m이 F#으로 바뀝니다. 3음 A가 A#으로 반음 올라 Bm으로 향하는 V/ii가 됩니다. 같은 근음에서 3음만 바꿔 다음 화음으로 가는 힘을 만듭니다.',
-        },
-        {
-          title: '한 음씩 오르는 ii, iii, IV',
-          chords: ['Bm', 'C#m', 'D'],
-          text: '후렴 직전는 Bm, C#m, D로 근음이 B, C#, D로 오릅니다. 마지막 Dm이 후렴 직전에 그늘을 한 번 더 만듭니다.',
-        },
-      ],
-      sources: [ugChart('그대만 있다면', '5319192'), songBpm('If I Have You Only', '@nerd-connection/if-i-have-you-only-my-love-x-nerd-connection-MCejKZlf6O'), KOWIKI, ENWIKI],
     },
   ],
 };

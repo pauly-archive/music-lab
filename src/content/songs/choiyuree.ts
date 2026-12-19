@@ -4,7 +4,7 @@
  * 멜로디는 싣지 않고, 가사는 구간 위치를 찾기 위한 첫머리 몇 단어만 적는다.
  */
 import type { Artist } from './types';
-import { AUTO_BPM, songBpm, ugChart, wiki, chordU } from './sources';
+import { songBpm, ugChart, wiki, chordU } from './sources';
 
 const KOWIKI = wiki('최유리 (가수)', 'ko', '최유리_(가수)');
 const ENWIKI = wiki('Choi Yu-ree', 'en', 'Choi_Yu-ree');
@@ -15,7 +15,7 @@ export const CHOIYUREE: Artist = {
   nameEn: 'Choi Yu-ree',
   kind: 'solo',
   summary:
-    '2020년 2월 EP 동그라미로 데뷔한 싱어송라이터입니다. 밴드가 아닌 솔로 가수이며, 한국어 위키백과는 장르를 포크, 블루스, 발라드로 적습니다. 숲과 바다는 2022년 8월 앨범 유영에 함께 실렸습니다.',
+    '2020년 2월 EP 동그라미로 데뷔한 싱어송라이터입니다. 밴드가 아닌 솔로 가수이며, 한국어 위키백과는 장르를 포크, 블루스, 발라드로 적습니다. 숲은 2022년 8월 앨범 유영에 실렸습니다.',
   sources: [KOWIKI, ENWIKI],
   songs: [
     {
@@ -72,66 +72,6 @@ export const CHOIYUREE: Artist = {
         },
       ],
       sources: [ugChart('숲 Forest', '6291527'), songBpm('Forest', '@choi-yuree/forest-trQUooup63'), chordU('숲 가사 영상', 'lyric-video-최유리-숲--id_7ihLv8_Vd-4'), KOWIKI, ENWIKI],
-    },
-    {
-      id: 'ocean',
-      title: '바다',
-      titleEn: 'Ocean',
-      artist: '최유리',
-      release: '2022년 앨범 유영 수록',
-      key: 'Db',
-      mode: 'major',
-      bpm: 44,
-      bpmNote: `SongBPM 값은 44입니다. ${AUTO_BPM}`,
-      keyNote: 'Ultimate Guitar 채보는 Db, SongBPM은 C#/Db로 같은 조',
-      dataNote:
-        'Ultimate Guitar 사용자 채보를 옮겼습니다. 투표가 아직 없는 채보라 실제 음원과 다를 수 있습니다. 마디 길이가 출처에 없어 코드 하나를 한 마디로 재생합니다. 채보의 B는 Db 장조에 맞게 Cb으로 적었습니다.',
-      sections: [
-        { name: '전주', bars: [['Db'], ['Gb'], ['Bbm'], ['Ab'], ['Gb']] },
-        {
-          name: '1절',
-          cue: '오늘도 그댄',
-          bars: [['Db'], ['Gb'], ['Db'], ['Gb'], ['Db'], ['Gb'], ['Db'], ['Ab'], ['Gb']],
-        },
-        {
-          name: '후렴 직전',
-          cue: '네가 그',
-          bars: [['Fm'], ['Bbm'], ['Ebm'], ['Ab'], ['Fm'], ['Bbm'], ['Ebm'], ['Ab']],
-        },
-        {
-          name: '후렴',
-          cue: '우리 한',
-          bars: [['Db'], ['Fm'], ['Gb'], ['Ab'], ['Db'], ['Fm'], ['Gb'], ['Ab'], ['Fm'], ['Bbm'], ['Ebm'], ['Ab']],
-        },
-        {
-          name: '2절',
-          cue: '언젠가 우리',
-          bars: [['Db'], ['Gb'], ['Db'], ['Gb'], ['Db'], ['Cb'], ['Bbm'], ['Gbm'], ['Ab'], ['Fm'], ['Gb']],
-        },
-        {
-          name: '2절 후렴 직전',
-          cue: '네가 그',
-          bars: [['Fm'], ['Bbm'], ['Ebm'], ['Ab'], ['Fm'], ['Bb7'], ['Ebm'], ['Ab']],
-        },
-      ],
-      points: [
-        {
-          title: '5도씩 내려가는 iii, vi, ii, V',
-          chords: ['Fm', 'Bbm', 'Ebm', 'Ab'],
-          text: '후렴 직전의 Fm, Bbm, Ebm, Ab은 근음이 완전5도씩 내려갑니다. 5도권을 따라 한 칸씩 으뜸음 쪽으로 다가가므로 마지막 Ab 다음의 Db이 자연스러운 도착점이 됩니다.',
-        },
-        {
-          title: 'I, iii, IV, V',
-          chords: ['Db', 'Fm', 'Gb', 'Ab'],
-          text: '후렴는 Db, Fm, Gb, Ab을 반복합니다. 으뜸에서 시작해 버금딸림과 딸림을 거쳐 다시 으뜸으로 돌아오는 단순한 순환입니다.',
-        },
-        {
-          title: '2절에서 빌려 온 화음',
-          chords: ['Cb', 'Gbm', 'Bb7'],
-          text: '2절에는 1절에 없던 화음이 나옵니다. Cb은 Db 단조에서 빌린 ♭VII, Gbm은 iv입니다. 2절 후렴 직전의 Bb7은 Ebm으로 향하는 세컨더리 도미넌트 V7/ii입니다. 같은 자리라도 2절에서 색을 더 짙게 바꿉니다.',
-        },
-      ],
-      sources: [ugChart('바다 Ocean', '6061550'), songBpm('Ocean', '@choi-yuree/ocean-CKssMptza-'), KOWIKI, ENWIKI],
     },
   ],
 };
