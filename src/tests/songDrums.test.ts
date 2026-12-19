@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { accompEvents, drumBar, drumBarKind, drumEvents, drumFeelFor, type ChordSlot } from '@/engine/theory/song';
+import { accompEvents, ringOut, drumBar, drumBarKind, drumEvents, drumFeelFor, type ChordSlot } from '@/engine/theory/song';
 
 const slots = (bars: number, beats = 4): ChordSlot[] => Array.from({ length: bars }, (_, i) => ({ symbol: i % 2 ? 'G' : 'C', bar: i, beats }));
 const count = (evs: { instrument?: string }[], inst: string) => evs.filter((e) => e.instrument === inst).length;
@@ -51,5 +51,16 @@ describe('drumBar', () => {
   it('구간 길이에 따라 마디 종류를 정한다', () => {
     expect([0, 1, 2, 3].map((b) => drumBarKind(b, 4))).toEqual(['first', 'normal', 'normal', 'fill']);
     expect([0, 1].map((b) => drumBarKind(b, 2))).toEqual(['first', 'normal']);
+  });
+});
+
+describe('ringOut', () => {
+  it('마지막에 시작한 음만 길게 울리고 드럼은 그대로 둔다', () => {
+    const ev = ringOut([
+      { time: 0, midis: [60], duration: 1 },
+      { time: 2, midis: [64, 67], duration: 0.5 },
+      { time: 2, midis: [], duration: 0.3, instrument: 'kick' },
+    ]);
+    expect(ev.map((e) => e.duration)).toEqual([1, 2.1, 0.3]);
   });
 });

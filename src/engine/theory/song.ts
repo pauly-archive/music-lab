@@ -389,6 +389,17 @@ export function drumEvents(slots: ChordSlot[], bpm: number, meter: Meter = '4/4'
   return { events, length: cells * cell };
 }
 
+/**
+ * 한 번만 재생할 때 마지막 화음이 박에서 뚝 끊기지 않도록, 끝에 울린 음을 tail 초만큼 더 울린다.
+ * 반복 재생에는 쓰지 않는다. 다음 바퀴의 첫 화음과 겹치기 때문이다.
+ */
+export function ringOut(events: ScheduledEvent[], tail = 1.6): ScheduledEvent[] {
+  const pitched = events.filter((e) => e.midis.length);
+  if (!pitched.length) return events;
+  const lastStart = Math.max(...pitched.map((e) => e.time));
+  return events.map((e) => (e.midis.length && e.time >= lastStart - 0.001 ? { ...e, duration: e.duration + tail } : e));
+}
+
 /** 고른 반주 악기로 이벤트를 만든다. band 는 통기타가 코드 번호를 맡고 피아노는 작게, 드럼은 그대로 더한다 */
 export function accompEvents(
   kind: Accomp,

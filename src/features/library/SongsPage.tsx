@@ -13,7 +13,7 @@ import { fmtSymbol } from '@/engine/theory/chords/build';
 import { parseChordSymbol } from '@/engine/theory/chords/parse';
 import { fmt } from '@/engine/theory/notes';
 import { analyzeChordInKey, nashvilleOf, voiceLead } from '@/engine/theory/progression';
-import { accompEvents, beatsLabel, capoOptions, capoShape, chordBeats, drumFeelFor, flattenBars, plainLabel, songQuestion, toMeasures, transposeBars, transposeKey, type Accomp, type ChordSlot } from '@/engine/theory/song';
+import { accompEvents, ringOut, beatsLabel, capoOptions, capoShape, chordBeats, drumFeelFor, flattenBars, plainLabel, songQuestion, toMeasures, transposeBars, transposeKey, type Accomp, type ChordSlot } from '@/engine/theory/song';
 import { ARTISTS, SONG_MAP } from '@/content/songs';
 import { FULL_SONGS } from '@/content/songs/full';
 import { FULL_BEATS } from '@/content/songs/beats';
@@ -263,7 +263,7 @@ function SongDetail({ song }: { song: Song }) {
     const { events, length } = accompEvents(accomp, flattenBars(sec.bars, per, sec.beats), sec.key, song.mode, bpm, click, song.meter, drumFeelFor(sec.name));
     setPlaying(i);
     if (loop) void player.loop(events, length);
-    else void player.run(events);
+    else void player.run(ringOut(events));
   };
   const stop = () => {
     player.stop();
@@ -285,7 +285,7 @@ function SongDetail({ song }: { song: Song }) {
       count += slots.length;
     }
     setPlaying(-1);
-    void player.run(all);
+    void player.run(ringOut(all));
   };
   const changeTarget = (k: string) => {
     stop();

@@ -237,7 +237,6 @@ describe('전곡 모드', () => {
 
 describe('코드 길이', () => {
   const count = (bars: string[][]) => bars.reduce((n, b) => n + b.length, 0);
-  const HALF_BAR_END = ['goldfish 후렴 직전', 'home 후렴 직전'];
   it('구간마다 코드 수와 길이 수가 같고 마디가 딱 떨어진다', () => {
     for (const [id, secs] of Object.entries(SECTION_BEATS)) {
       const song = SONG_MAP[id];
@@ -248,9 +247,7 @@ describe('코드 길이', () => {
         expect(secs[i].length, `${id} ${sec.name}`).toBe(count(sec.bars));
         expect(sec.beats, `${id} ${sec.name}`).toEqual(secs[i]);
         expect(secs[i].every((b) => Number.isInteger(b) && b > 0), `${id} ${sec.name}`).toBe(true);
-        // 자동 분석 타임라인에서 두 박짜리 마디로 끝나는 구간은 반 마디까지 허용한다
-        const unit = HALF_BAR_END.includes(`${id} ${sec.name}`) ? bar / 2 : bar;
-        expect(secs[i].reduce((a, b) => a + b, 0) % unit, `${id} ${sec.name}`).toBe(0);
+        expect(secs[i].reduce((a, b) => a + b, 0) % bar, `${id} ${sec.name}`).toBe(0);
       });
     }
   });
@@ -262,6 +259,7 @@ describe('코드 길이', () => {
       full.parts.forEach((p, i) => {
         expect(parts[i].length, `${id} ${p.name}`).toBe(count(p.bars));
         expect(parts[i].every((b) => Number.isInteger(b) && b > 0), `${id} ${p.name}`).toBe(true);
+        expect(parts[i].reduce((x, y) => x + y, 0) % chordBeats(SONG_MAP[id].meter), `${id} ${p.name} 마디`).toBe(0);
       });
     }
   });
