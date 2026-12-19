@@ -6,8 +6,8 @@
  * - 위치를 누르면 그 음을 재생하고 onSelect 로 알린다
  */
 import { useMemo } from 'react';
-import { audio } from '@/engine/audio/engine';
-import { useActiveNotes } from '@/hooks/useAudio';
+import type { Instrument } from '@/engine/audio/engine';
+import { playNotes, useActiveNotes } from '@/hooks/useAudio';
 import { FRET_MARKERS, noteAt, stringNumber, type FretPosition, type Tuning } from '@/engine/theory/guitar';
 import { fmt, noteLabel, pcOf, type LabelMode } from '@/engine/theory/notes';
 import type { KeyMark, MarkRole } from '@/components/piano/Piano';
@@ -22,6 +22,8 @@ interface FretboardProps {
   labels?: LabelMode;
   onSelect?: (pos: FretPosition) => void;
   playable?: boolean;
+  /** 지판을 눌렀을 때 낼 소리. 기본은 설정에서 고른 기타 소리다 */
+  instrument?: Instrument;
   ariaLabel?: string;
 }
 
@@ -54,6 +56,7 @@ export function Fretboard({
   labels = 'letter',
   onSelect,
   playable = true,
+  instrument = 'guitar',
   ariaLabel = '기타 지판',
 }: FretboardProps) {
   const active = useActiveNotes();
@@ -147,7 +150,7 @@ export function Fretboard({
           const pcMarked = posMarks ? marks?.get(chroma) : undefined;
           const on = active.has(c.midi);
           const handle = () => {
-            if (playable) void audio.unlock().then((ok) => ok && audio.play([c.midi], { duration: 1 }));
+            if (playable) void playNotes([c.midi], 1.4, instrument);
             onSelect?.(c);
           };
           return (

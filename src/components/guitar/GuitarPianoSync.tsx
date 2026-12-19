@@ -53,7 +53,7 @@ export function GuitarPianoSync({ tuning, frets = 15, marks, spellings = [], sho
             {' '}같은 음높이를 낼 수 있는 위치 {positions.length}곳을 노란색으로 표시했습니다.
           </>
         ) : (
-          '지판이나 건반을 누르면 같은 음높이의 위치가 양쪽에 표시됩니다.'
+          '지판이나 건반을 누르면 같은 음높이의 위치가 양쪽에 표시됩니다. 지판은 기타 소리, 건반은 피아노 소리로 울립니다.'
         )}
       </p>
       <Piano

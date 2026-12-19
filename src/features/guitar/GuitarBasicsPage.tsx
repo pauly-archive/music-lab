@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ChordDiagram, OPEN_CHORDS } from '@/components/guitar/ChordDiagram';
 import { GuitarPianoSync } from '@/components/guitar/GuitarPianoSync';
+import { GuitarToneSelect } from '@/components/guitar/ToneSelect';
 import { TabView } from '@/components/guitar/TabView';
 import { RootPicker, RoleLegend } from '@/components/music';
 import type { KeyMark } from '@/components/piano/Piano';
@@ -148,7 +149,9 @@ export default function GuitarBasicsPage() {
               정지
             </button>
           ) : null}
-          <label className="ml-auto flex items-center gap-1 text-sm">
+          <span className="ml-auto" />
+          <GuitarToneSelect />
+          <label className="flex items-center gap-1 text-sm">
             <span className="muted">프렛</span>
             <select className="select" value={frets} onChange={(e) => setFrets(Number(e.target.value))}>
               {[12, 15, 17, 22, 24].map((n) => (

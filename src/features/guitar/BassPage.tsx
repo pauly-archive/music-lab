@@ -125,7 +125,7 @@ export default function BassPage() {
           </label>
         </div>
         <div className="mt-3 max-w-3xl">
-          <Fretboard tuning={TUNING} frets={12} posMarks={posMarks} labels="letter" ariaLabel="베이스 지판" />
+          <Fretboard tuning={TUNING} frets={12} posMarks={posMarks} labels="letter" ariaLabel="베이스 지판" instrument="bass" />
           <p className="faint mt-1 text-xs">
             {current ? '노란색: 지금 치는 위치' : '빨간색은 각 마디의 근음, 회색은 패턴에 나오는 다른 음입니다. 재생하면 지금 치는 위치가 노란색으로 바뀝니다.'}
           </p>
