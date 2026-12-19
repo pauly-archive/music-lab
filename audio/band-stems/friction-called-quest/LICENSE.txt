@@ -1,0 +1,4 @@
+Friction called quest by Lorenzo's Music (blocSonic remix kit)
+Source: https://s3.wasabisys.com/blocsonic/remix-kits/2024-lorenzosmusic/LorenzosMusic-Frictioncalledquest-RemixKit-blocSonic.zip
+CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/
+Changes: individual WAV stems converted to mono MP3 at 32 kHz; no notes or timeline edited. Playback can mix, mute and solo the licensed stems.
