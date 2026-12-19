@@ -7,6 +7,7 @@
  */
 import { HANRORO_MORE_FULL } from './hanroro-more';
 import { JAPAN_FULL } from './japan';
+import { KINDIE_FULL } from './kindie';
 
 export interface FullPart {
   name: string;
@@ -25,6 +26,7 @@ export interface FullSong {
 export const FULL_SONGS: Record<string, FullSong> = {
   ...HANRORO_MORE_FULL,
   ...JAPAN_FULL,
+  ...KINDIE_FULL,
   'ipchun': {
     votes: 6,
     parts: [
