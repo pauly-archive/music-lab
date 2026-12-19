@@ -70,7 +70,7 @@ export const SPITZ: Artist = {
       key: 'A',
       mode: 'major',
       bpm: 111,
-      bpmNote: 'ChordU 공식 뮤직비디오 자동 분석 111.05입니다. 자동 분석 값이라 실제 박의 두 배나 절반으로 잡혔을 수 있고, 다른 자료로 확인하지 못했습니다.',
+      bpmNote: 'SongBPM과 Tunebat이 111, ChordU 공식 뮤직비디오 자동 분석이 111.05입니다.',
       keyNote: 'ChordU 자동 분석이 A이고, 채보도 1절이 A로 시작하는 A 장조 코드로 이루어져 있습니다.',
       dataNote: 'Ultimate Guitar 사용자 채보 하나(투표 47개)를 옮겼습니다. 다른 공개 채보로 교차 확인하지 못했으므로 실제 음원과 다를 수 있습니다. 같은 이름의 구간은 처음 나오는 것만 실었고, 곡 전체는 전곡 모드에 있습니다.',
       sections: [
@@ -85,7 +85,7 @@ export const SPITZ: Artist = {
         { title: 'vi로 해결하는 C#7', chords: ['C#7', 'F#m'], text: '후렴의 C#7은 A 장조에 없는 E#을 가진 V7/vi이고 다음 F#m으로 해결합니다. 1절이 밝게 흐르다가 후렴에서 단조 쪽으로 기우는 힘이 여기서 나옵니다.' },
         { title: '베이스는 두고 위만 바꾸는 E/D', chords: ['D', 'E/D', 'C#7'], text: '후렴 첫머리 D 다음 E/D는 베이스 D를 그대로 두고 위의 화음만 E로 올립니다. 베이스가 머문 채 화음이 밝아졌다가 C#7로 넘어갑니다.' },
       ],
-      sources: [ugChart('ロビンソン', '1514461'), mbRelease('ロビンソン', '03c69165-ec72-427a-be4f-fa1bea93b433'), OUDOU],
+      sources: [ugChart('ロビンソン', '1514461'), songBpm('ロビンソン', '@spitz/robinson-29ucnBlJDA'), mbRelease('ロビンソン', '03c69165-ec72-427a-be4f-fa1bea93b433'), OUDOU],
     },
   ],
 };
@@ -107,7 +107,7 @@ export const BACKNUMBER: Artist = {
       key: 'A',
       mode: 'major',
       bpm: 138,
-      bpmNote: 'ChordU의 두 영상 자동 분석이 모두 138.1입니다. 자동 분석 값이라 실제 박의 두 배나 절반으로 잡혔을 수 있습니다.',
+      bpmNote: 'SongBPM과 Tunebat이 138, ChordU의 두 영상 자동 분석이 모두 138.1입니다.',
       keyNote: 'ChordU 자동 분석은 한 영상에서 A, 다른 영상에서 같은 조표의 F#m입니다. 채보가 A 장조 코드로 끝나서 A 장조로 적었습니다.',
       capo: '출처 채보는 2프렛에 카포를 끼우고 G 장조 모양으로 칩니다. 여기서는 실제로 소리 나는 A 장조로 옮겨 적었습니다.',
       dataNote: 'Ultimate Guitar 사용자 채보 하나(투표 34개)를 옮겼습니다. 다른 공개 채보로 교차 확인하지 못했으므로 실제 음원과 다를 수 있습니다. 같은 이름의 구간은 처음 나오는 것만 실었고, 곡 전체는 전곡 모드에 있습니다.',
@@ -125,7 +125,7 @@ export const BACKNUMBER: Artist = {
         { title: 'vi 자리의 장화음 F#', chords: ['F#', 'Bm7'], text: '후렴은 Dmaj7, E, C#m7까지 왕도 진행처럼 가다가 vi 자리에 F#m 대신 F# 장화음을 둡니다. F#은 V/ii라서 다음 Bm7로 강하게 이끕니다.' },
         { title: '빌려 온 iv7', chords: ['Dm7', 'E'], text: '후렴 중간의 Dm7은 IV인 D를 A 단조에서 빌려 온 iv7로 바꾼 것입니다. 3음 F#이 F로 반음 내려가 잠깐 그늘이 진 뒤 E로 넘어갑니다.' },
       ],
-      sources: [ugChart('高嶺の花子さん', '1958265', '카포 2'), chordU('高嶺の花子さん 다른 영상', 'x-id_LgLMA1MR7iE'), mbRelease('高嶺の花子さん', 'bccbd6cf-9712-4066-bd26-bf3713150507'), OUDOU],
+      sources: [ugChart('高嶺の花子さん', '1958265', '카포 2'), songBpm('高嶺の花子さん', '@back-number/gao-ling-nohua-zi-san-d61743db-c536-4870-a219-f643a04481da'), chordU('高嶺の花子さん 다른 영상', 'x-id_LgLMA1MR7iE'), mbRelease('高嶺の花子さん', 'bccbd6cf-9712-4066-bd26-bf3713150507'), OUDOU],
     },
   ],
 };

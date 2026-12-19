@@ -134,8 +134,8 @@ const SONGS: Song[] = [
     release: '2025년 EP 자몽살구클럽 수록',
     key: 'A',
     mode: 'major',
-    bpm: 136,
-    bpmNote: 'ChordU 자동 분석 135.8, 다른 가사 영상의 분석 135.7',
+    bpm: 68,
+    bpmNote: 'Shazam 68입니다. ChordU 자동 분석은 두 배인 135.8과 135.7로 잡았습니다.',
     keyNote: 'Ultimate Guitar, UkuTabs, 악보바다 모두 A',
     capo: '출처 채보는 2프렛에 카포를 끼우고 G 모양으로 칩니다. 여기서는 실제로 소리 나는 A 장조로 옮겨 적었습니다.',
     dataNote: 'Ultimate Guitar 사용자 채보를 실제 음높이로 옮겼습니다. UkuTabs의 코드 목록과 일치합니다. 채보에 1절, 후렴 같은 구간 이름이 없어서, 곡 안의 위치에 따라 앞부분, 중간 부분, 뒷부분, 끝으로 나누었습니다.',
@@ -169,6 +169,7 @@ const SONGS: Song[] = [
     ],
     sources: [
       { label: 'Ultimate Guitar: 0 Plus 0 Chords (사용자 채보, 카포 2)', url: 'https://tabs.ultimate-guitar.com/tab/6001217' },
+      { label: 'Shazam: 0+0 (BPM 68)', url: 'https://www.shazam.com/en-us/song/1828393595/0plus0' },
       { label: 'ChordU: 0+0 가사 영상 (자동 분석 템포)', url: 'https://chordu.com/chords-tabs--x-id_AXx3pu6YQmQ' },
       { label: 'ChordU: 0+0 다른 가사 영상 (자동 분석 템포)', url: 'https://chordu.com/chords-tabs--x-id_xMx3R4HHrME' },
       { label: 'UkuTabs: 0+0 (A 장조 코드 목록)', url: 'https://ukutabs.com/h/hanroro/00-0-plus-0-zero-plus-zero/' },

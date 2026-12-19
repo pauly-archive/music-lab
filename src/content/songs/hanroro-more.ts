@@ -24,7 +24,7 @@ export const HANRORO_MORE: Song[] = [
     key: 'A',
     mode: 'major',
     bpm: 158,
-    bpmNote: 'ChordU 자동 분석 157.9입니다. 자동 분석 값이라 실제 박의 두 배나 절반으로 잡혔을 수 있습니다.',
+    bpmNote: 'Shazam 157, Chordify 158, ChordU 자동 분석 157.9입니다.',
     keyNote: 'Ultimate Guitar 채보의 조 정보는 Am, ChordU 자동 분석은 A입니다. 채보가 A로 끝나고 E7 다음에 A와 Am이 차례로 나오는 진행을 되풀이해서 A 장조로 적었습니다.',
     dataNote: '채보 제목이 가을 Mirror로 올라와 있지만 영어 제목 Mirror와 가사 첫머리가 거울과 같습니다. 아직 투표가 없는 Ultimate Guitar 사용자 채보 하나를 옮겼습니다. 다른 공개 채보가 없어 교차 확인하지 못했으므로 실제 음원과 다를 수 있습니다. 같은 이름의 구간은 처음 나오는 것만 실었고, 곡 전체는 전곡 모드에 있습니다.',
     sections: [
@@ -38,7 +38,7 @@ export const HANRORO_MORE: Song[] = [
       { title: '딸림7화음 다음의 같은 으뜸음 단화음', chords: ['E7', 'A', 'Am'], text: 'E7은 A 장조의 딸림7화음 V7이라 A로 해결합니다. 곧바로 A가 Am으로 바뀌며 3음 C#이 C로 반음 내려갑니다. Am은 같은 으뜸음의 A 단조에서 빌려 온 i 화음이라, 밝게 해결한 직후에 그늘이 지는 소리가 납니다.' },
       { title: '후렴의 Amaj7', chords: ['E', 'Amaj7', 'Am'], text: '후렴에서는 A 대신 Amaj7을 씁니다. Amaj7의 장7음 G#은 앞의 E에 있던 3음 G#과 같은 음이라 화음이 바뀌어도 G#이 남아 있다가, 다음 Am에서 A로 올라갑니다.' },
     ],
-    sources: [ugChart('거울', '6701075'), mb('거울', '7a3e5ef1-2605-45cd-b970-c85c7b5ebdcb'), KOWIKI],
+    sources: [ugChart('거울', '6701075'), { label: 'Shazam: MIRROR (BPM 157)', url: 'https://www.shazam.com/song/1629843992/mirror' }, mb('거울', '7a3e5ef1-2605-45cd-b970-c85c7b5ebdcb'), KOWIKI],
   },
   {
     id: 'dont-be-afraid-to-fall',
@@ -49,7 +49,7 @@ export const HANRORO_MORE: Song[] = [
     key: 'E',
     mode: 'major',
     bpm: 100,
-    bpmNote: 'ChordU 자동 분석 99.85입니다. 자동 분석 값이라 실제 박의 두 배나 절반으로 잡혔을 수 있습니다.',
+    bpmNote: 'ChordU 자동 분석 99.85이고, Chordify는 배민라이브 라이브 영상을 100으로 분석했습니다. 원곡 음원의 템포를 따로 적은 자료는 찾지 못했습니다.',
     keyNote: '채보는 2프렛 카포에 D 장조 모양이고 실제 소리는 E 장조입니다. ChordU 자동 분석도 E입니다.',
     capo: '출처 채보는 2프렛에 카포를 끼우고 A, D, G, E 모양으로 칩니다. 여기서는 실제로 소리 나는 높이로 옮겨 적었습니다.',
     dataNote: '아직 투표가 없는 Ultimate Guitar 사용자 채보 하나를 옮겼습니다. 다른 공개 채보가 없어 교차 확인하지 못했으므로 실제 음원과 다를 수 있습니다. 같은 이름의 구간은 처음 나오는 것만 실었고, 곡 전체는 전곡 모드에 있습니다.',
@@ -77,7 +77,7 @@ export const HANRORO_MORE: Song[] = [
     key: 'F',
     mode: 'major',
     bpm: 81,
-    bpmNote: 'ChordU 자동 분석 81.15입니다. 자동 분석 값이라 실제 박의 두 배나 절반으로 잡혔을 수 있습니다.',
+    bpmNote: 'Shazam 81, ChordU 자동 분석 81.15입니다.',
     keyNote: '채보는 3프렛 카포에 D 장조 모양이고 실제 소리는 F 장조입니다. ChordU 자동 분석은 같은 조표를 쓰는 D 단조로 봅니다. 전주가 F로 시작하고 C 다음에 F로 돌아와서 F 장조로 적었습니다.',
     capo: '출처 채보는 3프렛에 카포를 끼우고 D, F#, Bm, GM7, A 모양으로 칩니다. 여기서는 실제로 소리 나는 높이로 옮겨 적었습니다.',
     dataNote: '아직 투표가 없는 Ultimate Guitar 사용자 채보 하나를 옮겼습니다. 다른 공개 채보가 없어 교차 확인하지 못했으므로 실제 음원과 다를 수 있습니다. 같은 이름의 구간은 처음 나오는 것만 실었고, 곡 전체는 전곡 모드에 있습니다.',
@@ -94,7 +94,7 @@ export const HANRORO_MORE: Song[] = [
       { title: '이름 그대로 해결하는 V/vi', chords: ['A', 'Dm'], text: 'F 다음의 A는 F 장조에 없는 C#을 가진 화음입니다. 엔진은 vi로 향하는 V/vi로 분류하고, 실제로 다음 코드가 vi인 Dm이라 이름 그대로 해결합니다.' },
       { title: 'I, V/vi, vi, IVmaj7', chords: ['F', 'A', 'Dm', 'Bbmaj7'], text: '곡 전체가 F, A, Dm, Bbmaj7 네 코드를 되풀이합니다. 절의 끝과 브리지 끝에만 V인 C가 붙어 다음 F로 돌아가는 힘을 더합니다.' },
     ],
-    sources: [ugChart('자처', '6681836', '카포 3'), mb('자처', 'cc149ae2-2eec-45aa-865a-42cb129dd43a'), KOWIKI],
+    sources: [ugChart('자처', '6681836', '카포 3'), { label: 'Shazam: Even if you leave, (BPM 81)', url: 'https://www.shazam.com/en-us/song/1683092569/even-if-you-leave' }, mb('자처', 'cc149ae2-2eec-45aa-865a-42cb129dd43a'), KOWIKI],
   },
   {
     id: 'im-happy',
@@ -130,8 +130,8 @@ export const HANRORO_MORE: Song[] = [
     release: '2023년 EP 이상비행 수록',
     key: 'F',
     mode: 'major',
-    bpm: 188,
-    bpmNote: 'ChordU 자동 분석 188입니다. 자동 분석 값이라 실제 박의 두 배나 절반으로 잡혔을 수 있습니다.',
+    bpm: 94,
+    bpmNote: 'Shazam 93입니다. ChordU 자동 분석은 두 배인 188로 잡아, 코드 길이와 맞도록 그 절반인 94로 재생합니다.',
     keyNote: '채보에 조 정보가 없고 ChordU 자동 분석은 Bb입니다. 채보가 F로 시작해 F, A7, Bb을 되풀이하므로 여기서는 F 장조로 적었습니다. Bb 장조로 보면 F가 딸림화음이 됩니다.',
     dataNote: '아직 투표가 없는 Ultimate Guitar 사용자 채보 하나를 옮겼습니다. 다른 공개 채보가 없어 교차 확인하지 못했으므로 실제 음원과 다를 수 있습니다. 같은 이름의 구간은 처음 나오는 것만 실었고, 곡 전체는 전곡 모드에 있습니다.',
     sections: [
@@ -147,7 +147,7 @@ export const HANRORO_MORE: Song[] = [
       { title: '해결을 피하는 A7', chords: ['A7', 'Bb'], text: 'A7은 F 장조에 없는 C#을 가진 V7/vi입니다. 보통은 Dm으로 가지만 이 곡은 F, A7 다음에 Bb으로 갑니다. 기대한 해결을 피하는 진행이라 소리가 한 번 꺾입니다.' },
       { title: '후렴 끝의 Eb7', chords: ['Eb7'], text: 'Eb7은 F 장조 밖의 Eb을 근음으로 하는 화음입니다. F에서 보면 온음 아래의 ♭VII7이고, 엔진은 Dm 앞의 대리 딸림화음 subV7/vi로 분류합니다. 이 곡에서는 다음 구간의 F로 이어집니다.' },
     ],
-    sources: [ugChart('금붕어', '6568595'), mb('금붕어', '80be3f58-c0f7-4cbf-94d6-0d04e9157d54'), KOWIKI],
+    sources: [ugChart('금붕어', '6568595'), { label: 'Shazam: Goldfish (BPM 93)', url: 'https://www.shazam.com/song/1703196823/goldfish' }, mb('금붕어', '80be3f58-c0f7-4cbf-94d6-0d04e9157d54'), KOWIKI],
   },
   {
     id: 'mayfly',
@@ -181,8 +181,8 @@ export const HANRORO_MORE: Song[] = [
     release: '2024년 EP 집 수록',
     key: 'D',
     mode: 'minor',
-    bpm: 180,
-    bpmNote: 'ChordU 가사 영상 자동 분석 180입니다. 자동 분석 값이라 실제 박의 두 배나 절반으로 잡혔을 수 있습니다.',
+    bpm: 90,
+    bpmNote: 'Shazam 89입니다. ChordU 가사 영상 자동 분석은 두 배인 180으로 잡아, 코드 길이와 맞도록 그 절반인 90으로 재생합니다.',
     keyNote: '채보에 조 정보가 없고 ChordU 자동 분석은 C입니다. 채보의 Gm, F, A, Dm이 Dm으로 돌아와서 D 단조로 적었습니다. 자동 분석과 다르므로 들으면서 확인해 주세요.',
     dataNote: '아직 투표가 없는 Ultimate Guitar 사용자 채보 하나를 옮겼습니다. 다른 공개 채보가 없어 교차 확인하지 못했으므로 실제 음원과 다를 수 있습니다. 같은 이름의 구간은 처음 나오는 것만 실었고, 곡 전체는 전곡 모드에 있습니다.',
     sections: [
@@ -195,7 +195,7 @@ export const HANRORO_MORE: Song[] = [
     points: [
       { title: 'iv, ♭III, V, i 되풀이', chords: ['Gm', 'F', 'A', 'Dm'], text: '곡 전체가 Gm, F, A, Dm 네 코드를 되풀이합니다. D 단조의 iv, ♭III, V, i입니다. A는 자연단음계라면 Am이지만 C#을 넣은 장화음이라 Dm으로 강하게 끌립니다.' },
     ],
-    sources: [ugChart('ㅈㅣㅂ', '6681863'), mb('ㅈㅣㅂ', '3cd061ef-8738-4ab7-bb60-fe4be85f666a'), KOWIKI],
+    sources: [ugChart('ㅈㅣㅂ', '6681863'), { label: 'Shazam: H O M E (BPM 89)', url: 'https://www.shazam.com/en-us/song/1747512698/h-o-m-e' }, mb('ㅈㅣㅂ', '3cd061ef-8738-4ab7-bb60-fe4be85f666a'), KOWIKI],
   },
   {
     id: 'how-to-go-on',
@@ -233,7 +233,7 @@ export const HANRORO_MORE: Song[] = [
     key: 'D',
     mode: 'minor',
     bpm: 135,
-    bpmNote: 'ChordU 자동 분석 134.8입니다. 자동 분석 값이라 실제 박의 두 배나 절반으로 잡혔을 수 있습니다.',
+    bpmNote: 'Shazam 134, ChordU 자동 분석 134.8입니다.',
     keyNote: '채보는 5프렛 카포에 A 단조 모양이고 실제 소리는 D 단조입니다. ChordU 자동 분석의 으뜸음도 D입니다.',
     capo: '출처 채보는 5프렛에 카포를 끼우고 Am 모양으로 칩니다. 여기서는 실제로 소리 나는 높이로 옮겨 적었습니다.',
     dataNote: 'Ultimate Guitar 사용자 채보 하나(투표 3개)를 옮겼습니다. 다른 공개 채보가 없어 교차 확인하지 못했으므로 실제 음원과 다를 수 있습니다. 같은 이름의 구간은 처음 나오는 것만 실었고, 곡 전체는 전곡 모드에 있습니다.',
@@ -247,7 +247,7 @@ export const HANRORO_MORE: Song[] = [
       { title: '단조의 장3화음 V', chords: ['Gm', 'A', 'Dm'], text: 'Gm, A, Dm은 D 단조의 iv, V, i입니다. 자연단음계의 v는 Am이지만 C#을 넣은 A 장화음을 써서 Dm으로 가는 힘이 강해집니다.' },
       { title: 'V를 다시 꾸미는 E7', chords: ['E7', 'A'], text: '후렴 직전과 후렴 끝의 E7은 D 단조에 없는 G#을 가진 화음으로, 다음 A로 이끄는 딸림의 딸림입니다. 엔진은 v로 향하는 V7/v로 분류합니다.' },
     ],
-    sources: [ugChart('나침반', '5663751', '카포 5'), mb('나침반', '99ded24c-96dd-437f-bdfa-19160569676d'), KOWIKI],
+    sources: [ugChart('나침반', '5663751', '카포 5'), { label: 'Shazam: The Compass (BPM 134)', url: 'https://www.shazam.com/en-us/song/1775646562/the-compass' }, mb('나침반', '99ded24c-96dd-437f-bdfa-19160569676d'), KOWIKI],
   },
   {
     id: 'light-or-rain',

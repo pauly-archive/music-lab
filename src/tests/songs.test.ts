@@ -237,6 +237,7 @@ describe('전곡 모드', () => {
 
 describe('코드 길이', () => {
   const count = (bars: string[][]) => bars.reduce((n, b) => n + b.length, 0);
+  const HALF_BAR_END = ['goldfish 후렴 직전', 'home 후렴 직전'];
   it('구간마다 코드 수와 길이 수가 같고 마디가 딱 떨어진다', () => {
     for (const [id, secs] of Object.entries(SECTION_BEATS)) {
       const song = SONG_MAP[id];
@@ -247,7 +248,9 @@ describe('코드 길이', () => {
         expect(secs[i].length, `${id} ${sec.name}`).toBe(count(sec.bars));
         expect(sec.beats, `${id} ${sec.name}`).toEqual(secs[i]);
         expect(secs[i].every((b) => Number.isInteger(b) && b > 0), `${id} ${sec.name}`).toBe(true);
-        expect(secs[i].reduce((a, b) => a + b, 0) % bar, `${id} ${sec.name}`).toBe(0);
+        // 자동 분석 타임라인에서 두 박짜리 마디로 끝나는 구간은 반 마디까지 허용한다
+        const unit = HALF_BAR_END.includes(`${id} ${sec.name}`) ? bar / 2 : bar;
+        expect(secs[i].reduce((a, b) => a + b, 0) % unit, `${id} ${sec.name}`).toBe(0);
       });
     }
   });
@@ -263,16 +266,16 @@ describe('코드 길이', () => {
     }
   });
 
-  it('0+0 앞부분은 코드 하나가 두 마디 이상이고 한 마디에 코드 넷이 몰리지 않는다', () => {
+  it('0+0 앞부분은 코드 하나가 한 마디 이상이고 한 마디에 코드 넷이 몰리지 않는다', () => {
     const sec = SONG_MAP['zero-plus-zero'].sections[0];
     const slots = flattenBars(sec.bars, 4, sec.beats);
-    expect(slots.map((s) => s.beats)).toEqual([8, 8, 8, 8, 16, 16]);
+    expect(slots.map((s) => s.beats)).toEqual([4, 4, 4, 4, 8, 8]);
     const measures = toMeasures(slots, 4);
-    expect(measures).toHaveLength(16);
+    expect(measures).toHaveLength(8);
     expect(measures.every((m) => m.length === 1)).toBe(true);
-    // A가 두 마디 이어지고 둘째 마디는 이어진 칸이다
+    // 앞 네 코드는 한 마디씩, Bm7과 E는 두 마디씩 이어진다
     expect(measures[0][0]).toMatchObject({ symbol: 'A', tie: false });
-    expect(measures[1][0]).toMatchObject({ symbol: 'A', tie: true });
+    expect(measures[5][0]).toMatchObject({ symbol: 'Bm7', tie: true });
   });
 
   it('마디를 넘는 코드는 다음 마디로 나누고 반 마디 코드는 한 마디에 둘이 들어간다', () => {
