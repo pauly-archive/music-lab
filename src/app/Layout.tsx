@@ -242,7 +242,11 @@ export function Layout() {
             <a className="link" href="https://creativecommons.org/licenses/by/3.0/us/" target="_blank" rel="noreferrer noopener">
               CC BY 3.0
             </a>
-            ) 샘플이며, 드럼과 메트로놈은 브라우저에서 만든 합성음입니다.
+            ) 샘플입니다. 드럼은{' '}
+            <a className="link" href="https://smpldsnds.github.io/drum-machines/" target="_blank" rel="noreferrer noopener">
+              LinnDrum 드럼 머신의 퍼블릭 도메인 샘플
+            </a>
+            이고, 메트로놈은 브라우저에서 만든 합성음입니다.
             <span className="mt-1 block">
               틀린 코드, 잘못된 설명, 동작 오류 같은 오류 제보는 언제든 환영합니다.{' '}
               <a className="link" href="https://github.com/pauly-archive/music-lab/issues" target="_blank" rel="noreferrer noopener">

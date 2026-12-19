@@ -337,7 +337,7 @@ export default function RiffLabPage() {
         </More>
         <More summary="이 실험실의 한계">
           <ul className="list-disc space-y-1 pl-5 text-sm">
-            <li>기타와 베이스는 FluidR3_GM 사운드폰트 녹음 샘플이고 드럼은 합성음입니다. 실제 앰프 소리와는 차이가 있습니다.</li>
+            <li>기타와 베이스는 FluidR3_GM 사운드폰트 녹음 샘플이고 드럼은 LinnDrum 드럼 머신 샘플입니다. 실제 앰프 소리와는 차이가 있습니다.</li>
             <li>벤딩, 슬라이드, 하모닉스 같은 기법은 리프 실험실에서 입력하지 않습니다. 기법별 예제는 연주 기법 화면에서 들을 수 있습니다.</li>
             <li>예제 리프는 모두 이 프로젝트에서 직접 만든 연습 패턴이며 실제 곡의 리프를 옮기지 않았습니다.</li>
           </ul>

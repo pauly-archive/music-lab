@@ -92,7 +92,7 @@ function KitSection() {
         </ol>
         <div className="order-1 md:order-2 md:sticky md:top-4 md:self-start">
           <DrumKit selected={sel} onPick={pick} names={PART_NAMES} label="드럼 세트 그림. 번호를 누르면 그 부품의 설명이 펼쳐집니다" />
-          <p className="faint mt-1 text-xs">드럼 소리는 브라우저에서 만든 합성음이라 실제 드럼과 다르게 들립니다.</p>
+          <p className="faint mt-1 text-xs">드럼 소리는 1980년대 LinnDrum 드럼 머신의 퍼블릭 도메인 샘플이라 지금의 어쿠스틱 드럼과는 다르게 들릴 수 있습니다. 샘플을 받는 동안에는 합성음이 납니다.</p>
         </div>
       </div>
       <Sources items={[...new Set(DRUM_PARTS.map((p) => p.source))]} />
@@ -207,7 +207,7 @@ function GrooveSection() {
           <p className="faint mt-1 text-xs">재생하면 지금 치는 부품이 그 부품을 맡은 손발의 색으로 바뀌고, 위에 어느 손발로 치는지 나옵니다.</p>
         </div>
       </div>
-      <p className="faint mt-1 text-xs">한 칸은 16분음표이고 숫자는 박입니다. 칸을 눌러 켜고 끌 수 있습니다. 오른손잡이 드러머는 보통 오른손으로 하이햇, 왼손으로 스네어, 오른발로 킥 페달을 칩니다. 하이햇은 닫은 하이햇을 스틱으로 친 소리, 스네어는 스네어 드럼, 킥은 페달로 친 베이스 드럼이며 위 그림에서 각각 2번, 4번, 7번입니다. 드럼 소리는 브라우저에서 만든 합성음입니다.</p>
+      <p className="faint mt-1 text-xs">한 칸은 16분음표이고 숫자는 박입니다. 칸을 눌러 켜고 끌 수 있습니다. 오른손잡이 드러머는 보통 오른손으로 하이햇, 왼손으로 스네어, 오른발로 킥 페달을 칩니다. 하이햇은 닫은 하이햇을 스틱으로 친 소리, 스네어는 스네어 드럼, 킥은 페달로 친 베이스 드럼이며 위 그림에서 각각 2번, 4번, 7번입니다.</p>
       {groove.source ? <Sources items={[groove.source]} note="리듬 패턴은 이 사이트에서 만든 연습용 예제입니다." /> : null}
     </Section>
   );

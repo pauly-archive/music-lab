@@ -310,3 +310,79 @@ export function strumEvents(slots: ChordSlot[], key: string, mode: KeyMode, bpm:
   if (click) events.push(...clickEvents(length, beat, meter));
   return { events, length };
 }
+
+/** 반주 악기. band 는 통기타, 피아노, 드럼을 함께 낸다 */
+export type Accomp = 'guitar' | 'piano' | 'drums' | 'band';
+/** 드럼 세기. 후렴은 full, 나머지는 light */
+export type DrumFeel = 'light' | 'full';
+
+export const drumFeelFor = (sectionName: string): DrumFeel => (/후렴|솔로/.test(sectionName) ? 'full' : 'light');
+
+/**
+ * 곡 반주용 드럼. 실제 곡의 드럼을 옮긴 것이 아니라 박자와 BPM에 맞춘 기본 패턴이다.
+ * 4/4는 하이햇 8분음표, 킥 1박과 3박, 스네어 2박과 4박의 8비트이고, 6/8은 하이햇 8분음표, 킥 첫 박, 스네어 넷째 8분음표다.
+ * full 이면 구간 첫 박에 크래시를 치고 킥을 하나 더 넣는다. 4마디 이상인 구간은 마지막 박을 탐 필인으로 채운다.
+ */
+export function drumEvents(slots: ChordSlot[], bpm: number, meter: Meter = '4/4', feel: DrumFeel = 'light'): { events: ScheduledEvent[]; length: number } {
+  const beat = 60 / bpm;
+  const { beatsPerBar, sub } = METER[meter];
+  const cell = beat / sub;
+  const barCells = beatsPerBar * sub;
+  const totalBeats = slots.reduce((sum, s) => sum + s.beats, 0);
+  const cells = Math.round(totalBeats * sub);
+  const bars = Math.floor(cells / barCells);
+  const full = feel === 'full';
+  const events: ScheduledEvent[] = [];
+  const hit = (c: number, instrument: ScheduledEvent['instrument'], velocity: number) => events.push({ time: c * cell, midis: [], duration: 0.3, instrument, velocity });
+  let t = 0;
+  slots.forEach((s, i) => {
+    events.push({ time: t, midis: [], duration: 0, index: i });
+    t += s.beats * beat;
+  });
+  for (let c = 0; c < cells; c++) {
+    const pos = c % barCells;
+    const bar = Math.floor(c / barCells);
+    const fill = bars >= 4 && bar === bars - 1 && pos >= barCells - sub;
+    if (fill) {
+      // 마지막 박을 16분음표 탐 넷(6/8은 8분음표 셋)으로 채운다
+      const toms: ScheduledEvent['instrument'][] = ['tom-high', 'tom-mid', 'tom-floor', 'tom-floor'];
+      const n = meter === '6/8' ? 1 : 2;
+      for (let k = 0; k < n; k++) hit(c + k / n, toms[(pos - (barCells - sub)) * n + k], 0.75);
+      continue;
+    }
+    if (c === 0 && full) hit(c, 'crash', 0.8);
+    else hit(c, 'hat', pos % sub === 0 ? (full ? 0.6 : 0.45) : full ? 0.4 : 0.3);
+    if (meter === '6/8') {
+      if (pos === 0) hit(c, 'kick', 0.9);
+      if (pos === 3) hit(c, 'snare', full ? 0.85 : 0.6);
+      if (full && pos === 5) hit(c, 'kick', 0.6);
+    } else {
+      if (pos === 0 || pos === 4) hit(c, 'kick', 0.9);
+      if (full && pos === 5) hit(c, 'kick', 0.65);
+      if (pos === 2 || pos === 6) hit(c, 'snare', full ? 0.9 : 0.65);
+    }
+  }
+  return { events, length: cells * cell };
+}
+
+/** 고른 반주 악기로 이벤트를 만든다. band 는 통기타가 코드 번호를 맡고 피아노는 작게, 드럼은 그대로 더한다 */
+export function accompEvents(
+  kind: Accomp,
+  slots: ChordSlot[],
+  key: string,
+  mode: KeyMode,
+  bpm: number,
+  click = false,
+  meter: Meter = '4/4',
+  feel: DrumFeel = 'light',
+): { events: ScheduledEvent[]; length: number } {
+  if (kind === 'guitar') return strumEvents(slots, key, mode, bpm, click, meter);
+  if (kind === 'piano') return songEvents(slots, key, mode, bpm, click, meter);
+  const drums = drumEvents(slots, bpm, meter, feel);
+  const clicks = click ? clickEvents(drums.length, 60 / bpm, meter) : [];
+  if (kind === 'drums') return { events: [...drums.events, ...clicks], length: drums.length };
+  const guitar = strumEvents(slots, key, mode, bpm, false, meter);
+  const piano = songEvents(slots, key, mode, bpm, false, meter).events.filter((e) => e.midis.length).map((e) => ({ ...e, index: undefined, velocity: (e.velocity ?? 0.6) * 0.6 }));
+  const kit = drums.events.filter((e) => e.index === undefined).map((e) => ({ ...e, velocity: (e.velocity ?? 0.8) * 0.85 }));
+  return { events: [...guitar.events, ...piano, ...kit, ...clicks], length: guitar.length };
+}

@@ -120,7 +120,7 @@ export default function EnsemblePage() {
           <button type="button" className="btn btn-sm" onClick={player.stop} disabled={!player.playing}>
             정지
           </button>
-          <span className="faint text-xs">피아노, 기타, 베이스는 녹음 샘플이고 드럼은 합성음입니다. 한 코드가 한 마디입니다.</span>
+          <span className="faint text-xs">피아노, 기타, 베이스는 녹음 샘플이고 드럼은 LinnDrum 드럼 머신 샘플입니다. 한 코드가 한 마디입니다.</span>
         </div>
 
         <div className="mt-3 flex flex-wrap gap-1">

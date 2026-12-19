@@ -13,7 +13,7 @@ import { fmtSymbol } from '@/engine/theory/chords/build';
 import { parseChordSymbol } from '@/engine/theory/chords/parse';
 import { fmt } from '@/engine/theory/notes';
 import { analyzeChordInKey, nashvilleOf, voiceLead } from '@/engine/theory/progression';
-import { beatsLabel, capoOptions, capoShape, chordBeats, flattenBars, plainLabel, songEvents, songQuestion, strumEvents, toMeasures, transposeBars, transposeKey, type ChordSlot } from '@/engine/theory/song';
+import { accompEvents, beatsLabel, capoOptions, capoShape, chordBeats, drumFeelFor, flattenBars, plainLabel, songQuestion, toMeasures, transposeBars, transposeKey, type Accomp, type ChordSlot } from '@/engine/theory/song';
 import { ARTISTS, SONG_MAP } from '@/content/songs';
 import { FULL_SONGS } from '@/content/songs/full';
 import { FULL_BEATS } from '@/content/songs/beats';
@@ -25,7 +25,6 @@ import { Sources } from '@/features/metal/common';
 
 const KEYS = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
 type View = 'plain' | 'chord' | 'roman' | 'nashville';
-type Accomp = 'guitar' | 'piano';
 
 const show = (symbol: string) => {
   const p = parseChordSymbol(symbol);
@@ -228,6 +227,15 @@ function fullPartAt(parts: { name: string; bars: string[][] }[], idx: number): s
   return '';
 }
 
+const DRUM_NOTE =
+  '드럼은 이 곡의 실제 드럼을 옮긴 것이 아니라 BPM과 박자에 맞춘 기본 8비트 패턴입니다. 후렴에서는 첫 박에 크래시를 치고 킥을 하나 더 넣으며, 4마디 이상인 구간은 마지막 박을 탐으로 채웁니다. 소리는 LinnDrum 드럼 머신의 퍼블릭 도메인 샘플입니다.';
+const ACCOMP_NOTE: Record<Accomp, string> = {
+  guitar: '통기타는 한 박을 둘로 나누어 다운, 다운 업, 업 다운 업 순서로 줄을 긁습니다.',
+  piano: '피아노는 왼손으로 코드의 가장 낮은 음을 길게 누르고, 오른손으로 화음을 한 박에 한 번씩 칩니다.',
+  drums: DRUM_NOTE,
+  band: `통기타, 피아노, 드럼을 함께 냅니다. 피아노는 기타와 겹치지 않도록 작게 냅니다. ${DRUM_NOTE}`,
+};
+
 function SongDetail({ song }: { song: Song }) {
   const player = usePlayer();
   const recordAnswer = useProgress((s) => s.recordAnswer);
@@ -251,8 +259,7 @@ function SongDetail({ song }: { song: Song }) {
 
   const playSection = (i: number, loop: boolean) => {
     const sec = sections[i];
-    const make = accomp === 'guitar' ? strumEvents : songEvents;
-    const { events, length } = make(flattenBars(sec.bars, per, sec.beats), sec.key, song.mode, bpm, click, song.meter);
+    const { events, length } = accompEvents(accomp, flattenBars(sec.bars, per, sec.beats), sec.key, song.mode, bpm, click, song.meter, drumFeelFor(sec.name));
     setPlaying(i);
     if (loop) void player.loop(events, length);
     else void player.run(events);
@@ -266,13 +273,12 @@ function SongDetail({ song }: { song: Song }) {
   const fullParts = (full?.parts ?? []).map((p, i) => ({ ...p, beats: FULL_BEATS[song.id]?.[i], key: transposeKey(p.key ?? song.key, song.key, target), bars: transposeBars(p.bars, song.key, target) }));
   /** 전곡 모드: 구간마다 반주를 만든 뒤 시간과 코드 번호를 이어 붙인다. playing 은 -1 로 둔다 */
   const playFull = () => {
-    const make = accomp === 'guitar' ? strumEvents : songEvents;
     const all: ScheduledEvent[] = [];
     let offset = 0;
     let count = 0;
     for (const part of fullParts) {
       const slots = flattenBars(part.bars, per, part.beats);
-      const { events, length } = make(slots, part.key, song.mode, bpm, click, song.meter);
+      const { events, length } = accompEvents(accomp, slots, part.key, song.mode, bpm, click, song.meter, drumFeelFor(part.name));
       for (const e of events) all.push({ ...e, time: e.time + offset, index: e.index === undefined ? undefined : e.index + count });
       offset += length;
       count += slots.length;
@@ -288,7 +294,7 @@ function SongDetail({ song }: { song: Song }) {
   const capoList = capoOptions(allBars).filter((c) => c.capo > 0).slice(0, 3);
   const hear = (symbol: string, key: string) => {
     const a = analyzeChordInKey(symbol, key, song.mode);
-    if (a) void playNotes(voiceLead(a.chord, null), 1.2, accomp === 'guitar' ? 'guitar-acoustic' : 'piano');
+    if (a) void playNotes(voiceLead(a.chord, null), 1.2, accomp === 'piano' ? 'piano' : 'guitar-acoustic');
   };
   const labLink = (bars: string[][], key: string, lengths?: number[]) => {
     const slots = flattenBars(bars, per, lengths);
@@ -357,6 +363,8 @@ function SongDetail({ song }: { song: Song }) {
             >
               <option value="guitar">통기타</option>
               <option value="piano">피아노</option>
+              <option value="drums">드럼</option>
+              <option value="band">함께 (통기타, 피아노, 드럼)</option>
             </select>
           </label>
           <div>
@@ -396,9 +404,7 @@ function SongDetail({ song }: { song: Song }) {
           {playing === -1 && active !== null ? <span className="faint text-sm">전곡 {fullPartAt(fullParts, active)} 재생 중</span> : null}
         </div>
         <p className="muted mt-2 text-sm">
-          {accomp === 'guitar'
-            ? '통기타는 한 박을 둘로 나누어 다운, 다운 업, 업 다운 업 순서로 줄을 긁습니다.'
-            : '피아노는 왼손으로 코드의 가장 낮은 음을 길게 누르고, 오른손으로 화음을 한 박에 한 번씩 칩니다.'}
+          {ACCOMP_NOTE[accomp]}
         </p>
 
         <div className="panel mt-3 p-3 text-sm leading-6">
@@ -635,7 +641,7 @@ function SongQuiz({ song, bpm, onRecord }: QuizProps) {
   const playBlank = () => {
     if (q.section === undefined) return;
     const sec = song.sections[q.section];
-    const { events, length } = songEvents(flattenBars(sec.bars, chordBeats(song.meter), sec.beats), sec.key ?? song.key, song.mode, bpm, false, song.meter);
+    const { events, length } = accompEvents('piano', flattenBars(sec.bars, chordBeats(song.meter), sec.beats), sec.key ?? song.key, song.mode, bpm, false, song.meter);
     void player.loop(events, length);
   };
 

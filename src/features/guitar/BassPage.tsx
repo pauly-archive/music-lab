@@ -198,7 +198,7 @@ export default function BassPage() {
             <Tag tone="sand">재즈, 블루스</Tag>
           </TagList>
         </div>
-        <Sources items={[SOURCES.bassline]} note="베이스 라인과 코드 진행은 이 사이트에서 만든 연습용 예제입니다. 베이스는 FluidR3_GM 사운드폰트 녹음 샘플, 드럼은 합성음입니다." />
+        <Sources items={[SOURCES.bassline]} note="베이스 라인과 코드 진행은 이 사이트에서 만든 연습용 예제입니다. 베이스는 FluidR3_GM 사운드폰트 녹음 샘플, 드럼은 LinnDrum 드럼 머신 샘플입니다." />
       </Section>
     </div>
   );

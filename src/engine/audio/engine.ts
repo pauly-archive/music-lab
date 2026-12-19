@@ -8,7 +8,9 @@
  *
  * 피아노는 퍼블릭 도메인 그랜드 피아노 녹음 샘플을 쓴다. 기타와 베이스는 FluidR3_GM 사운드폰트의
  * 악기 샘플(CC BY 3.0)을 쓴다. 샘플은 smplr 라이브러리가 불러오며, 불러오는 동안이나 불러오지 못하면
- * 합성음으로 대신 재생한다. 드럼과 클릭은 학습용 합성음이다.
+ * 합성음으로 대신 재생한다. 드럼은 LinnDrum 드럼 머신(Linn Electronics, 1982~1985)의 디지털 샘플을 쓴다.
+ * 이 샘플은 smpldsnds/drum-machines 저장소가 퍼블릭 도메인으로 공개한 것이다. 받는 동안이나 받지 못하면 합성음으로 재생한다.
+ * 클릭은 학습용 합성음이다.
  */
 import type { NoteHandle } from 'smplr';
 
@@ -56,6 +58,21 @@ export const BASS_TONE_SAMPLE: Record<BassTone, string> = {
 };
 
 type SampledKey = string;
+
+/** 드럼 악기 이름과 LinnDrum 샘플 파일 이름 */
+const DRUM_SAMPLE: Partial<Record<Instrument, string>> = {
+  kick: 'kick',
+  snare: 'snare-m',
+  hat: 'hhclosed',
+  'hat-open': 'hhopen',
+  'tom-high': 'tom-h',
+  'tom-mid': 'tom-m',
+  'tom-floor': 'tom-l',
+  crash: 'crash',
+  ride: 'ride',
+};
+const DRUM_BASE = 'https://smpldsnds.github.io/drum-machines/LM-2/';
+export const DRUM_SAMPLE_SOURCE = { label: 'smpldsnds/drum-machines, LM-2 (퍼블릭 도메인)', url: 'https://smpldsnds.github.io/drum-machines/' };
 
 export interface PlayOptions {
   /** 지금부터 몇 초 뒤에 시작할지 */
@@ -119,6 +136,8 @@ class AudioEngine {
   private sampled = new Map<SampledKey, { state: PianoSampleState; inst: SampledPiano | null }>();
   private sampleBus: GainNode | null = null;
   private muteBus: BiquadFilterNode | null = null;
+  private drumState: PianoSampleState = 'idle';
+  private drumBuffers = new Map<string, AudioBuffer>();
   private guitarTone: GuitarTone = 'distortion';
   private bassTone: BassTone = 'finger';
   private volume = 0.8;
@@ -261,10 +280,12 @@ class AudioEngine {
       if (i === 'guitar' || i === 'guitar-mute') names.add(GUITAR_TONE_SAMPLE[this.guitarTone]);
       else if (i === 'guitar-acoustic') names.add(GUITAR_TONE_SAMPLE.acoustic);
       else if (i === 'bass') names.add(BASS_TONE_SAMPLE[this.bassTone]);
+      else if (DRUM_SAMPLE[i]) this.loadDrums();
     }
-    if (!names.size) return;
+    const drums = this.drumState === 'loading';
+    if (!names.size && !drums) return;
     for (const n of names) this.loadSoundfont(n);
-    const done = () => [...names].every((n) => this.sampled.get(n)?.state !== 'loading');
+    const done = () => [...names].every((n) => this.sampled.get(n)?.state !== 'loading') && this.drumState !== 'loading';
     if (done()) return;
     await new Promise<void>((resolve) => {
       const timer = setTimeout(finish, timeoutMs);
@@ -275,6 +296,32 @@ class AudioEngine {
         resolve();
       }
     });
+  }
+
+  /** LinnDrum 샘플을 한 번만 받아 둔다 */
+  private loadDrums() {
+    if (this.drumState !== 'idle' || !this.ctx) return;
+    const ctx = this.ctx;
+    this.drumState = 'loading';
+    const ogg = typeof Audio !== 'undefined' && new Audio().canPlayType('audio/ogg; codecs="vorbis"') !== '';
+    const ext = ogg ? 'ogg' : 'm4a';
+    const names = [...new Set(Object.values(DRUM_SAMPLE))] as string[];
+    void Promise.all(
+      names.map(async (n) => {
+        const res = await fetch(`${DRUM_BASE}${n}.${ext}`);
+        if (!res.ok) throw new Error(String(res.status));
+        this.drumBuffers.set(n, await ctx.decodeAudioData(await res.arrayBuffer()));
+      }),
+    )
+      .then(() => {
+        this.drumState = 'ready';
+      })
+      .catch(() => {
+        this.drumState = 'failed';
+      })
+      .finally(() => {
+        for (const l of this.pianoListeners) l();
+      });
   }
 
   private sampleFor(instrument: Instrument): SampledPiano | null {
@@ -414,6 +461,21 @@ class AudioEngine {
       return this.finishVoice(out, nodes, track ? midis : [], start, end, 0.3, midis, (t) => {
         for (const h of handles) h.stop(t);
       });
+    }
+
+    const drumName = DRUM_SAMPLE[instrument];
+    if (drumName) {
+      const buf = this.drumBuffers.get(drumName);
+      if (!buf) this.loadDrums();
+      else {
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        src.connect(out);
+        out.gain.setValueAtTime(Math.min(1.2, 0.25 + velocity * 0.85), start);
+        src.start(start);
+        nodes.push(src);
+        return this.finishVoice(out, nodes, [], start, start + buf.duration, 0.02);
+      }
     }
 
     const sample = midis.length ? this.sampleFor(instrument) : null;
