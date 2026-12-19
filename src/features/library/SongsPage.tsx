@@ -111,6 +111,15 @@ export default function SongsPage() {
   return song ? <SongDetail key={song.id} song={song} /> : <SongList />;
 }
 
+/** 곡 목록과 곡 화면 맨 위에 두는 저작권 안내 */
+function ArrangeNote() {
+  return (
+    <Note tone="warn">
+      저작권 때문에 원곡 음원과 노래 멜로디는 싣지 않았습니다. 여기서 들리는 반주는 공개 채보의 코드 진행만 가져와 이 사이트가 통기타, 피아노, 드럼의 기본 패턴으로 새로 편곡한 것이라 원곡의 연주와 다릅니다. 원곡은 공식 음원으로 들어 주세요.
+    </Note>
+  );
+}
+
 function SongTable({ songs }: { songs: Song[] }) {
   return (
     <div className="mt-3 overflow-x-auto">
@@ -190,6 +199,7 @@ function SongList() {
   return (
     <div>
       <PageHeader title="곡으로 배우기" desc="실제 곡의 코드 진행으로 화성학 개념을 확인하고 테스트합니다." />
+      <ArrangeNote />
       <TagList>
         {ARTISTS.map((a) => (
           <a key={a.id} href={`#${a.id}`} className="tag tag-stone">
@@ -350,6 +360,7 @@ function SongDetail({ song }: { song: Song }) {
       <p className="-mt-3 mb-4 text-sm">
         <TextLink to="/library/songs">곡 목록</TextLink>
       </p>
+      <ArrangeNote />
 
       <ol className="panel mb-2 list-decimal space-y-1 py-3 pr-3 pl-8 text-sm">
         <li>아래 코드 진행에서 구간마다 재생을 눌러 반주를 들어 봅니다. 원곡을 함께 틀어 두면 비교하기 쉽습니다.</li>
