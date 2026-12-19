@@ -72,7 +72,7 @@ describe('전곡 가이드 멜로디', () => {
     const melody = guideMelody(slots(2), 'C', 'major', 120, '4/4', 17);
     expect(melody).toEqual(guideMelody(slots(2), 'C', 'major', 120, '4/4', 17));
     expect(melody.length).toBeGreaterThan(0);
-    expect(melody.at(-1)!.midis[0] % 12).toBe(7);
+    expect(melody[melody.length - 1].midis[0] % 12).toBe(7);
     for (const e of melody) {
       expect(e.instrument).toBe('lead');
       expect(e.index).toBeUndefined();
@@ -86,7 +86,7 @@ describe('전곡 가이드 멜로디', () => {
     const melody = guideMelody(part, 'A', 'minor', 60, '6/8', 3);
     expect(melody.length).toBeGreaterThan(0);
     expect(melody.every((e) => e.time >= 0 && e.time + e.duration <= 3 + 1e-8)).toBe(true);
-    expect(melody.at(-1)?.midis[0]! % 12).toBe(4);
+    expect(melody[melody.length - 1].midis[0] % 12).toBe(4);
     expect(guideMelody([], 'A', 'minor', 60, '6/8')).toEqual([]);
   });
 });
