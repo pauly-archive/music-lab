@@ -125,7 +125,7 @@ export function ClassicalSongDetail({ piece }: { piece: ClassicalPiece }) {
           ['조성', piece.key],
           ['박자', piece.meter],
           ['연주', CLASSICAL_PERFORMER],
-          ['녹음 라이선스', <TextLink to={CLASSICAL_LICENSE_URL}>{CLASSICAL_LICENSE}</TextLink>],
+          ['녹음 라이선스', <TextLink key="license" to={CLASSICAL_LICENSE_URL}>{CLASSICAL_LICENSE}</TextLink>],
         ]} />
       </Section>
       <Section title="악보">
