@@ -51,6 +51,8 @@
 - [If I was alone EP](https://faircamp.lorenzosmusic.com/if-i-was-alone-ep/)
 - [Friction](https://faircamp.lorenzosmusic.com/friction/index.html)
 
+볼빨간사춘기 두 곡은 공개 코드 자료와 발매 정보, 템포를 참고한 연습용 편곡이며 코드 길이와 반복 횟수는 추정값입니다. 원곡의 악보, 리프, 선율, 드럼 타격 및 녹음을 옮기지 않았으며 참고 링크는 곡 화면에 표시합니다.
+
 재배포 허가가 없는 음원, 악보, 타브, 가사 전문, 앨범 표지는 싣지 않습니다. 예제 리프, 선율, 편곡 패턴은 직접 만들었습니다.
 
 ## 4. 책임의 한계

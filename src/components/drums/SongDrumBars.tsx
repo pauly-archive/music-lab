@@ -1,11 +1,13 @@
 /**
  * 곡 반주 드럼을 구간마다 표로 보여 준다.
- * 소리를 만드는 drumBar 와 같은 함수로 그리므로 들리는 것과 표가 어긋나지 않는다.
- * 줄은 부품, 칸은 8분음표 한 칸이고, 칸 색은 그 칸을 치는 손발이다.
+ * 소리를 만드는 grooveDrumBar 와 같은 함수로 그리므로 들리는 것과 표가 어긋나지 않는다.
+ * 줄은 부품, 칸은 리듬에 맞춘 박의 세분이고, 칸 색은 그 칸을 치는 손발이다.
  */
 import { cn } from '@/components/ui';
 import { LIMB, LimbLegend, type Limb } from '@/components/drums/DrumKit';
-import { drumBar, drumBarKind, type DrumBarKind, type DrumFeel, type DrumHit, type Meter, type SongDrumPart } from '@/engine/theory/song';
+import { drumBarKind, meterSub, chordBeats, type DrumBarKind, type DrumHit, type Meter, type SongDrumPart } from '@/engine/theory/song';
+
+import { grooveDrumBar, patternFor, type GrooveName } from '@/engine/theory/songGroove';
 
 const ROWS: { part: SongDrumPart; name: string }[] = [
   { part: 'crash', name: '크래시' },
@@ -27,14 +29,12 @@ function limbOf(h: DrumHit, fill: DrumHit[]): Limb {
 
 const KIND_NAME: Record<DrumBarKind, string> = { first: '첫 마디', normal: '보통 마디', fill: '마지막 마디' };
 
-function countLabels(meter: Meter): string[] {
-  return meter === '6/8' ? ['1', '2', '3', '4', '5', '6'] : ['1', '&', '2', '&', '3', '&', '4', '&'];
-}
-
-function BarGrid({ meter, feel, kind, active }: { meter: Meter; feel: DrumFeel; kind: DrumBarKind; active: boolean }) {
-  const hits = drumBar(meter, feel, kind);
+function BarGrid({ meter, groove, kind, active }: { meter: Meter; groove: GrooveName; kind: DrumBarKind; active: boolean }) {
+  const hits = grooveDrumBar(meter, groove, kind);
   const toms = hits.filter((h) => h.part.startsWith('tom'));
-  const labels = countLabels(meter);
+  const sub = meterSub(meter);
+  const division = meter === '6/8' ? 3 : groove === 'jazz' ? 6 : 4;
+  const labels = Array.from({length:chordBeats(meter)*division}, (_,i)=>meter === '6/8' ? String(i+1) : i%division===0 ? String(i/division+1) : '');
   const rows = ROWS.filter((r) => hits.some((h) => h.part === r.part));
   return (
     <div className={cn('rounded-md border p-2', active ? 'border-[var(--accent)]' : 'border-[var(--border)]')}>
@@ -58,7 +58,7 @@ function BarGrid({ meter, feel, kind, active }: { meter: Meter; feel: DrumFeel; 
             <tr key={r.part}>
               <th className="pr-1 text-left font-normal whitespace-nowrap">{r.name}</th>
               {labels.map((_, pos) => {
-                const inCell = hits.filter((h) => h.part === r.part && Math.floor(h.pos) === pos);
+                const inCell = hits.filter((h) => h.part === r.part && Math.round(h.pos / sub * division) === pos);
                 return (
                   <td key={pos} className="h-5 p-0">
                     <div className="flex h-5 gap-px">
@@ -67,6 +67,7 @@ function BarGrid({ meter, feel, kind, active }: { meter: Meter; feel: DrumFeel; 
                           <span
                             key={k}
                             className="h-full flex-1 rounded-sm"
+                            title={`${r.name}: ${(1 + h.pos / sub).toFixed(2)}박`}
                             style={{ background: LIMB[limbOf(h, toms)].color, opacity: h.velocity < 0.5 ? 0.55 : 1 }}
                           />
                         ))
@@ -86,23 +87,17 @@ function BarGrid({ meter, feel, kind, active }: { meter: Meter; feel: DrumFeel; 
 }
 
 /** 구간 하나의 드럼. bars 는 구간 마디 수, activeBar 는 재생 중인 마디(없으면 null) */
-export function SongDrumBars({ meter, feel, bars, activeBar }: { meter: Meter; feel: DrumFeel; bars: number; activeBar: number | null }) {
+export function SongDrumBars({ meter, groove, bars, activeBar }: { meter: Meter; groove: GrooveName; bars: number; activeBar: number | null }) {
+  const pattern = patternFor(groove, meter);
   const kinds = [...new Set(Array.from({ length: Math.max(1, bars) }, (_, b) => drumBarKind(b, bars)))];
-  // 크래시가 없으면 첫 마디와 보통 마디가 같으므로 하나만 보인다
-  const shown = feel === 'full' ? kinds : kinds.map((k) => (k === 'first' ? 'normal' : k)).filter((k, i, a) => a.indexOf(k) === i);
-  const activeKind = activeBar === null ? null : drumBarKind(activeBar, bars);
-  const isActive = (k: DrumBarKind) => activeKind !== null && (activeKind === k || (feel !== 'full' && activeKind === 'first' && k === 'normal'));
-  const order = shown.includes('fill') ? `마지막 ${bars}번째 마디는 끝 박을 탐으로 채우고, 나머지 마디는 ` : '모든 마디를 ';
+  const shown = pattern.fill ? kinds : ['normal' as const];
+  const activeKind = activeBar === null ? null : pattern.fill ? drumBarKind(activeBar, bars) : 'normal';
   return (
-    <div className="mt-3">
-      <p className="mb-1 text-xs">
-        드럼: {feel === 'full' ? '첫 박에 크래시를 치고 ' : ''}
-        {order}
-        {feel === 'full' ? '킥을 하나 더 넣은 8비트로 칩니다.' : '기본 8비트로 칩니다.'}
-      </p>
+    <div className="mt-3 overflow-x-auto">
+      <p className="mb-1 text-xs">드럼: {pattern.label}{pattern.fill && bars >= 4 ? ', 마지막 마디에 필인을 칩니다.' : ''}</p>
       <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
         {shown.map((k) => (
-          <BarGrid key={k} meter={meter} feel={feel} kind={k} active={isActive(k)} />
+          <BarGrid key={k} meter={meter} groove={groove} kind={k} active={activeKind === k} />
         ))}
       </div>
     </div>

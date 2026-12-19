@@ -12,15 +12,17 @@ import { KV, More, Note, PageHeader, Section, Segmented, TagList, TextLink, cn }
 import { fmtSymbol } from '@/engine/theory/chords/build';
 import { parseChordSymbol } from '@/engine/theory/chords/parse';
 import { fmt } from '@/engine/theory/notes';
-import { analyzeChordInKey, nashvilleOf, voiceLead } from '@/engine/theory/progression';
-import { accompEvents, ringOut, strumNotes, beatsLabel, capoOptions, capoShape, chordBeats, drumFeelFor, flattenBars, guideMelody, meterSub, plainLabel, songQuestion, toMeasures, transposeBars, transposeKey, type Accomp, type ChordSlot } from '@/engine/theory/song';
+import { analyzeChordInKey, bassMidi, nashvilleOf, voiceLead } from '@/engine/theory/progression';
+import { ringOut, strumNotes, beatsLabel, capoOptions, capoShape, chordBeats, flattenBars, guideMelody, meterSub, plainLabel, songQuestion, toMeasures, transposeBars, transposeKey, type ChordSlot } from '@/engine/theory/song';
+import { grooveAccompEvents, patternFor, type GrooveAccomp } from '@/engine/theory/songGroove';
+import { SONG_GROOVES, songGroove } from '@/content/songs/grooves';
 import { ARTISTS, SONG_MAP } from '@/content/songs';
 import { CLASSICAL_PIECES } from '@/content/songs/classical';
 import { ClassicalSongDetail, ClassicalSongList } from './ClassicalSongs';
 import { BAND_RECORDINGS } from '@/content/songs/bandRecordings';
 import { BandSongDetail, BandSongList } from './BandSongs';
 import { FULL_SONGS } from '@/content/songs/full';
-import { FULL_BEATS } from '@/content/songs/beats';
+import { BEAT_SOURCES, FULL_BEATS } from '@/content/songs/beats';
 import { FULL_CUES } from '@/content/songs/cues';
 import { countNotes, loadMyMelody, myMelodyEvents, saveMyMelody, type MyMelody } from '@/engine/theory/myMelody';
 import { MyMelodyRoll } from './MyMelodyRoll';
@@ -131,7 +133,7 @@ export default function SongsPage() {
 function ArrangeNote() {
   return (
     <Note tone="warn">
-      일반 대중음악 코드 분석 구역에는 재배포 허가가 없는 원곡 음원과 노래 멜로디를 싣지 않았습니다. 여기서 들리는 반주는 공개 채보의 코드 진행만 가져와 이 사이트가 통기타, 피아노, 드럼의 기본 패턴으로 새로 편곡한 것이라 원곡의 연주와 다릅니다. 원곡은 공식 음원으로 들어 주세요.
+      일반 대중음악 코드 분석 구역에는 재배포 허가가 없는 원곡 음원과 노래 멜로디를 싣지 않았습니다. 여기서 들리는 반주는 공개 채보의 코드 진행만 가져와 이 사이트가 곡의 템포, 박자와 분위기에 맞춰 통기타, 피아노, 베이스, 드럼으로 새로 편곡한 것입니다. 실제 원곡의 음표별 리듬을 옮긴 것은 아닙니다. 원곡은 공식 음원으로 들어 주세요.
     </Note>
   );
 }
@@ -261,13 +263,13 @@ function fullPartAt(parts: { name: string; bars: string[][] }[], idx: number): s
   return '';
 }
 
-const DRUM_NOTE =
-  '드럼은 이 곡의 실제 드럼을 옮긴 것이 아니라 BPM과 박자에 맞춘 기본 8비트 패턴입니다. 후렴에서는 첫 박에 크래시를 치고 킥을 하나 더 넣으며, 4마디 이상인 구간은 마지막 박을 탐으로 채웁니다. 소리는 LinnDrum 드럼 머신의 퍼블릭 도메인 샘플입니다.';
-const ACCOMP_NOTE: Record<Accomp, string> = {
-  guitar: '통기타는 한 박을 둘로 나누어 다운, 다운 업, 업 다운 업 순서로 줄을 긁습니다. 음은 피아노 화음이 아니라 기타 줄 위에서 실제로 잡는 코드 모양에서 나오므로, 같은 코드라도 피아노와 음이 다르게 퍼집니다.',
-  piano: '피아노는 왼손으로 코드의 가장 낮은 음을 길게 누르고, 오른손으로 화음을 한 박에 한 번씩 칩니다.',
+const DRUM_NOTE = '곡과 구간마다 킥, 스네어, 하이햇의 위치와 강약을 바꿉니다. 소리는 LinnDrum 드럼 머신의 퍼블릭 도메인 샘플입니다.';
+const ACCOMP_NOTE: Record<GrooveAccomp, string> = {
+  guitar: '기타 코드 모양은 유지하면서 곡과 구간별로 줄을 긁는 시점, 분산화음, 강약을 다르게 연주합니다.',
+  piano: '왼손은 코드의 베이스를 누르고 오른손은 곡과 구간에 맞는 리듬으로 화음을 연주합니다.',
+  bass: '코드의 베이스음을 구간별 리듬으로 연주합니다.',
   drums: DRUM_NOTE,
-  band: `통기타, 피아노, 드럼을 함께 냅니다. 피아노는 기타와 겹치지 않도록 작게 냅니다. ${DRUM_NOTE}`,
+  band: '통기타, 피아노, 베이스, 드럼을 함께 연주합니다. 곡마다 다른 리듬을 사용하고 절과 후렴의 밀도와 강약을 조절합니다.',
 };
 
 /** 출처 채보가 카포를 끼운 프렛. 곡 데이터의 카포 설명에서 읽는다 */
@@ -279,13 +281,14 @@ function SongDetail({ song }: { song: Song }) {
   const [target, setTarget] = useState(song.key);
   const [bpm, setBpm] = useState(song.bpm ?? 80);
   const [view, setView] = useState<View>('plain');
-  const [accomp, setAccomp] = useState<Accomp>('guitar');
+  const [accomp, setAccomp] = useState<GrooveAccomp>(SONG_GROOVES[song.id]?.defaultAccomp ?? 'band');
   const [capo, setCapo] = useState(chartCapo(song));
   const [click, setClick] = useState(false);
   const [unit, setUnit] = useState<'bar' | 'half'>('bar');
   const per = chordBeats(song.meter, unit);
   const bpb = chordBeats(song.meter);
   const hasBeats = song.sections.every((sec) => sec.beats);
+  const hasBeatSource = Boolean(BEAT_SOURCES[song.id]);
   const [playing, setPlaying] = useState<number | null>(null);
 
   const sections = song.sections.map((sec) => {
@@ -296,7 +299,7 @@ function SongDetail({ song }: { song: Song }) {
 
   const playSection = (i: number, loop: boolean) => {
     const sec = sections[i];
-    const { events, length } = accompEvents(accomp, flattenBars(sec.bars, per, sec.beats), sec.key, song.mode, bpm, click, song.meter, drumFeelFor(sec.name), capo);
+    const { events, length } = grooveAccompEvents(accomp, flattenBars(sec.bars, per, sec.beats), sec.key, song.mode, bpm, click, song.meter, songGroove(song.id, sec.name), capo);
     setPlaying(i);
     if (loop) void player.loop(events, length);
     else void player.run(ringOut(events));
@@ -315,7 +318,7 @@ function SongDetail({ song }: { song: Song }) {
   useEffect(() => saveMyMelody(song.id, myMel), [song.id, myMel]);
   const sub = meterSub(song.meter);
   const melCount = countNotes(myMel);
-  const fullParts = (full?.parts ?? []).map((p, i) => ({ ...p, beats: FULL_BEATS[song.id]?.[i], key: transposeKey(p.key ?? song.key, song.key, target), bars: transposeBars(p.bars, song.key, target) }));
+  const fullParts = (full?.parts ?? []).map((p, i) => ({ ...p, beats: FULL_BEATS[song.id]?.[i] ?? p.beats, key: transposeKey(p.key ?? song.key, song.key, target), bars: transposeBars(p.bars, song.key, target) }));
   /** 전곡 모드: 구간마다 반주를 만든 뒤 시간과 코드 번호를 이어 붙인다. playing 은 -1 로 둔다 */
   const playFull = (listenMode: FullListen) => {
     const all: ScheduledEvent[] = [];
@@ -324,7 +327,7 @@ function SongDetail({ song }: { song: Song }) {
     const steps = partSteps();
     for (const [pi, part] of fullParts.entries()) {
       const slots = flattenBars(part.bars, per, part.beats);
-      const { events, length } = accompEvents(accomp, slots, part.key, song.mode, bpm, click, song.meter, drumFeelFor(part.name), capo);
+      const { events, length } = grooveAccompEvents(accomp, slots, part.key, song.mode, bpm, click, song.meter, songGroove(song.id, part.name), capo);
       for (const e of events) all.push({ ...e, time: e.time + offset, index: e.index === undefined ? undefined : e.index + count });
       if (listenMode === 'guide') {
         const written = myMelodyEvents(myMel, steps, 60 / bpm / sub, target, pi);
@@ -346,7 +349,7 @@ function SongDetail({ song }: { song: Song }) {
   /** 파트 하나를 반주와 내 멜로디로 듣는다 */
   const playPartMel = (pi: number) => {
     const part = fullParts[pi];
-    const { events } = accompEvents(accomp, flattenBars(part.bars, per, part.beats), part.key, song.mode, bpm, click, song.meter, drumFeelFor(part.name), capo);
+    const { events } = grooveAccompEvents(accomp, flattenBars(part.bars, per, part.beats), part.key, song.mode, bpm, click, song.meter, songGroove(song.id, part.name), capo);
     setPlaying(null);
     void player.run(ringOut([...events.map((e) => ({ ...e, index: undefined })), ...myMelodyEvents(myMel, partSteps(), 60 / bpm / sub, target, pi)]));
   };
@@ -377,7 +380,11 @@ function SongDetail({ song }: { song: Song }) {
     const a = analyzeChordInKey(symbol, key, song.mode);
     if (!a) return;
     if (accomp === 'piano') void playNotes(voiceLead(a.chord, null), 1.2, 'piano');
-    else void playNotes(strumNotes(symbol, capo, () => voiceLead(a.chord, null)), 1.2, 'guitar-acoustic');
+    else if (accomp === 'bass') {
+      let low = bassMidi(a.chord, a.bass);
+      while (low >= 48) low -= 12;
+      void playNotes([low], 1.2, 'bass');
+    } else void playNotes(strumNotes(symbol, capo, () => voiceLead(a.chord, null)), 1.2, 'guitar-acoustic');
   };
   const labLink = (bars: string[][], key: string, lengths?: number[]) => {
     const slots = flattenBars(bars, per, lengths);
@@ -443,13 +450,14 @@ function SongDetail({ song }: { song: Song }) {
               value={accomp}
               onChange={(e) => {
                 stop();
-                setAccomp(e.target.value as Accomp);
+                setAccomp(e.target.value as GrooveAccomp);
               }}
             >
               <option value="guitar">통기타</option>
               <option value="piano">피아노</option>
+              <option value="bass">베이스</option>
               <option value="drums">드럼</option>
-              <option value="band">함께 (통기타, 피아노, 드럼)</option>
+              <option value="band">합주 (통기타, 피아노, 베이스, 드럼)</option>
             </select>
           </label>
           <div>
@@ -572,6 +580,7 @@ function SongDetail({ song }: { song: Song }) {
               <div key={sec.name} className="panel p-3">
                 <div className="mb-2 flex flex-wrap items-center gap-2">
                   <h3 className="font-medium">{sec.name}</h3>
+                  <span className="faint text-xs">{patternFor(songGroove(song.id, sec.name), song.meter ?? '4/4').label}</span>
                   {sec.cue && !sec.words ? <span className="muted text-sm">가사 &ldquo;{sec.cue} &hellip;&rdquo;부터</span> : null}
                   {sec.key !== sections[0].key || (song.sections[i].key && song.sections[i].key !== song.key) ? (
                     <span className="faint text-xs">이 구간의 조: {fmt(sec.key)}</span>
@@ -599,14 +608,14 @@ function SongDetail({ song }: { song: Song }) {
                   onHear={hear}
                 />
                 {accomp === 'drums' || accomp === 'band' ? (
-                  <SongDrumBars meter={song.meter ?? '4/4'} feel={drumFeelFor(sec.name)} bars={barCount} activeBar={nowBeat === null ? null : Math.floor(nowBeat / bpb + 1e-6)} />
+                  <SongDrumBars meter={song.meter ?? '4/4'} groove={songGroove(song.id, sec.name)} bars={barCount} activeBar={nowBeat === null ? null : Math.floor(nowBeat / bpb + 1e-6)} />
                 ) : null}
                 {sec.note ? <p className="faint mt-2 text-xs">{sec.note}</p> : null}
               </div>
             );
           })}
         </div>
-        <p className="faint mt-2 text-xs">{hasBeats ? '세로선 하나가 한 마디입니다. 코드가 여러 마디 이어지면 다음 마디에 흐린 글씨로 다시 적었습니다. 코드 길이는 ChordU의 음원 자동 분석을 채보에 맞춰 반 마디 단위로 반올림한 값이라 원곡과 조금 다를 수 있습니다. 코드를 누르고 있으면 몇 마디인지 보입니다.' : '세로선 하나가 한 마디입니다. 이 곡은 코드 길이를 확인할 자료를 찾지 못해 코드 하나를 한 마디로 적었습니다. 원곡에서 코드가 더 빨리 바뀌는 곳은 코드 길이를 반 마디로 바꿔 들어 보세요.'}</p>
+        <p className="faint mt-2 text-xs">{hasBeats ? '세로선 하나가 한 마디입니다. 코드가 여러 마디 이어지면 다음 마디에 흐린 글씨로 다시 적었습니다. 코드 길이는 확인된 박 단위 분석 또는 공개 코드 자료에 따른 학습용 추정값이므로 원곡과 다를 수 있습니다. 코드를 누르고 있으면 몇 마디인지 보입니다.' : '세로선 하나가 한 마디입니다. 이 곡은 코드 길이를 확인할 자료를 찾지 못해 코드 하나를 한 마디로 적었습니다. 원곡에서 코드가 더 빨리 바뀌는 곳은 코드 길이를 반 마디로 바꿔 들어 보세요.'}</p>
         <More summary="도수와 로마 숫자 읽는 법">
           <ul className="list-disc space-y-1 pl-5 text-sm">
             <li>도수는 코드의 근음이 그 조의 으뜸음에서 몇 번째 음인지를 나타냅니다. F 장조라면 F가 1도, Bb이 4도, C가 5도입니다.</li>
@@ -660,7 +669,7 @@ function SongDetail({ song }: { song: Song }) {
       {full ? (
         <Section id="full-mode" title="전곡 모드와 멜로디 찍기">
           <p className="muted text-sm">
-            채보에 적힌 순서대로 곡 전체의 코드를 처음부터 끝까지 이어서 재생합니다. 가사는 파트 첫머리 세 글자만 적었고 중간 가사는 싣지 않았습니다. {full.votes ? `투표 ${full.votes}개를 받은` : '아직 투표가 없는'} Ultimate Guitar 사용자 채보를 옮긴 것이라 실제 음원의 구성이나 반복 횟수와 다를 수 있습니다. {hasBeats ? '코드 길이는 ChordU 자동 분석으로 맞췄습니다.' : '코드 길이 자료가 없어 코드 하나를 한 마디로 재생합니다.'} 위에서 고른 반주 악기, 빠르기, 조, 메트로놈 설정을 그대로 씁니다. 위쪽 전곡 재생은 반주만 재생합니다. 가이드 멜로디는 이곳에서만 선택할 수 있습니다.
+            공개 코드 자료를 참고한 구간 순서로 반주를 이어서 재생합니다. 실제 음원의 구성이나 반복 횟수와 다를 수 있습니다. {hasBeats ? (hasBeatSource ? '코드 길이는 ChordU 자동 분석에 맞춘 추정값입니다.' : '코드 길이와 반복 횟수는 학습용 추정값입니다.') : '코드 길이 자료가 없어 코드 하나를 한 마디로 재생합니다.'} 위에서 고른 반주 악기, 빠르기, 조, 메트로놈 설정을 그대로 씁니다. 위쪽 전곡 재생은 반주만 재생합니다. 가이드 멜로디는 이곳에서만 선택할 수 있습니다.
           </p>
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <button type="button" className="btn btn-primary" onClick={() => playFull(withMel && melCount ? 'mine' : 'backing')}>
@@ -692,6 +701,7 @@ function SongDetail({ song }: { song: Song }) {
                 <div key={pi} className="flex flex-wrap items-baseline gap-x-2 gap-y-1 border-t border-[var(--border)] pt-2">
                   <span className="w-20 shrink-0 text-sm font-medium">
                     {part.name}
+                    <span className="faint block text-xs font-normal">{patternFor(songGroove(song.id, part.name), song.meter ?? '4/4').label}</span>
                     {cues[pi] ? <span className="faint block text-xs font-normal">{cues[pi]}</span> : null}
                     {part.key !== fullParts[0].key || (full.parts[pi].key && full.parts[pi].key !== song.key) ? <span className="faint block text-xs">조 {fmt(part.key)}</span> : null}
                   </span>
@@ -776,7 +786,7 @@ function SongQuiz({ song, bpm, onRecord }: QuizProps) {
   const playBlank = () => {
     if (q.section === undefined) return;
     const sec = song.sections[q.section];
-    const { events, length } = accompEvents('piano', flattenBars(sec.bars, chordBeats(song.meter), sec.beats), sec.key ?? song.key, song.mode, bpm, false, song.meter);
+    const { events, length } = grooveAccompEvents('piano', flattenBars(sec.bars, chordBeats(song.meter), sec.beats), sec.key ?? song.key, song.mode, bpm, false, song.meter, songGroove(song.id, sec.name));
     void player.loop(events, length);
   };
 
