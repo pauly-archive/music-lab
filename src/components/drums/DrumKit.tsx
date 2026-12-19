@@ -1,7 +1,9 @@
 /**
  * 드럼 세트 그림
  *
- * 오른손잡이 드러머가 의자에 앉아 앞을 본 배치를 단순한 도형으로 그렸다. 부품을 누르면 onPick 으로 알려 준다.
+ * 오른손잡이 드러머가 의자에 앉아 앞을 본 배치를 단순한 도형으로 그렸다. 그래서 하이햇이 왼쪽, 라이드와 플로어 탐이 오른쪽에 있다.
+ * 영어 위키백과 Drum kit 문서는 하이햇이 오른손잡이 드러머의 왼쪽에, 라이드가 연주자의 오른쪽에 있다고 적는다.
+ * 관객 쪽에서 본 그림으로 오해하지 않도록 아래에 드러머 의자와 왼쪽, 오른쪽 표시를 그린다. 부품을 누르면 onPick 으로 알려 준다.
  * hits 에 든 부품은 지금 치고 있는 부품이라 재생 색으로 칠한다. 리듬을 들으며 어느 부품을 치는지 한눈에 보게 하려는 것이다.
  * 실제 세트는 사람마다 배치와 탐 수가 다르다.
  */
@@ -11,13 +13,9 @@ import type { DrumPattern } from '@/engine/theory/riff';
 
 type Id = DrumPart['id'];
 
-/** 치는 손발. 오른손잡이 기본 자세를 따른다 */
-export type Limb = 'rh' | 'lh' | 'rf' | 'lf';
-export interface Strike {
-  id: Id;
-  limb: Limb;
-  accent?: boolean;
-}
+import type { Limb, Strike } from '@/engine/theory/drumStrikes';
+export type { Limb, Strike } from '@/engine/theory/drumStrikes';
+export { stickingStrike } from '@/engine/theory/drumStrikes';
 
 export const LIMB: Record<Limb, { name: string; color: string }> = {
   rh: { name: '오른손', color: 'var(--tag-sky-fg)' },
@@ -41,14 +39,6 @@ export function grooveStrikes(p: DrumPattern, step: number | null, opt: { twoFee
     out.push({ id: 'kick-pedal', limb: opt.twoFeet && nth % 2 === 1 ? 'lf' : 'rf' });
   }
   return out;
-}
-
-/** 루디먼트 손 순서의 step 번째 타. R은 오른손, L은 왼손, > 는 강세 */
-export function stickingStrike(sticking: string, step: number | null): Strike[] {
-  if (step === null || step < 0) return [];
-  const s = sticking.split(/\s+/)[step];
-  if (!s) return [];
-  return [{ id: 'snare', limb: s.startsWith('R') ? 'rh' : 'lh', accent: s.includes('>') }];
 }
 
 /** 손발 색 설명 */
@@ -154,9 +144,24 @@ export function DrumKit({ selected = null, onPick, names, hits, strikes, label }
   const ctx = { selected, onPick, names, hits, colors };
 
   return (
-    <svg viewBox="0 0 600 400" className="w-full" role="group" aria-label={label ?? '드럼 세트 그림'}>
+    <svg viewBox="0 0 600 440" className="w-full" role="group" aria-label={label ?? '드럼 세트 그림'}>
       {/* 바닥 */}
       <line x1={20} x2={580} y1={372} y2={372} stroke="var(--border)" />
+
+      {/* 드러머 의자와 방향 표시 */}
+      <g aria-hidden>
+        <line x1={300} x2={300} y1={414} y2={438} stroke={stand} strokeWidth={3} />
+        <ellipse cx={300} cy={410} rx={46} ry={9} fill="var(--bg-subtle)" stroke="var(--fg-muted)" strokeWidth={1.5} />
+        <text x={360} y={428} fontSize={13} fill="var(--fg-muted)">
+          드러머 의자
+        </text>
+        <text x={24} y={428} fontSize={14} fontWeight={600} fill="var(--fg-muted)">
+          ← 드러머의 왼쪽
+        </text>
+        <text x={576} y={404} textAnchor="end" fontSize={14} fontWeight={600} fill="var(--fg-muted)">
+          드러머의 오른쪽 →
+        </text>
+      </g>
 
       {/* 1 크래시 심벌 */}
       <PartBox {...ctx} id="crash" lx={140} ly={40}>

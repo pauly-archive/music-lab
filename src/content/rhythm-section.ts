@@ -24,6 +24,7 @@ export const SOURCES = {
   bassDrum: wp('Bass_drum'),
   blast: wp('Blast_beat'),
   rudiment: wp('Drum_rudiment'),
+  pasRudiments: { label: 'Percussive Arts Society, International Drum Rudiments (PDF)', url: 'https://pas.org/wp-content/uploads/2024/04/pas-rudiments.pdf' } as Source,
   beat: wp('Beat_(music)'),
 };
 
@@ -310,13 +311,102 @@ export interface Rudiment {
   id: string;
   name: string;
   en: string;
+  /** 롤 또는 디들 */
+  group: '롤' | '디들';
   /** R 오른손, L 왼손. 대문자 다음의 > 는 강세 */
   sticking: string;
+  /** 한 박에 치는 수. 16분음표는 4, 16분음표 셋잇단은 6 */
+  perBeat: number;
   desc: string;
 }
 
+/**
+ * 손 순서와 강세는 PAS 국제 드럼 루디먼트 악보(PDF)에 적힌 R, L 표시를 그대로 옮겼다(2026-12-19 확인).
+ * 장식음(플램, 드래그)이나 버즈가 들어가는 루디먼트는 이 사이트의 소리로 정확히 낼 수 없어 넣지 않았다.
+ */
 export const RUDIMENTS: Rudiment[] = [
-  { id: 'single', name: '싱글 스트로크 롤', en: 'Single stroke roll', sticking: 'R L R L R L R L', desc: '양손을 한 번씩 번갈아 칩니다. 속도와 길이는 정해져 있지 않습니다.' },
-  { id: 'double', name: '더블 스트로크 롤', en: 'Double stroke roll', sticking: 'R R L L R R L L', desc: '한 손으로 두 번씩 친 뒤 다른 손으로 넘어갑니다.' },
-  { id: 'paradiddle', name: '패러디들', en: 'Paradiddle', sticking: 'R> L R R L> R L L', desc: '싱글 스트로크 두 번 뒤에 더블 스트로크 한 번을 칩니다. 그래서 한 묶음마다 시작하는 손이 바뀝니다.' },
+  { id: 'single', group: '롤', name: '싱글 스트로크 롤', en: 'Single stroke roll', perBeat: 4, sticking: 'R L R L R L R L', desc: '양손을 한 번씩 번갈아 칩니다. 속도와 길이는 정해져 있지 않습니다.' },
+  { id: 'double', group: '롤', name: '더블 스트로크 롤', en: 'Double stroke open roll', perBeat: 4, sticking: 'R R L L R R L L', desc: '한 손으로 두 번씩 친 뒤 다른 손으로 넘어갑니다.' },
+  { id: 'triple', group: '롤', name: '트리플 스트로크 롤', en: 'Triple stroke roll', perBeat: 6, sticking: 'R R R L L L R R R L L L', desc: '한 손으로 세 번씩 친 뒤 다른 손으로 넘어갑니다. 16분음표 셋잇단으로 칩니다.' },
+  { id: 'paradiddle', group: '디들', name: '패러디들', en: 'Single paradiddle', perBeat: 4, sticking: 'R> L R R L> R L L', desc: '싱글 스트로크 두 번 뒤에 더블 스트로크 한 번을 칩니다. 그래서 한 묶음마다 시작하는 손이 바뀝니다.' },
+  { id: 'double-paradiddle', group: '디들', name: '더블 패러디들', en: 'Double paradiddle', perBeat: 4, sticking: 'R> L R L R R L> R L R L L', desc: '싱글 스트로크 네 번 뒤에 더블 스트로크 한 번을 칩니다. 한 묶음이 여섯 타라 강세가 1박 반마다 옵니다.' },
+  { id: 'triple-paradiddle', group: '디들', name: '트리플 패러디들', en: 'Triple paradiddle', perBeat: 4, sticking: 'R> L R L R L R R L> R L R L R L L', desc: '싱글 스트로크 여섯 번 뒤에 더블 스트로크 한 번을 칩니다. 한 묶음이 여덟 타라 두 박마다 손이 바뀝니다.' },
+  { id: 'paradiddle-diddle', group: '디들', name: '패러디들디들', en: 'Single paradiddle-diddle', perBeat: 4, sticking: 'R> L R R L L R> L R R L L', desc: '싱글 스트로크 두 번 뒤에 더블 스트로크 두 번을 칩니다. 같은 손으로 다시 시작하므로 손이 바뀌지 않습니다.' },
 ];
+
+/** 루디먼트를 칠 곳. 손마다 부품을 정한다 */
+export const RUDIMENT_VOICES = [
+  { id: 'snare', name: '스네어만', rh: 'snare', lh: 'snare', desc: '루디먼트는 원래 스네어 드럼 하나로 연습합니다.' },
+  { id: 'hat-snare', name: '오른손 하이햇, 왼손 스네어', rh: 'hihat', lh: 'snare', desc: '오른손을 하이햇으로 옮기면 같은 손 순서가 리듬 패턴처럼 들립니다.' },
+  { id: 'tom-snare', name: '오른손 플로어 탐, 왼손 스네어', rh: 'tom-floor', lh: 'snare', desc: '두 손이 다른 북을 치면 어느 손이 치는지 소리로 구별됩니다.' },
+  { id: 'toms', name: '오른손 미드 탐, 왼손 하이 탐', rh: 'tom-mid', lh: 'tom-high', desc: '필인처럼 탐 두 개를 오가며 칩니다.' },
+] as const satisfies readonly { id: string; name: string; rh: DrumPart['id']; lh: DrumPart['id']; desc: string }[];
+export type RudimentVoice = (typeof RUDIMENT_VOICES)[number]['id'];
+
+/** 세트 연습 한 칸. part.limb 꼴이고 + 로 동시에 치는 것을 잇는다. > 는 강세, - 는 쉼 */
+export interface KitExercise {
+  id: string;
+  name: string;
+  perBeat: number;
+  bpm: number;
+  steps: string[];
+  desc: string;
+}
+
+const groove8 = (beat1 = 'hh.rh+kp.rf') => [beat1, 'hh.rh', 'hh.rh+sn.lh', 'hh.rh', 'hh.rh+kp.rf', 'hh.rh', 'hh.rh+sn.lh', 'hh.rh'];
+
+/** 세트 전체를 쓰는 연습. 모두 이 사이트에서 만든 연습 패턴이며 실제 곡을 옮기지 않았다 */
+export const KIT_EXERCISES: KitExercise[] = [
+  {
+    id: 'fill-down',
+    name: '탐 내려오기 필인',
+    perBeat: 4,
+    bpm: 90,
+    steps: [
+      'cr.rh>+kp.rf', '-', 'hh.rh', '-', 'hh.rh+sn.lh', '-', 'hh.rh', '-',
+      'th.rh', 'th.lh', 'th.rh', 'th.lh', 'tm.rh', 'tm.lh', 'tf.rh', 'tf.lh',
+    ],
+    desc: '앞의 두 박은 크래시와 8비트로 치고, 뒤의 두 박은 하이 탐, 미드 탐, 플로어 탐 순서로 손을 번갈아 내려옵니다. 반복하면 필인 다음 첫 박에 다시 크래시가 옵니다.',
+  },
+  {
+    id: 'ride',
+    name: '라이드 8비트',
+    perBeat: 2,
+    bpm: 100,
+    steps: ['rd.rh+kp.rf', 'rd.rh', 'rd.rh+sn.lh+hp.lf', 'rd.rh', 'rd.rh+kp.rf', 'rd.rh', 'rd.rh+sn.lh+hp.lf', 'rd.rh'],
+    desc: '오른손을 하이햇 대신 라이드 심벌에 둡니다. 왼발은 2박과 4박에 하이햇 페달을 밟아 칙 소리를 냅니다.',
+  },
+  {
+    id: 'open-hat',
+    name: '하이햇 열고 닫기',
+    perBeat: 2,
+    bpm: 100,
+    steps: ['hh.rh+kp.rf+hp.lf', 'hh.rh', 'hh.rh+sn.lh', 'hh.rh', 'hh.rh+kp.rf', 'hh.rh', 'hh.rh+sn.lh', 'ho.rh>'],
+    desc: '마지막 8분음표에서 왼발을 떼어 하이햇을 열고 치면 쉬익 하고 길게 울립니다. 다음 첫 박에 왼발로 페달을 밟아 닫습니다.',
+  },
+  {
+    id: 'floor-groove',
+    name: '플로어 탐 그루브',
+    perBeat: 2,
+    bpm: 90,
+    steps: ['tf.rh+kp.rf', 'tf.rh', 'tf.rh+sn.lh', 'tf.rh', 'tf.rh+kp.rf', 'tf.rh', 'tf.rh+sn.lh', 'tf.rh'],
+    desc: '오른손을 플로어 탐에 두고 8비트를 칩니다. 하이햇보다 낮고 둥근 소리가 계속 깔립니다.',
+  },
+  {
+    id: 'crash-accent',
+    name: '크래시로 마디 시작',
+    perBeat: 2,
+    bpm: 110,
+    steps: groove8('cr.rh>+kp.rf'),
+    desc: '마디 첫 박에 하이햇 대신 크래시를 킥과 함께 칩니다. 곡에서 새 구간이 시작될 때 자주 쓰는 강조입니다.',
+  },
+  {
+    id: 'hand-foot',
+    name: '손 손 발 셋잇단',
+    perBeat: 6,
+    bpm: 70,
+    steps: ['th.rh', 'th.lh', 'kp.rf', 'tm.rh', 'tm.lh', 'kp.rf', 'tf.rh', 'tf.lh', 'kp.rf', 'sn.rh', 'sn.lh', 'kp.rf'],
+    desc: '오른손, 왼손, 오른발 순서를 셋잇단으로 돌며 탐에서 스네어까지 옮겨 갑니다. 손과 발을 섞는 필인 연습입니다.',
+  },
+];
+

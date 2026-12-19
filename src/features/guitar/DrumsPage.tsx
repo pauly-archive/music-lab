@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { BpmInput } from '@/components/BpmInput';
 import { PageHeader, Section, Segmented, Tag, TagList, cn } from '@/components/ui';
-import { DRUM_GROOVES, DRUM_PARTS, RUDIMENTS, SOURCES, type DrumPart } from '@/content/rhythm-section';
+import { DRUM_GROOVES, DRUM_PARTS, KIT_EXERCISES, RUDIMENTS, RUDIMENT_VOICES, SOURCES, type DrumPart, type RudimentVoice } from '@/content/rhythm-section';
+import { parseStep, stickingSteps, strikeEvents } from '@/engine/theory/drumStrikes';
 import { DRUM_NUMBER, DrumKit, LIMB, LimbLegend, grooveStrikes, stickingStrike } from '@/components/drums/DrumKit';
 import type { DrumPattern } from '@/engine/theory/riff';
-import { drumEvents, rudimentEvents } from '@/engine/theory/rhythmSection';
+import { drumEvents } from '@/engine/theory/rhythmSection';
 import { usePlayer } from '@/hooks/useAudio';
 import { Sources } from '@/features/metal/common';
 
@@ -25,6 +26,7 @@ export default function DrumsPage() {
       <KitSection />
       <GrooveSection />
       <RudimentSection />
+      <KitExerciseSection />
     </div>
   );
 }
@@ -216,15 +218,54 @@ function GrooveSection() {
 function RudimentSection() {
   const player = usePlayer();
   const [bpm, setBpm] = useState(80);
+  const [voiceId, setVoiceId] = useState<RudimentVoice>('snare');
   const [playingId, setPlayingId] = useState<string | null>(null);
+  const voice = RUDIMENT_VOICES.find((v) => v.id === voiceId) ?? RUDIMENT_VOICES[0];
   const cur = RUDIMENTS.find((r) => r.id === playingId);
-  const strikes = player.playing && cur ? stickingStrike(cur.sticking, player.step) : [];
+  const strikes = player.playing && cur ? stickingStrike(cur.sticking, player.step, voice) : [];
+  const start = (id: string, b = bpm, v = voice) => {
+    const r = RUDIMENTS.find((x) => x.id === id);
+    if (!r) return;
+    setPlayingId(id);
+    const { events, length } = strikeEvents(stickingSteps(r.sticking, v), b, r.perBeat);
+    void player.loop(events, length);
+  };
   return (
     <Section title="루디먼트">
       <p className="max-w-3xl leading-7">
-        루디먼트는 스틱을 다루는 기본 손동작입니다. 타악기 협회인 Percussive Arts Society는 40가지를 국제 스네어 드럼 루디먼트로 정리했습니다. 그 가운데 세 가지를 스네어 소리로 들어 봅니다.
+        루디먼트는 스틱을 다루는 기본 손동작입니다. 타악기 협회인 Percussive Arts Society는 40가지를 국제 드럼 루디먼트로 정리했습니다. 그 가운데 롤과 디들 일곱 가지를 들어 봅니다. 손 순서는 협회가 공개한 악보에 적힌 그대로입니다.
       </p>
-      <BpmInput label="BPM" className="mt-2" value={bpm} onChange={setBpm} min={40} max={200} />
+      <div className="mt-2 flex flex-wrap items-end gap-4">
+        <BpmInput
+          label="BPM"
+          value={bpm}
+          onChange={(v) => {
+            setBpm(v);
+            if (player.playing && playingId) start(playingId, v);
+          }}
+          min={40}
+          max={200}
+        />
+        <label className="text-sm">
+          <span className="label">치는 곳</span>
+          <select
+            className="select"
+            value={voiceId}
+            onChange={(e) => {
+              const v = RUDIMENT_VOICES.find((x) => x.id === e.target.value) ?? RUDIMENT_VOICES[0];
+              setVoiceId(v.id);
+              if (player.playing && playingId) start(playingId, bpm, v);
+            }}
+          >
+            {RUDIMENT_VOICES.map((v) => (
+              <option key={v.id} value={v.id}>
+                {v.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+      <p className="faint mt-1 text-xs">{voice.desc}</p>
       <div className="mt-3 grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]">
       <table className="table-ml w-full text-sm">
         <tbody>
@@ -233,9 +274,11 @@ function RudimentSection() {
             const active = player.playing && playingId === r.id;
             return (
               <tr key={r.id}>
-                <td className="w-44">
+                <td className="w-40">
                   <div className="font-medium">{r.name}</div>
-                  <div className="faint text-xs">{r.en}</div>
+                  <div className="faint text-xs">
+                    {r.en}, {r.group}
+                  </div>
                 </td>
                 <td>
                   <TagList>
@@ -253,16 +296,8 @@ function RudimentSection() {
                   </TagList>
                   <p className="muted mt-1">{r.desc}</p>
                 </td>
-                <td className="w-40 text-right whitespace-nowrap">
-                  <button
-                    type="button"
-                    className="btn btn-sm"
-                    onClick={() => {
-                      setPlayingId(r.id);
-                      const { events, length } = rudimentEvents(r.sticking, bpm);
-                      void player.loop(events, length);
-                    }}
-                  >
+                <td className="w-24 text-right whitespace-nowrap sm:w-40">
+                  <button type="button" className="btn btn-sm" onClick={() => start(r.id)}>
                     반복 재생
                   </button>{' '}
                   <button type="button" className="btn btn-sm" onClick={player.stop} disabled={!active}>
@@ -275,13 +310,110 @@ function RudimentSection() {
         </tbody>
       </table>
         <div className="order-first lg:sticky lg:top-4 lg:order-none">
-          <DrumKit names={PART_NAMES} strikes={strikes} label="루디먼트를 칠 때 스네어와 손을 보여 주는 드럼 세트 그림" />
+          <DrumKit names={PART_NAMES} strikes={strikes} label="루디먼트를 칠 때 손과 부품을 보여 주는 드럼 세트 그림" />
           <LimbLegend limbs={['rh', 'lh']} />
-          <p className="faint mt-1 text-xs">루디먼트는 스네어 드럼 하나로 연습합니다. 재생하면 스네어가 지금 치는 손의 색으로 바뀌고, 위에 오른손인지 왼손인지 나옵니다.</p>
+          <p className="faint mt-1 text-xs">재생하면 지금 치는 부품이 그 손의 색으로 바뀌고, 위에 오른손인지 왼손인지 나옵니다.</p>
         </div>
       </div>
-      <p className="faint mt-1 text-xs">R은 오른손, L은 왼손입니다. 강세 표시가 있는 음은 세게 칩니다.</p>
-      <Sources items={[SOURCES.rudiment]} />
+      <p className="faint mt-1 text-xs">R은 오른손, L은 왼손입니다. 강세 표시가 있는 음은 세게 칩니다. 트리플 스트로크 롤은 16분음표 셋잇단, 나머지는 16분음표로 칩니다. 플램과 드래그처럼 앞꾸밈음이 붙는 루디먼트는 이 사이트의 소리로 정확히 낼 수 없어 넣지 않았습니다.</p>
+      <Sources items={[SOURCES.pasRudiments, SOURCES.rudiment]} />
+    </Section>
+  );
+}
+
+const STEP_ROWS: DrumPart['id'][] = ['crash', 'ride', 'hihat', 'tom-high', 'tom-mid', 'snare', 'tom-floor', 'kick-pedal', 'hihat-pedal'];
+
+/** 세트 전체를 돌며 치는 연습. 표의 칸 색이 치는 손발이다 */
+function KitExerciseSection() {
+  const player = usePlayer();
+  const [id, setId] = useState(KIT_EXERCISES[0].id);
+  const ex = KIT_EXERCISES.find((x) => x.id === id) ?? KIT_EXERCISES[0];
+  const [bpm, setBpm] = useState(ex.bpm);
+  const steps = ex.steps.map(parseStep);
+  const rows = STEP_ROWS.filter((r) => steps.some((hits) => hits.some((h) => h.id === r)));
+  const limbs = (['rh', 'lh', 'rf', 'lf'] as const).filter((l) => steps.some((hits) => hits.some((h) => h.limb === l)));
+  const step = player.playing ? player.step : null;
+  const play = (e = ex, b = bpm) => {
+    const { events, length } = strikeEvents(e.steps.map(parseStep), b, e.perBeat);
+    void player.loop(events, length);
+  };
+  const pick = (next: string) => {
+    const e = KIT_EXERCISES.find((x) => x.id === next) ?? KIT_EXERCISES[0];
+    setId(e.id);
+    setBpm(e.bpm);
+    if (player.playing) play(e, e.bpm);
+  };
+  const unit = ex.perBeat === 2 ? '8분음표' : ex.perBeat === 4 ? '16분음표' : '16분음표 셋잇단';
+  return (
+    <Section title="세트 돌아가며 치기">
+      <p className="muted max-w-3xl text-sm">
+        드럼 세트의 열 가지 부품을 골고루 써 보는 연습입니다. 크래시, 라이드, 탐, 하이햇 페달까지 쓰며, 표의 칸 색은 그 칸을 치는 손발입니다.
+      </p>
+      <Segmented label="연습" value={id} onChange={pick} options={KIT_EXERCISES.map((x) => ({ value: x.id, label: x.name }))} />
+      <p className="mt-2 max-w-3xl text-sm">{ex.desc}</p>
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        <button type="button" className="btn btn-sm btn-primary" onClick={() => play()}>
+          반복 재생
+        </button>
+        <button type="button" className="btn btn-sm" onClick={player.stop} disabled={!player.playing}>
+          정지
+        </button>
+        <BpmInput
+          label="BPM"
+          value={bpm}
+          min={40}
+          max={200}
+          onChange={(v) => {
+            setBpm(v);
+            if (player.playing) play(ex, v);
+          }}
+        />
+      </div>
+      <div className="mt-3 grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,30rem)]">
+        <div className="order-2 overflow-x-auto lg:order-1">
+          <table className="w-full max-w-xl table-fixed text-xs" aria-label={`${ex.name} 드럼 표`}>
+            <thead>
+              <tr>
+                <th className="w-[4.5rem]" />
+                {steps.map((_, i) => (
+                  <th key={i} className={cn('faint pb-1 text-center font-normal', i % ex.perBeat === 0 && 'text-[var(--fg)]')}>
+                    {i % ex.perBeat === 0 ? i / ex.perBeat + 1 : ''}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={r}>
+                  <td className="muted truncate pr-1 whitespace-nowrap">{PART_NAMES[r]}</td>
+                  {steps.map((hits, i) => {
+                    const h = hits.find((x) => x.id === r);
+                    return (
+                      <td key={i} className={cn('p-px', i % ex.perBeat === 0 && 'pl-1')}>
+                        <span
+                          className={cn('block h-5 rounded-sm border text-center text-[9px] leading-5 font-bold text-[var(--bg)]', h ? 'border-transparent' : 'border-[var(--border)]', step === i && 'ring-2 ring-[var(--playing)]')}
+                          style={h ? { background: LIMB[h.limb].color } : undefined}
+                          title={h ? `${PART_NAMES[r]}, ${LIMB[h.limb].name}${h.accent ? ', 세게' : ''}${h.open ? ', 열고' : ''}` : undefined}
+                        >
+                          {h?.accent ? '>' : h?.open ? 'o' : ''}
+                        </span>
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="faint mt-1 text-xs">
+            한 칸은 {unit}이고 숫자는 박입니다. 칸 안의 &gt; 는 세게, o 는 하이햇을 열고 치는 칸입니다.
+          </p>
+        </div>
+        <div className="order-1 lg:order-2">
+          <DrumKit names={PART_NAMES} strikes={step === null ? [] : (steps[step] ?? [])} label="세트 연습에서 지금 치는 부품과 손발을 보여 주는 드럼 세트 그림" />
+          <LimbLegend limbs={[...limbs]} />
+        </div>
+      </div>
+      <Sources items={[SOURCES.kit, SOURCES.hihat, SOURCES.ride, SOURCES.tom, SOURCES.crash]} note="연습 패턴은 모두 이 사이트에서 만든 것이며 실제 곡을 옮기지 않았습니다." />
     </Section>
   );
 }
