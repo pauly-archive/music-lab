@@ -22,6 +22,7 @@ import type { ScheduledEvent } from '@/engine/audio/engine';
 import { playNotes, usePlayer } from '@/hooks/useAudio';
 import { useProgress } from '@/store/progress';
 import { Sources } from '@/features/metal/common';
+import { SongDrumBars, SongDrumLegend } from '@/components/drums/SongDrumBars';
 
 const KEYS = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
 type View = 'plain' | 'chord' | 'roman' | 'nashville';
@@ -406,6 +407,7 @@ function SongDetail({ song }: { song: Song }) {
         <p className="muted mt-2 text-sm">
           {ACCOMP_NOTE[accomp]}
         </p>
+        {accomp === 'drums' || accomp === 'band' ? <SongDrumLegend /> : null}
 
         <div className="panel mt-3 p-3 text-sm leading-6">
           <p className="font-medium">읽는 법</p>
@@ -473,6 +475,10 @@ function SongDetail({ song }: { song: Song }) {
 
         <div className="mt-3 space-y-4">
           {sections.map((sec, i) => {
+            const slots = flattenBars(sec.bars, per, sec.beats);
+            const totalBeats = slots.reduce((sum, s) => sum + s.beats, 0);
+            const barCount = Math.floor(totalBeats / bpb + 1e-6);
+            const nowBeat = playing === i && active !== null ? slots.slice(0, active).reduce((sum, s) => sum + s.beats, 0) : null;
             return (
               <div key={sec.name} className="panel p-3">
                 <div className="mb-2 flex flex-wrap items-center gap-2">
@@ -493,7 +499,7 @@ function SongDetail({ song }: { song: Song }) {
                   </Link>
                 </div>
                 <Measures
-                  slots={flattenBars(sec.bars, per, sec.beats)}
+                  slots={slots}
                   bpb={bpb}
                   chordKey={sec.key}
                   mode={song.mode}
@@ -503,6 +509,9 @@ function SongDetail({ song }: { song: Song }) {
                   active={playing === i ? active : null}
                   onHear={hear}
                 />
+                {accomp === 'drums' || accomp === 'band' ? (
+                  <SongDrumBars meter={song.meter ?? '4/4'} feel={drumFeelFor(sec.name)} bars={barCount} activeBar={nowBeat === null ? null : Math.floor(nowBeat / bpb + 1e-6)} />
+                ) : null}
                 {sec.note ? <p className="faint mt-2 text-xs">{sec.note}</p> : null}
               </div>
             );

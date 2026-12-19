@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { accompEvents, drumEvents, drumFeelFor, type ChordSlot } from '@/engine/theory/song';
+import { accompEvents, drumBar, drumBarKind, drumEvents, drumFeelFor, type ChordSlot } from '@/engine/theory/song';
 
 const slots = (bars: number, beats = 4): ChordSlot[] => Array.from({ length: bars }, (_, i) => ({ symbol: i % 2 ? 'G' : 'C', bar: i, beats }));
 const count = (evs: { instrument?: string }[], inst: string) => evs.filter((e) => e.instrument === inst).length;
@@ -33,5 +33,23 @@ describe('곡 반주 드럼', () => {
     expect(count(events, 'piano')).toBeGreaterThan(0);
     expect(count(events, 'kick')).toBeGreaterThan(0);
     expect(events.filter((e) => e.index !== undefined).map((e) => e.index)).toEqual([0, 1]);
+  });
+});
+
+describe('drumBar', () => {
+  it('보통 마디는 하이햇 8번, 킥 2번, 스네어 2번이다', () => {
+    const h = drumBar('4/4', 'light', 'normal');
+    expect(h.filter((x) => x.part === 'hat')).toHaveLength(8);
+    expect(h.filter((x) => x.part === 'kick').map((x) => x.pos)).toEqual([0, 4]);
+    expect(h.filter((x) => x.part === 'snare').map((x) => x.pos)).toEqual([2, 6]);
+  });
+  it('후렴 첫 마디는 크래시로 시작하고 마지막 마디는 탐 넷으로 끝난다', () => {
+    expect(drumBar('4/4', 'full', 'first')[0].part).toBe('crash');
+    const fill = drumBar('4/4', 'full', 'fill').filter((x) => x.part.startsWith('tom'));
+    expect(fill.map((x) => x.pos)).toEqual([6, 6.5, 7, 7.5]);
+  });
+  it('구간 길이에 따라 마디 종류를 정한다', () => {
+    expect([0, 1, 2, 3].map((b) => drumBarKind(b, 4))).toEqual(['first', 'normal', 'normal', 'fill']);
+    expect([0, 1].map((b) => drumBarKind(b, 2))).toEqual(['first', 'normal']);
   });
 });
