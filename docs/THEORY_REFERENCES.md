@@ -127,3 +127,6 @@
 - [If I was alone EP](https://faircamp.lorenzosmusic.com/if-i-was-alone-ep/), [Friction](https://faircamp.lorenzosmusic.com/friction/index.html): Lorenzo's Music 공식 공개 음원, CC BY-SA 4.0.
 - [If I was alone 곡 정보](https://freemusicarchive.org/music/Lorenzos_Music/single/if-i-was-alone/), [Friction called quest 곡 정보](https://freemusicarchive.org/music/Lorenzos_Music/single/friction-called-quest/): 곡의 악기 구성과 리듬 정보.
 - [밴드 공식 소개](https://www.lorenzosmusic.com/about/), [공개 리믹스 자료](https://lorenzosmusic.blocsonic.com/): 실제 밴드와 악기별 녹음 자료.
+
+
+- [공식 blocSonic 리믹스 키트](https://lorenzosmusic.blocsonic.com/): 두 곡의 여섯 WAV 파트, 전체 발매 음원, SONGNOTES-README.txt의 제작자 템포 If I was alone 125.775 BPM과 Friction called quest 98 BPM, CC BY-SA 4.0 라이선스. 파트 파일은 시간축을 유지해 브라우저용 모노 MP3로 변환합니다.

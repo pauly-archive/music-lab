@@ -36,6 +36,12 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test
+      - uses: actions/cache@v4
+        with:
+          path: public/audio/band-stems
+          key: band-stems-${{ hashFiles('scripts/prepare-band-audio.py') }}
+      - name: Ensure FFmpeg
+        run: command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
       - run: npm run build
         env:
           # 이메일 계정 서버 주소. 저장소 변수에 없으면 빈 값이고, 가입 양식의 보내기 버튼이 꺼진다.

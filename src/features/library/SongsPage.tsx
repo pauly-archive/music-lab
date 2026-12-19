@@ -214,9 +214,9 @@ function Uncharted({ items }: { items: NonNullable<Artist['uncharted']> }) {
 function SongList() {
   return (
     <div>
-      <PageHeader title="곡으로 배우기" desc="밴드 원곡과 대중음악 코드 진행으로 음악 이론을 학습합니다." />
+      <PageHeader title="곡으로 배우기" desc="밴드 합주와 대중음악 코드 진행으로 음악 이론을 학습합니다." />
       <TagList>
-        <a href="#band-recordings" className="tag tag-stone">밴드 원곡</a>
+        <a href="#band-recordings" className="tag tag-stone">밴드 합주</a>
         {ARTISTS.map((a) => (
           <a key={a.id} href={`#${a.id}`} className="tag tag-stone">
             {a.name}

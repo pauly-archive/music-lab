@@ -1,4 +1,9 @@
-/** 밴드가 공개 라이선스로 배포한 완성된 원곡 녹음. */
+/** 밴드가 공개 라이선스로 배포한 원곡과 악기별 녹음. */
+export type StemId = 'drums' | 'guitar' | 'bass' | 'piano' | 'vocals' | 'marimba' | 'sax';
+
+export const STEM_LABELS: Record<StemId, string> = {
+  drums: '드럼', guitar: '기타', bass: '베이스', piano: '건반', vocals: '보컬', marimba: '마림바', sax: '색소폰',
+};
 export interface BandRecording {
   id: string;
   title: string;
@@ -6,6 +11,11 @@ export interface BandRecording {
   albumYear: number;
   genre: string;
   duration: number;
+  stemDuration: number;
+  bpm: number;
+  stemSlug: string;
+  stems: StemId[];
+  kitUrl: string;
   audioUrl: string;
   recordingSource: string;
   albumSource: string;
@@ -27,6 +37,11 @@ export const BAND_RECORDINGS: BandRecording[] = [
     albumYear: 2024,
     genre: '인디 록, 포스트 록',
     duration: 192,
+    stemDuration: 191.771020,
+    bpm: 125.775,
+    stemSlug: 'if-i-was-alone',
+    stems: ['drums', 'guitar', 'bass', 'piano', 'vocals', 'marimba'],
+    kitUrl: 'https://s3.wasabisys.com/blocsonic/remix-kits/2024-lorenzosmusic/LorenzosMusic-IfIwasalone-RemixKit-blocSonic.zip',
     audioUrl: 'https://faircamp.lorenzosmusic.com/if-i-was-alone-ep-if-i-was-alone/mp3-v7/UML6I9pkznk/Lorenzo%27s%20Music%20-%20If%20I%20was%20alone.mp3',
     recordingSource: 'https://faircamp.lorenzosmusic.com/if-i-was-alone-ep-if-i-was-alone/index.html',
     albumSource: 'https://faircamp.lorenzosmusic.com/if-i-was-alone-ep/',
@@ -43,6 +58,11 @@ export const BAND_RECORDINGS: BandRecording[] = [
     albumYear: 2025,
     genre: '로파이 록, 펑크 블루스',
     duration: 154,
+    stemDuration: 154.285714,
+    bpm: 98,
+    stemSlug: 'friction-called-quest',
+    stems: ['drums', 'guitar', 'bass', 'piano', 'vocals', 'sax'],
+    kitUrl: 'https://s3.wasabisys.com/blocsonic/remix-kits/2024-lorenzosmusic/LorenzosMusic-Frictioncalledquest-RemixKit-blocSonic.zip',
     audioUrl: 'https://faircamp.lorenzosmusic.com/friction-friction-called-quest/mp3-v7/SB-sbO8hrMc/12%20Lorenzo%27s%20Music%20-%20Friction%20called%20quest.mp3',
     recordingSource: 'https://faircamp.lorenzosmusic.com/friction-friction-called-quest/index.html',
     albumSource: 'https://faircamp.lorenzosmusic.com/friction/index.html',
