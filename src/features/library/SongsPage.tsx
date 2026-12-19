@@ -6,17 +6,20 @@
  * 멜로디는 싣지 않고, 가사는 구간 위치를 찾기 위한 첫머리 몇 단어만 보여 준다. 코드 자료의 출처와 신뢰도를 함께 표시한다.
  */
 import { BpmInput } from '@/components/BpmInput';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { KV, More, Note, PageHeader, Section, Segmented, TagList, TextLink, cn } from '@/components/ui';
 import { fmtSymbol } from '@/engine/theory/chords/build';
 import { parseChordSymbol } from '@/engine/theory/chords/parse';
 import { fmt } from '@/engine/theory/notes';
 import { analyzeChordInKey, nashvilleOf, voiceLead } from '@/engine/theory/progression';
-import { accompEvents, ringOut, strumNotes, beatsLabel, capoOptions, capoShape, chordBeats, drumFeelFor, flattenBars, plainLabel, songQuestion, toMeasures, transposeBars, transposeKey, type Accomp, type ChordSlot } from '@/engine/theory/song';
+import { accompEvents, ringOut, strumNotes, beatsLabel, capoOptions, capoShape, chordBeats, drumFeelFor, flattenBars, meterSub, plainLabel, songQuestion, toMeasures, transposeBars, transposeKey, type Accomp, type ChordSlot } from '@/engine/theory/song';
 import { ARTISTS, SONG_MAP } from '@/content/songs';
 import { FULL_SONGS } from '@/content/songs/full';
 import { FULL_BEATS } from '@/content/songs/beats';
+import { FULL_CUES } from '@/content/songs/cues';
+import { countNotes, loadMyMelody, myMelodyEvents, saveMyMelody, type MyMelody } from '@/engine/theory/myMelody';
+import { MyMelodyRoll } from './MyMelodyRoll';
 import type { Artist, Song } from '@/content/songs/types';
 import type { ScheduledEvent } from '@/engine/audio/engine';
 import { playNotes, usePlayer } from '@/hooks/useAudio';
@@ -274,6 +277,13 @@ function SongDetail({ song }: { song: Song }) {
   };
 
   const full = FULL_SONGS[song.id];
+  const cues = FULL_CUES[song.id] ?? [];
+  const [myMel, setMyMel] = useState<MyMelody>(() => loadMyMelody(song.id));
+  const [withMel, setWithMel] = useState(false);
+  const [editPart, setEditPart] = useState<number | null>(null);
+  useEffect(() => saveMyMelody(song.id, myMel), [song.id, myMel]);
+  const sub = meterSub(song.meter);
+  const melCount = countNotes(myMel);
   const fullParts = (full?.parts ?? []).map((p, i) => ({ ...p, beats: FULL_BEATS[song.id]?.[i], key: transposeKey(p.key ?? song.key, song.key, target), bars: transposeBars(p.bars, song.key, target) }));
   /** 전곡 모드: 구간마다 반주를 만든 뒤 시간과 코드 번호를 이어 붙인다. playing 은 -1 로 둔다 */
   const playFull = () => {
@@ -287,8 +297,29 @@ function SongDetail({ song }: { song: Song }) {
       offset += length;
       count += slots.length;
     }
+    if (withMel && melCount) all.push(...myMelodyEvents(myMel, partSteps(), 60 / bpm / sub, target));
     setPlaying(-1);
     void player.run(ringOut(all));
+  };
+  /** 파트마다 내 멜로디 칸 수. 한 박을 meterSub 칸으로 나눈다 */
+  const partSteps = () => fullParts.map((p) => Math.round(flattenBars(p.bars, per, p.beats).reduce((n, x) => n + x.beats, 0) * sub));
+  /** 파트 하나를 반주와 내 멜로디로 듣는다 */
+  const playPartMel = (pi: number) => {
+    const part = fullParts[pi];
+    const { events } = accompEvents(accomp, flattenBars(part.bars, per, part.beats), part.key, song.mode, bpm, click, song.meter, drumFeelFor(part.name), capo);
+    setPlaying(null);
+    void player.run(ringOut([...events.map((e) => ({ ...e, index: undefined })), ...myMelodyEvents(myMel, partSteps(), 60 / bpm / sub, target, pi)]));
+  };
+  const setPartMel = (pi: number, notes: MyMelody[number]) => setMyMel((m) => ({ ...m, [pi]: notes }));
+  /** 앞에 나온 같은 이름 파트의 멜로디를 복사한다 */
+  const copyPrev = (pi: number) => {
+    for (let j = pi - 1; j >= 0; j--) {
+      if (fullParts[j].name === fullParts[pi].name && myMel[j]?.length) {
+        const steps = partSteps()[pi];
+        setPartMel(pi, myMel[j].filter((n) => n.step < steps).map((n) => ({ ...n, len: Math.min(n.len, steps - n.step) })));
+        return;
+      }
+    }
   };
   const changeTarget = (k: string) => {
     stop();
@@ -576,7 +607,7 @@ function SongDetail({ song }: { song: Song }) {
       {full ? (
         <Section title="전곡 모드 (참고용)">
           <p className="muted text-sm">
-            채보에 적힌 순서대로 곡 전체의 코드를 처음부터 끝까지 이어서 재생합니다. 가사는 싣지 않았습니다. {full.votes ? `투표 ${full.votes}개를 받은` : '아직 투표가 없는'} Ultimate Guitar 사용자 채보를 옮긴 것이라 실제 음원의 구성이나 반복 횟수와 다를 수 있습니다. {hasBeats ? '코드 길이는 ChordU 자동 분석으로 맞췄습니다.' : '코드 길이 자료가 없어 코드 하나를 한 마디로 재생합니다.'} 위에서 고른 반주 악기, 빠르기, 조, 메트로놈 설정을 그대로 씁니다. 위쪽 재생 버튼 옆의 전곡 재생도 같은 기능입니다.
+            채보에 적힌 순서대로 곡 전체의 코드를 처음부터 끝까지 이어서 재생합니다. 가사는 파트 첫머리 세 글자만 적었고 중간 가사는 싣지 않았습니다. {full.votes ? `투표 ${full.votes}개를 받은` : '아직 투표가 없는'} Ultimate Guitar 사용자 채보를 옮긴 것이라 실제 음원의 구성이나 반복 횟수와 다를 수 있습니다. {hasBeats ? '코드 길이는 ChordU 자동 분석으로 맞췄습니다.' : '코드 길이 자료가 없어 코드 하나를 한 마디로 재생합니다.'} 위에서 고른 반주 악기, 빠르기, 조, 메트로놈 설정을 그대로 씁니다. 위쪽 재생 버튼 옆의 전곡 재생도 같은 기능입니다.
           </p>
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <button type="button" className="btn btn-primary" onClick={playFull}>
@@ -585,8 +616,15 @@ function SongDetail({ song }: { song: Song }) {
             <button type="button" className="btn" onClick={stop} disabled={!player.playing}>
               정지
             </button>
+            <label className="flex items-center gap-1 text-sm">
+              <input type="checkbox" checked={withMel} disabled={!melCount} onChange={(e) => setWithMel(e.target.checked)} />
+              내 멜로디 함께
+            </label>
             {playing === -1 && active !== null ? <span className="faint text-sm">{fullPartAt(fullParts, active)} 재생 중</span> : null}
           </div>
+          <Note>
+            이 사이트는 원곡 노래 멜로디를 싣지 않습니다. 원곡 멜로디는 저작권으로 보호되는 곡의 핵심이기 때문입니다. 대신 파트마다 멜로디 찍기를 눌러 직접 음을 넣고 반주와 함께 들을 수 있습니다. 찍은 음은 이 브라우저에만 저장되며 사이트나 다른 사람에게 보내지지 않습니다. 지금 찍은 음은 {melCount}개입니다.
+          </Note>
           <div className="mt-3 space-y-2">
             {(() => {
               let n = 0;
@@ -598,9 +636,10 @@ function SongDetail({ song }: { song: Song }) {
                 <div key={pi} className="flex flex-wrap items-baseline gap-x-2 gap-y-1 border-t border-[var(--border)] pt-2">
                   <span className="w-20 shrink-0 text-sm font-medium">
                     {part.name}
+                    {cues[pi] ? <span className="faint block text-xs font-normal">{cues[pi]}</span> : null}
                     {part.key !== fullParts[0].key || (full.parts[pi].key && full.parts[pi].key !== song.key) ? <span className="faint block text-xs">조 {fmt(part.key)}</span> : null}
                   </span>
-                  <div className="flex-1">
+                  <div className="min-w-0 flex-1 basis-64">
                     <Measures
                       slots={slots}
                       bpb={bpb}
@@ -612,6 +651,32 @@ function SongDetail({ song }: { song: Song }) {
                       onHear={hear}
                       compact
                     />
+                    <div className="mt-1 flex flex-wrap items-center gap-2 text-sm">
+                      <button type="button" className="btn btn-sm" onClick={() => setEditPart(editPart === pi ? null : pi)} aria-expanded={editPart === pi}>
+                        {editPart === pi ? '찍기 닫기' : '멜로디 찍기'}
+                      </button>
+                      {myMel[pi]?.length ? <span className="faint text-xs">음 {myMel[pi].length}개</span> : null}
+                    </div>
+                    {editPart === pi ? (
+                      <div className="mt-2 rounded border border-[var(--border)] p-2">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <button type="button" className="btn btn-sm btn-primary" onClick={() => playPartMel(pi)}>
+                            파트 듣기
+                          </button>
+                          <button type="button" className="btn btn-sm" onClick={stop} disabled={!player.playing}>
+                            정지
+                          </button>
+                          <button type="button" className="btn btn-sm" onClick={() => copyPrev(pi)} disabled={!fullParts.slice(0, pi).some((p, j) => p.name === part.name && myMel[j]?.length)}>
+                            앞 파트 복사
+                          </button>
+                          <button type="button" className="btn btn-sm" onClick={() => setPartMel(pi, [])} disabled={!myMel[pi]?.length}>
+                            지우기
+                          </button>
+                        </div>
+                        <p className="faint mt-1 text-xs">빈 칸을 누르면 음이 들어가고, 음을 누르면 지워집니다. 굵은 세로줄이 마디의 시작입니다. 앞 파트 복사는 앞에 나온 같은 이름 파트의 멜로디를 그대로 가져옵니다.</p>
+                        <MyMelodyRoll songKey={target} mode={song.mode} steps={partSteps()[pi]} barSteps={bpb * sub} beatSteps={sub} notes={myMel[pi] ?? []} activeStep={null} onChange={(n) => setPartMel(pi, n)} />
+                      </div>
+                    ) : null}
                   </div>
                 </div>
                 );

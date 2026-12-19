@@ -79,6 +79,8 @@ export function chordBeats(meter: Meter = '4/4', unit: 'bar' | 'half' = 'bar'): 
 export type Meter = '4/4' | '6/8';
 
 /** 박자마다 한 마디의 박 수와 한 박을 몇 칸으로 쪼개는지. 6/8은 점4분음표 두 박이고 한 박을 8분음표 세 칸으로 나눈다 */
+export const meterSub = (meter: Meter = '4/4'): number => METER[meter].sub;
+
 const METER = {
   '4/4': { beatsPerBar: 4, sub: 2, pattern: new Map<number, 'D' | 'U'>([[0, 'D'], [2, 'D'], [3, 'U'], [5, 'U'], [6, 'D'], [7, 'U']]), cycle: 8 },
   '6/8': { beatsPerBar: 2, sub: 3, pattern: new Map<number, 'D' | 'U'>([[0, 'D'], [1, 'D'], [2, 'U'], [3, 'D'], [4, 'D'], [5, 'U']]), cycle: 6 },
