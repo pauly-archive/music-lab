@@ -13,7 +13,7 @@ import { fmtSymbol } from '@/engine/theory/chords/build';
 import { parseChordSymbol } from '@/engine/theory/chords/parse';
 import { fmt } from '@/engine/theory/notes';
 import { analyzeChordInKey, nashvilleOf, voiceLead } from '@/engine/theory/progression';
-import { accompEvents, ringOut, beatsLabel, capoOptions, capoShape, chordBeats, drumFeelFor, flattenBars, plainLabel, songQuestion, toMeasures, transposeBars, transposeKey, type Accomp, type ChordSlot } from '@/engine/theory/song';
+import { accompEvents, ringOut, strumNotes, beatsLabel, capoOptions, capoShape, chordBeats, drumFeelFor, flattenBars, plainLabel, songQuestion, toMeasures, transposeBars, transposeKey, type Accomp, type ChordSlot } from '@/engine/theory/song';
 import { ARTISTS, SONG_MAP } from '@/content/songs';
 import { FULL_SONGS } from '@/content/songs/full';
 import { FULL_BEATS } from '@/content/songs/beats';
@@ -231,11 +231,14 @@ function fullPartAt(parts: { name: string; bars: string[][] }[], idx: number): s
 const DRUM_NOTE =
   '드럼은 이 곡의 실제 드럼을 옮긴 것이 아니라 BPM과 박자에 맞춘 기본 8비트 패턴입니다. 후렴에서는 첫 박에 크래시를 치고 킥을 하나 더 넣으며, 4마디 이상인 구간은 마지막 박을 탐으로 채웁니다. 소리는 LinnDrum 드럼 머신의 퍼블릭 도메인 샘플입니다.';
 const ACCOMP_NOTE: Record<Accomp, string> = {
-  guitar: '통기타는 한 박을 둘로 나누어 다운, 다운 업, 업 다운 업 순서로 줄을 긁습니다.',
+  guitar: '통기타는 한 박을 둘로 나누어 다운, 다운 업, 업 다운 업 순서로 줄을 긁습니다. 음은 피아노 화음이 아니라 기타 줄 위에서 실제로 잡는 코드 모양에서 나오므로, 같은 코드라도 피아노와 음이 다르게 퍼집니다.',
   piano: '피아노는 왼손으로 코드의 가장 낮은 음을 길게 누르고, 오른손으로 화음을 한 박에 한 번씩 칩니다.',
   drums: DRUM_NOTE,
   band: `통기타, 피아노, 드럼을 함께 냅니다. 피아노는 기타와 겹치지 않도록 작게 냅니다. ${DRUM_NOTE}`,
 };
+
+/** 출처 채보가 카포를 끼운 프렛. 곡 데이터의 카포 설명에서 읽는다 */
+const chartCapo = (song: Song) => Number(song.capo?.match(/(\d+)프렛/)?.[1] ?? 0);
 
 function SongDetail({ song }: { song: Song }) {
   const player = usePlayer();
@@ -244,7 +247,7 @@ function SongDetail({ song }: { song: Song }) {
   const [bpm, setBpm] = useState(song.bpm ?? 80);
   const [view, setView] = useState<View>('plain');
   const [accomp, setAccomp] = useState<Accomp>('guitar');
-  const [capo, setCapo] = useState(0);
+  const [capo, setCapo] = useState(chartCapo(song));
   const [click, setClick] = useState(false);
   const [unit, setUnit] = useState<'bar' | 'half'>('bar');
   const per = chordBeats(song.meter, unit);
@@ -260,7 +263,7 @@ function SongDetail({ song }: { song: Song }) {
 
   const playSection = (i: number, loop: boolean) => {
     const sec = sections[i];
-    const { events, length } = accompEvents(accomp, flattenBars(sec.bars, per, sec.beats), sec.key, song.mode, bpm, click, song.meter, drumFeelFor(sec.name));
+    const { events, length } = accompEvents(accomp, flattenBars(sec.bars, per, sec.beats), sec.key, song.mode, bpm, click, song.meter, drumFeelFor(sec.name), capo);
     setPlaying(i);
     if (loop) void player.loop(events, length);
     else void player.run(ringOut(events));
@@ -279,7 +282,7 @@ function SongDetail({ song }: { song: Song }) {
     let count = 0;
     for (const part of fullParts) {
       const slots = flattenBars(part.bars, per, part.beats);
-      const { events, length } = accompEvents(accomp, slots, part.key, song.mode, bpm, click, song.meter, drumFeelFor(part.name));
+      const { events, length } = accompEvents(accomp, slots, part.key, song.mode, bpm, click, song.meter, drumFeelFor(part.name), capo);
       for (const e of events) all.push({ ...e, time: e.time + offset, index: e.index === undefined ? undefined : e.index + count });
       offset += length;
       count += slots.length;
@@ -295,7 +298,9 @@ function SongDetail({ song }: { song: Song }) {
   const capoList = capoOptions(allBars).filter((c) => c.capo > 0).slice(0, 3);
   const hear = (symbol: string, key: string) => {
     const a = analyzeChordInKey(symbol, key, song.mode);
-    if (a) void playNotes(voiceLead(a.chord, null), 1.2, accomp === 'piano' ? 'piano' : 'guitar-acoustic');
+    if (!a) return;
+    if (accomp === 'piano') void playNotes(voiceLead(a.chord, null), 1.2, 'piano');
+    else void playNotes(strumNotes(symbol, capo, () => voiceLead(a.chord, null)), 1.2, 'guitar-acoustic');
   };
   const labLink = (bars: string[][], key: string, lengths?: number[]) => {
     const slots = flattenBars(bars, per, lengths);
@@ -468,7 +473,7 @@ function SongDetail({ song }: { song: Song }) {
             </label>
           </div>
           <p className="mt-2">
-            카포는 기타 넥에 끼워 모든 줄의 음을 똑같이 올리는 도구입니다. 카포를 끼우면 같은 소리를 더 쉬운 코드 모양으로 칠 수 있습니다.
+            카포는 기타 넥에 끼워 모든 줄의 음을 똑같이 올리는 도구입니다. 카포를 끼우면 같은 소리를 더 쉬운 코드 모양으로 칠 수 있습니다. 통기타 반주는 고른 카포 위치의 코드 모양으로 울리며, 처음에는 출처 채보의 카포 위치로 맞춰 둡니다.
             {capoList.length ? <> 이 곡은 {capoList.map((c) => `${c.capo}프렛`).join(', ')}에 끼우면 쉬운 모양이 많아집니다.</> : null}
           </p>
         </More>

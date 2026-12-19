@@ -8,6 +8,7 @@ import type { ScheduledEvent } from '../audio/engine';
 import { Interval, Note } from 'tonal';
 import { analyzeChordInKey, bassMidi, transposeSymbol, voiceLead, type KeyMode } from './progression';
 import { midiOf, pcOf } from './notes';
+import { guitarVoicing } from './guitarVoicing';
 
 export interface ChordSlot {
   symbol: string;
@@ -269,13 +270,18 @@ export function capoOptions(bars: string[][], maxCapo = 7): { capo: number; open
   return out.sort((x, y) => y.open - x.open || x.capo - y.capo);
 }
 
+/** 기타 코드 모양의 음. 모양을 찾지 못하면 fallback 의 밀집 화음을 쓴다 */
+export function strumNotes(symbol: string, capo: number, fallback: () => number[]): number[] {
+  return guitarVoicing(capoShape(symbol, capo), capo) ?? fallback();
+}
+
 /**
- * 통기타 스트로크 반주. 4/4는 4박을 8분음표 8칸으로 나누어 "다운, 다운 업, 업 다운 업" 패턴으로 친다.
+ * 통기타 스트로크 반주. 음은 피아노 화음이 아니라 기타 줄 위에서 실제로 잡는 코드 모양(guitarVoicing.ts)에서 가져온다. 4/4는 4박을 8분음표 8칸으로 나누어 "다운, 다운 업, 업 다운 업" 패턴으로 친다.
  * 6/8은 점4분음표 한 박을 8분음표 세 칸으로 나누어 "다운 다운 업"을 박마다 친다.
  * 패턴은 코드가 바뀌어도 마디 단위로 이어지므로 빠르기가 흔들리지 않는다. 코드가 바뀌는 칸은 항상 다운으로 친다.
  * 다운은 낮은 줄부터, 업은 높은 줄부터 소리가 나도록 음 순서를 바꾼다.
  */
-export function strumEvents(slots: ChordSlot[], key: string, mode: KeyMode, bpm: number, click = false, meter: Meter = '4/4'): { events: ScheduledEvent[]; length: number } {
+export function strumEvents(slots: ChordSlot[], key: string, mode: KeyMode, bpm: number, click = false, meter: Meter = '4/4', capo = 0): { events: ScheduledEvent[]; length: number } {
   const beat = 60 / bpm;
   const { sub, pattern: PATTERN, cycle } = METER[meter];
   const eighth = beat / sub;
@@ -290,10 +296,12 @@ export function strumEvents(slots: ChordSlot[], key: string, mode: KeyMode, bpm:
       cell += cells;
       return;
     }
-    const upper = voiceLead(a.chord, prev, { floor: 52, maxNotes: 4 });
-    prev = upper;
-    const low = bassMidi(a.chord, a.bass);
-    const notes = [low, ...upper.filter((m) => m > low)];
+    const notes = strumNotes(slot.symbol, capo, () => {
+      const upper = voiceLead(a.chord, prev, { floor: 52, maxNotes: 4 });
+      prev = upper;
+      const low = bassMidi(a.chord, a.bass);
+      return [low, ...upper.filter((m) => m > low)];
+    });
     const hits: [number, 'D' | 'U'][] = [];
     for (let c = cell; c < cell + cells; c++) {
       const dir = c === cell ? 'D' : PATTERN.get(c % cycle);
@@ -410,13 +418,14 @@ export function accompEvents(
   click = false,
   meter: Meter = '4/4',
   feel: DrumFeel = 'light',
+  capo = 0,
 ): { events: ScheduledEvent[]; length: number } {
-  if (kind === 'guitar') return strumEvents(slots, key, mode, bpm, click, meter);
+  if (kind === 'guitar') return strumEvents(slots, key, mode, bpm, click, meter, capo);
   if (kind === 'piano') return songEvents(slots, key, mode, bpm, click, meter);
   const drums = drumEvents(slots, bpm, meter, feel);
   const clicks = click ? clickEvents(drums.length, 60 / bpm, meter) : [];
   if (kind === 'drums') return { events: [...drums.events, ...clicks], length: drums.length };
-  const guitar = strumEvents(slots, key, mode, bpm, false, meter);
+  const guitar = strumEvents(slots, key, mode, bpm, false, meter, capo);
   const piano = songEvents(slots, key, mode, bpm, false, meter).events.filter((e) => e.midis.length).map((e) => ({ ...e, index: undefined, velocity: (e.velocity ?? 0.6) * 0.6 }));
   const kit = drums.events.filter((e) => e.index === undefined).map((e) => ({ ...e, velocity: (e.velocity ?? 0.8) * 0.85 }));
   return { events: [...guitar.events, ...piano, ...kit, ...clicks], length: guitar.length };
