@@ -5,7 +5,7 @@ import {
   type BandRecording,
 } from '@/content/songs/bandRecordings';
 import { recordingTimeLabel } from './RecordingPlayer';
-import { BandStemMixer } from './BandStemMixer';
+import { BandNotePlayer } from './BandNotePlayer';
 
 export function BandSongList() {
   return (
@@ -27,7 +27,7 @@ export function BandSongList() {
           </tbody>
         </table>
       </div>
-      <Note>드럼, 기타, 베이스, 건반, 보컬을 각각 듣거나 원하는 파트를 함께 재생합니다. 밴드가 공개한 악기별 녹음 자료를 사용합니다.</Note>
+      <Note>드럼, 기타, 베이스, 건반과 선율의 음표를 따로 연주하거나 합칩니다. 공개 연주 자료에서 자동 채보한 학습용 편곡입니다.</Note>
     </Section>
   );
 }
@@ -38,7 +38,7 @@ export function BandSongDetail({ song }: { song: BandRecording }) {
       <p className="mb-3 text-sm"><TextLink to="/library/songs">곡 목록으로</TextLink></p>
       <PageHeader title={song.title} desc={BAND_ARTIST} />
       <Section title="전체 듣기">
-        <BandStemMixer key={song.id} song={song} />
+        <BandNotePlayer key={song.id} song={song} />
       </Section>
       <Section title="곡 정보">
         <KV rows={[
@@ -46,7 +46,7 @@ export function BandSongDetail({ song }: { song: BandRecording }) {
           ['장르', song.genre],
           ['앨범', `${song.album} (${song.albumYear}년)`],
           ['템포', `${song.bpm} BPM`],
-          ['음원', '밴드 공식 악기별 녹음 6파트'],
+          ['연주 방식', '자동 채보한 6파트 음표, 악기 샘플 및 합성음'],
           ['라이선스', <TextLink key="license" to={BAND_LICENSE_URL}>{BAND_LICENSE}</TextLink>],
         ]} />
       </Section>
@@ -54,10 +54,10 @@ export function BandSongDetail({ song }: { song: BandRecording }) {
         {song.points.map((point) => (
           <More key={point.title} summary={point.title}><p>{point.body}</p></More>
         ))}
-        <p className="mt-3 text-sm"><TextLink to={BAND_REMIX_SOURCE}>공개된 악기별 녹음 자료 확인</TextLink></p>
+        <p className="mt-3 text-sm"><TextLink to={BAND_REMIX_SOURCE}>자동 채보에 사용한 공개 연주 자료 확인</TextLink></p>
       </Section>
       <More summary="출처와 저작권">
-        <p>원곡 녹음의 저작권은 {BAND_ARTIST}에 있습니다. CC BY-SA 4.0으로 공개된 blocSonic 리믹스 키트의 WAV 녹음을 모노 MP3로 변환했습니다. 연주 내용과 시간축은 바꾸지 않았으며, 선택한 파트는 브라우저에서 합칩니다. 발매 음원의 마스터링과 다르게 들릴 수 있습니다. 변환된 녹음에도 CC BY-SA 4.0을 적용합니다.</p>
+        <p>원곡의 저작권은 {BAND_ARTIST}에 있습니다. CC BY-SA 4.0으로 공개된 blocSonic 리믹스 키트에서 음높이, 음 길이, 강약과 드럼 타격을 자동으로 추정했습니다. 16분음표 단위로 단순화했으며 공식 악보가 아닙니다. 브라우저에서 각각의 음을 연주하며, 원곡 녹음을 전곡 재생하지 않습니다. 채보 데이터에도 CC BY-SA 4.0을 적용합니다.</p>
         <ul className="mt-2 list-disc pl-5">
           <li><TextLink to={song.recordingSource}>공식 발매 음원 참고</TextLink></li>
           <li><TextLink to={song.kitUrl}>악기별 녹음 원본 및 제작자 템포 자료</TextLink></li>

@@ -41,12 +41,12 @@
 - [푸가 녹음](https://commons.wikimedia.org/wiki/File:Kimiko_Ishizaka_-_Bach_-_Well-Tempered_Clavier,_Book_1_-_02_Fugue_No._1_in_C_major,_BWV_846.ogg)
 - [전체 악보](https://commons.wikimedia.org/wiki/File:Bach-_Well-Tempered_Clavier,_Book_1_-_01_Prelude_No._1_in_C_major,_BWV_846.pdf)
 
-밴드 원곡 듣기의 If I was alone 및 Friction called quest 녹음은 Lorenzo's Music이 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)으로 공개한 공식 발매 자료입니다. 합주 화면은 밴드와 blocSonic이 같은 라이선스로 공개한 리믹스 키트의 독립 WAV 녹음을 32kHz 모노 MP3로 변환하고 같은 시간축에서 선택한 파트를 섞습니다. 연주 음표와 시간축은 바꾸지 않았으며 압축과 모노 변환, 브라우저 합주 단계에서 발매 음원과 다르게 들릴 수 있습니다. 변환된 녹음도 CC BY-SA 4.0을 따릅니다. 소스 코드의 MIT 라이선스가 음악 녹음에 적용되는 것은 아닙니다.
+밴드 합주로 배우기의 If I was alone 및 Friction called quest는 Lorenzo's Music이 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)으로 공개한 공식 발매 자료입니다. 공식 리믹스 키트의 독립 WAV 트랙에서 음높이, 음 길이, 강약과 드럼 타격을 자동으로 추정하고 16분음표 단위로 단순화했습니다. 공식 악보가 아니며 원곡과 다르게 들릴 수 있습니다. 자동 채보 데이터 src/content/songs/bandNotes.ts도 CC BY-SA 4.0을 따릅니다. 소스 코드의 MIT 라이선스가 이 음악 데이터에 적용되는 것은 아닙니다. 재생에는 기존 FluidR3_GM, 피아노와 드럼 샘플 및 대체 합성음을 사용합니다.
 
 - [공식 리믹스 키트와 악기별 녹음](https://lorenzosmusic.blocsonic.com/)
 - [Friction called quest 제작 자료](https://www.lorenzosmusic.com/2024/06/friction-called-quest-by-lorenzos-music.html)
 
-빌드 스크립트는 원본 ZIP 파일의 SHA-256을 확인하고 파트별 MP3와 라이선스 안내를 생성합니다.
+자동 채보 스크립트는 원본 ZIP 파일의 SHA-256을 확인하고 음표 데이터를 생성합니다. 기존 녹음 변환 스크립트는 수동 비교용으로 남겨 두었으며 배포 빌드에서 실행하지 않습니다.
 
 - [If I was alone EP](https://faircamp.lorenzosmusic.com/if-i-was-alone-ep/)
 - [Friction](https://faircamp.lorenzosmusic.com/friction/index.html)

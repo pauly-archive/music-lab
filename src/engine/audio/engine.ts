@@ -28,6 +28,8 @@ export type Instrument =
   | 'guitar-acoustic'
   | 'bass'
   | 'lead'
+  | 'marimba'
+  | 'sax'
   | 'click'
   | 'click-accent'
   | 'kick'
@@ -285,6 +287,8 @@ class AudioEngine {
       else if (i === 'guitar-acoustic') names.add(GUITAR_TONE_SAMPLE.acoustic);
       else if (i === 'bass') names.add(BASS_TONE_SAMPLE[this.bassTone]);
       else if (i === 'lead') names.add(LEAD_SAMPLE);
+      else if (i === 'marimba') names.add('marimba');
+      else if (i === 'sax') names.add('baritone_sax');
       else if (DRUM_SAMPLE[i]) this.loadDrums();
     }
     const drums = this.drumState === 'loading';
@@ -336,6 +340,8 @@ class AudioEngine {
     else if (instrument === 'guitar-acoustic') name = GUITAR_TONE_SAMPLE.acoustic;
     else if (instrument === 'bass') name = BASS_TONE_SAMPLE[this.bassTone];
     else if (instrument === 'lead') name = LEAD_SAMPLE;
+    else if (instrument === 'marimba') name = 'marimba';
+    else if (instrument === 'sax') name = 'baritone_sax';
     if (!name) return null;
     const e = this.sampled.get(name);
     if (!e) {
@@ -500,7 +506,7 @@ class AudioEngine {
     }
 
     // 플루트 샘플을 받지 못하면 합성음으로 재생한다.
-    if (instrument === 'piano' || instrument === 'lead') {
+    if (instrument === 'piano' || instrument === 'lead' || instrument === 'marimba' || instrument === 'sax') {
       const n = midis.length;
       const level = (0.32 * velocity) / Math.sqrt(Math.max(1, n));
       for (const m of midis) {
@@ -888,7 +894,7 @@ class AudioEngine {
               for (const m of ev.midis)
                 own.push(this.createVoice([m], t, inst, (ev.velocity ?? 0.8) / Math.sqrt(ev.midis.length) * 1.2, ev.duration));
             } else own.push(this.createVoice(ev.midis, t, inst, ev.velocity ?? 0.8, ev.duration));
-          } else own.push(this.createVoice([], t, inst, ev.velocity ?? 0.8, ev.duration));
+          } else if (ev.instrument) own.push(this.createVoice([], t, inst, ev.velocity ?? 0.8, ev.duration));
           if (onEvent) this.later(() => !stopped && onEvent(ev), (t - ctx.currentTime) * 1000);
         }
         idx += 1;
