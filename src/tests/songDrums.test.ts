@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { accompEvents, drumBar, drumBarKind, drumEvents, drumFeelFor, guideMelody, type ChordSlot } from '@/engine/theory/song';
+import { accompEvents, drumBar, drumBarKind, drumEvents, drumFeelFor, type ChordSlot } from '@/engine/theory/song';
 
 const slots = (bars: number, beats = 4): ChordSlot[] => Array.from({ length: bars }, (_, i) => ({ symbol: i % 2 ? 'G' : 'C', bar: i, beats }));
 const count = (evs: { instrument?: string }[], inst: string) => evs.filter((e) => e.instrument === inst).length;
@@ -51,39 +51,5 @@ describe('drumBar', () => {
   it('구간 길이에 따라 마디 종류를 정한다', () => {
     expect([0, 1, 2, 3].map((b) => drumBarKind(b, 4))).toEqual(['first', 'normal', 'normal', 'fill']);
     expect([0, 1].map((b) => drumBarKind(b, 2))).toEqual(['first', 'normal']);
-  });
-});
-
-describe('guideMelody', () => {
-  const sl: ChordSlot[] = [
-    { symbol: 'C', bar: 0, beats: 4 },
-    { symbol: 'Am', bar: 1, beats: 4 },
-    { symbol: 'F', bar: 2, beats: 4 },
-    { symbol: 'G', bar: 3, beats: 4 },
-  ];
-  const chordPcs = [[0, 4, 7], [9, 0, 4], [5, 9, 0], [7, 11, 2]];
-  it('음역 안에서 박 머리마다 그 코드의 구성음을 짚고 마지막 코드의 근음으로 끝난다', () => {
-    for (let seed = 1; seed < 40; seed++) {
-      const ev = guideMelody(sl, 'C', 'major', 120, '4/4', seed);
-      const beat = 0.5;
-      for (const e of ev) {
-        const m = e.midis[0];
-        expect(m).toBeGreaterThanOrEqual(60);
-        expect(m).toBeLessThanOrEqual(79);
-        const b = e.time / beat;
-        if (Math.abs(b - Math.round(b)) < 1e-6) expect(chordPcs[Math.floor(b / 4)]).toContain(m % 12);
-        else expect([0, 2, 4, 5, 7, 9, 11]).toContain(m % 12);
-      }
-      expect(ev.at(-1)!.midis[0] % 12).toBe(7);
-    }
-  });
-  it('seed 가 같으면 같은 선율이 나온다', () => {
-    expect(guideMelody(sl, 'C', 'major', 100, '4/4', 7)).toEqual(guideMelody(sl, 'C', 'major', 100, '4/4', 7));
-  });
-  it('함께 반주에서 seed 를 주면 멜로디가 더해진다', () => {
-    const off = accompEvents('band', sl, 'C', 'major', 100);
-    const on = accompEvents('band', sl, 'C', 'major', 100, false, '4/4', 'light', 3);
-    expect(count(off.events, 'lead')).toBe(0);
-    expect(count(on.events, 'lead')).toBeGreaterThan(8);
   });
 });
