@@ -320,6 +320,12 @@ function SongDetail({ song }: { song: Song }) {
     setPlaying(null);
     void player.run(ringOut([...events.map((e) => ({ ...e, index: undefined })), ...myMelodyEvents(myMel, partSteps(), 60 / bpm / sub, target, pi)]));
   };
+  /** 위쪽 버튼에서 전곡 모드로 내려가 첫 파트의 입력 격자를 연다 */
+  const goMelody = () => {
+    const empty = fullParts.findIndex((_, i) => !myMel[i]?.length);
+    setEditPart((e) => e ?? Math.max(0, empty));
+    requestAnimationFrame(() => document.getElementById('full-mode')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  };
   const setPartMel = (pi: number, notes: MyMelody[number]) => setMyMel((m) => ({ ...m, [pi]: notes }));
   /** 앞에 나온 같은 이름 파트의 멜로디를 복사한다 */
   const copyPrev = (pi: number) => {
@@ -366,6 +372,7 @@ function SongDetail({ song }: { song: Song }) {
         <li>아래 코드 진행에서 구간마다 재생을 눌러 반주를 들어 봅니다. 원곡을 함께 틀어 두면 비교하기 쉽습니다.</li>
         <li>코드 하나를 누르면 그 화음만 들립니다. 색이 다른 코드가 이 곡의 특별한 순간입니다.</li>
         <li>화성 포인트에서 그 순간이 왜 그렇게 들리는지 읽고, 마지막 화성 테스트로 확인합니다.</li>
+        {full ? <li>멜로디 찍기를 누르면 맨 아래 전곡 모드로 가서 원곡을 들으며 파트마다 멜로디를 직접 넣을 수 있습니다.</li> : null}
       </ol>
 
       <Section title="곡 정보">
@@ -448,6 +455,11 @@ function SongDetail({ song }: { song: Song }) {
           <button type="button" className="btn" onClick={stop} disabled={!player.playing}>
             정지
           </button>
+          {full ? (
+            <button type="button" className="btn" onClick={goMelody}>
+              멜로디 찍기
+            </button>
+          ) : null}
           {player.loading ? <span className="faint text-sm">악기 소리 불러오는 중</span> : null}
           {playing === -1 && active !== null ? <span className="faint text-sm">전곡 {fullPartAt(fullParts, active)} 재생 중</span> : null}
         </div>
@@ -616,7 +628,7 @@ function SongDetail({ song }: { song: Song }) {
       </Section>
 
       {full ? (
-        <Section title="전곡 모드 (참고용)">
+        <Section id="full-mode" title="전곡 모드와 멜로디 찍기">
           <p className="muted text-sm">
             채보에 적힌 순서대로 곡 전체의 코드를 처음부터 끝까지 이어서 재생합니다. 가사는 파트 첫머리 세 글자만 적었고 중간 가사는 싣지 않았습니다. {full.votes ? `투표 ${full.votes}개를 받은` : '아직 투표가 없는'} Ultimate Guitar 사용자 채보를 옮긴 것이라 실제 음원의 구성이나 반복 횟수와 다를 수 있습니다. {hasBeats ? '코드 길이는 ChordU 자동 분석으로 맞췄습니다.' : '코드 길이 자료가 없어 코드 하나를 한 마디로 재생합니다.'} 위에서 고른 반주 악기, 빠르기, 조, 메트로놈 설정을 그대로 씁니다. 위쪽 재생 버튼 옆의 전곡 재생도 같은 기능입니다.
           </p>
