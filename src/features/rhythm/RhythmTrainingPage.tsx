@@ -18,6 +18,7 @@ import {
   type TimeSig,
 } from '@/engine/theory/rhythm';
 import { usePlayer } from '@/hooks/useAudio';
+import { useKeys } from '@/hooks/useKeys';
 import { useProgress } from '@/store/progress';
 
 type Mode = 'dictation' | 'tap' | 'meter' | 'swing';
@@ -79,6 +80,19 @@ function sigFor(sigs: TimeSig[], seed: number): TimeSig {
   return sigs[seed % sigs.length];
 }
 
+/** PC에서만 보이는 키 안내 */
+function KeyHint({ items }: { items: [string, string][] }) {
+  return (
+    <p className="faint mt-2 hidden text-sm sm:block">
+      {items.map(([k, what]) => (
+        <span key={k} className="mr-3 inline-block">
+          <kbd className="kbd">{k}</kbd> {what}
+        </span>
+      ))}
+    </p>
+  );
+}
+
 function Score({ score }: { score: { correct: number; total: number } }) {
   return score.total ? <span className="faint text-sm">맞힌 수는 {score.total}문제 중 {score.correct}문제입니다.</span> : null;
 }
@@ -109,6 +123,13 @@ function Dictation({ level, sigs, bpm }: { level: number; sigs: TimeSig[]; bpm: 
     setPicked(null);
     setSeed(newSeed());
   };
+  useKeys({
+    ' ': () => (player.playing ? player.stop() : play(choices[answer])),
+    Escape: () => player.stop(),
+    Enter: next,
+    n: next,
+    ...Object.fromEntries(choices.map((_, i) => [String(i + 1), () => pick(i)])),
+  });
 
   return (
     <Section title={`${sig}박자 리듬 받아쓰기`}>
@@ -125,7 +146,8 @@ function Dictation({ level, sigs, bpm }: { level: number; sigs: TimeSig[]; bpm: 
         </button>
         <Score score={score} />
       </div>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <KeyHint items={[['스페이스', '재생과 정지'], ['1 ~ 4', '보기 고르기'], ['Enter', '다음 문제']]} />
+      <div className="mt-3 grid gap-3 sm:grid-cols-2">
         {choices.map((bar, i) => {
           const state = picked === null ? '' : i === answer ? 'border-[var(--ok)]' : i === picked ? 'border-[var(--bad)]' : '';
           return (
@@ -207,28 +229,41 @@ function TapAlong({ level, sigs, bpm }: { level: number; sigs: TimeSig[]; bpm: n
     );
   };
 
+  const running = phase === 'count' || phase === 'play';
+  const [hit, setHit] = useState(false);
   const tap = () => {
-    if (phase !== 'play' && phase !== 'count') return;
+    if (!running || demo) return;
     taps.current.push(audio.now);
     audio.play([], { instrument: 'hat', duration: 0.05, velocity: 0.5 });
+    setHit(true);
+    timers.current.push(setTimeout(() => setHit(false), 90));
   };
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.code !== 'Space' || e.repeat) return;
-      if (phase === 'play' || phase === 'count') {
-        e.preventDefault();
-        taps.current.push(audio.now);
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [phase]);
+  const stop = () => {
+    clear();
+    setPhase('idle');
+  };
+  const next = () => {
+    clear();
+    setPhase('idle');
+    setResult(null);
+    setSeed(newSeed());
+  };
+  // 치는 동안에는 스페이스, J, F 어느 것을 눌러도 두드림으로 센다
+  const keyTap = () => (running ? tap() : void start(false));
+  useKeys({
+    ' ': keyTap,
+    j: () => running && tap(),
+    f: () => running && tap(),
+    Escape: stop,
+    Enter: () => !running && next(),
+    n: () => !running && next(),
+    d: () => !running && void start(true),
+  });
 
   return (
     <Section title={`${sig}박자 따라 치기`}>
       <p className="muted text-sm">
-        시작을 누르면 한 마디 동안 박을 센 뒤 같은 리듬을 두 번 칩니다. 악보를 보며 음이 시작하는 자리마다 아래 큰 버튼을 누르거나 스페이스 키를 누르세요. 쉼표에서는 치지 않습니다. 먼저 들어 보려면 시범 듣기를 누르세요.
+        시작을 누르면 한 마디 동안 박을 센 뒤 같은 리듬을 두 번 칩니다. 악보를 보며 음이 시작하는 자리마다 아래 큰 버튼을 누르세요. PC에서는 스페이스, F, J 키로 칠 수 있습니다. 쉼표에서는 치지 않습니다. 먼저 들어 보려면 시범 듣기를 누르세요.
       </p>
       <div className="my-3">
         <RhythmStaff bar={bar} sig={sig} />
@@ -240,27 +275,10 @@ function TapAlong({ level, sigs, bpm }: { level: number; sigs: TimeSig[]; bpm: n
         <button type="button" className="btn" onClick={() => void start(true)} disabled={phase === 'count' || phase === 'play'}>
           시범 듣기
         </button>
-        <button
-          type="button"
-          className="btn"
-          onClick={() => {
-            clear();
-            setPhase('idle');
-          }}
-          disabled={phase === 'idle' || phase === 'done'}
-        >
+        <button type="button" className="btn" onClick={stop} disabled={!running}>
           정지
         </button>
-        <button
-          type="button"
-          className="btn"
-          onClick={() => {
-            clear();
-            setPhase('idle');
-            setResult(null);
-            setSeed(newSeed());
-          }}
-        >
+        <button type="button" className="btn" onClick={next}>
           다음 리듬
         </button>
         <span className="faint text-sm">{phase === 'count' ? '박을 세는 중입니다' : phase === 'play' ? (demo ? '시범 연주 중입니다' : '지금 치세요') : ''}</span>
@@ -268,10 +286,15 @@ function TapAlong({ level, sigs, bpm }: { level: number; sigs: TimeSig[]; bpm: n
       <button
         type="button"
         onPointerDown={tap}
-        className={cn('mt-4 h-24 w-full rounded-lg border-2 text-lg font-medium select-none', phase === 'play' && !demo ? 'border-[var(--accent)]' : 'border-[var(--border)]')}
+        className={cn(
+          'mt-4 h-24 w-full rounded-lg border-2 text-lg font-medium select-none',
+          phase === 'play' && !demo ? 'border-[var(--accent)]' : 'border-[var(--border)]',
+          hit && 'bg-[var(--accent-soft)]',
+        )}
       >
         두드리기
       </button>
+      <KeyHint items={[['스페이스', '시작, 치는 중에는 두드리기'], ['F, J', '두드리기'], ['D', '시범 듣기'], ['Esc', '정지'], ['Enter', '다음 리듬']]} />
       {result ? (
         <div className="mt-3 text-sm">
           <p>
@@ -310,6 +333,18 @@ function MeterQuiz() {
     setScore((x) => ({ correct: x.correct + (ok ? 1 : 0), total: x.total + 1 }));
     record('rhythm-meter', ok);
   };
+  const next = () => {
+    player.stop();
+    setPicked(null);
+    setSeed(newSeed());
+  };
+  useKeys({
+    ' ': () => (player.playing ? player.stop() : play(answer)),
+    Escape: () => player.stop(),
+    Enter: next,
+    n: next,
+    ...Object.fromEntries(METER_OPTIONS.map((s, i) => [String(i + 1), () => pick(s)])),
+  });
   return (
     <Section title="박자표 맞히기">
       <p className="muted text-sm">
@@ -322,19 +357,12 @@ function MeterQuiz() {
         <button type="button" className="btn" onClick={() => player.stop()} disabled={!player.playing}>
           정지
         </button>
-        <button
-          type="button"
-          className="btn"
-          onClick={() => {
-            player.stop();
-            setPicked(null);
-            setSeed(newSeed());
-          }}
-        >
+        <button type="button" className="btn" onClick={next}>
           다음 문제
         </button>
         <Score score={score} />
       </div>
+      <KeyHint items={[['스페이스', '재생과 정지'], ['1 ~ 4', '2/4, 3/4, 4/4, 6/8 순서로 고르기'], ['Enter', '다음 문제']]} />
       <Segmented
         label="박자표"
         value={picked ?? ('' as TimeSig)}
@@ -381,6 +409,19 @@ function SwingQuiz() {
     setScore((x) => ({ correct: x.correct + (ok ? 1 : 0), total: x.total + 1 }));
     record('rhythm-swing', ok);
   };
+  const next = () => {
+    player.stop();
+    setPicked(null);
+    setSeed(newSeed());
+  };
+  useKeys({
+    ' ': () => (player.playing ? player.stop() : play(swing)),
+    Escape: () => player.stop(),
+    Enter: next,
+    n: next,
+    '1': () => pick(false),
+    '2': () => pick(true),
+  });
   return (
     <Section title="스트레이트와 스윙 구별">
       <p className="muted text-sm">
@@ -402,19 +443,12 @@ function SwingQuiz() {
         <button type="button" className="btn" disabled={picked !== null} onClick={() => pick(true)}>
           스윙
         </button>
-        <button
-          type="button"
-          className="btn"
-          onClick={() => {
-            player.stop();
-            setPicked(null);
-            setSeed(newSeed());
-          }}
-        >
+        <button type="button" className="btn" onClick={next}>
           다음 문제
         </button>
         <Score score={score} />
       </div>
+      <KeyHint items={[['스페이스', '재생과 정지'], ['1', '스트레이트'], ['2', '스윙'], ['Enter', '다음 문제']]} />
       {picked !== null ? (
         <div className="mt-3 text-sm">
           <p>{picked === swing ? '맞았습니다.' : `틀렸습니다. 방금 연주는 ${swing ? '스윙' : '스트레이트'}입니다.`}</p>

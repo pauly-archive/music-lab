@@ -134,6 +134,10 @@ body {
     @apply text-base font-semibold;
   }
 
+  .kbd {
+    @apply inline-block rounded border border-b-2 border-[var(--border)] px-1.5 font-mono text-xs text-[var(--fg)];
+  }
+
   .h3 {
     @apply text-sm font-semibold;
   }
