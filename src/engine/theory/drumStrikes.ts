@@ -17,10 +17,13 @@ export interface Strike {
 }
 
 /** 루디먼트 손 순서의 step 번째 타. R은 오른손, L은 왼손, > 는 강세. rh, lh 로 손마다 칠 부품을 바꿀 수 있다 */
-export function stickingStrike(sticking: string, step: number | null, at: { rh: PartId; lh: PartId } = { rh: 'snare', lh: 'snare' }): Strike[] {
+export type HandMap = { rh: PartId; lh: PartId } | ((step: number) => { rh: PartId; lh: PartId });
+
+export function stickingStrike(sticking: string, step: number | null, map: HandMap = { rh: 'snare', lh: 'snare' }): Strike[] {
   if (step === null || step < 0) return [];
   const s = sticking.split(/\s+/).filter(Boolean)[step];
   if (!s) return [];
+  const at = typeof map === 'function' ? map(step) : map;
   const right = s.startsWith('R');
   return [{ id: right ? at.rh : at.lh, limb: right ? 'rh' : 'lh', accent: s.includes('>') }];
 }
@@ -78,8 +81,33 @@ export function strikeEvents(steps: Strike[][], bpm: number, perBeat: number): {
 }
 
 /** 루디먼트 전체를 칸별 타격으로 바꾼다 */
-export const stickingSteps = (sticking: string, at?: { rh: PartId; lh: PartId }): Strike[][] =>
+export const stickingSteps = (sticking: string, at?: HandMap): Strike[][] =>
   sticking
     .split(/\s+/)
     .filter(Boolean)
     .map((_, i) => stickingStrike(sticking, i, at));
+
+/**
+ * 같은 묶음을 reps 번 이어 치면서 빠르기를 bpm 에서 bpm * peak 까지 올렸다가 다시 bpm 으로 내린다.
+ * PAS 루디먼트 악보의 안내(open (slow) to close (fast) to open (slow))를 따른 연습이다.
+ */
+export function rampEvents(steps: Strike[][], bpm: number, perBeat: number, reps = 12, peak = 1.6): { events: ScheduledEvent[]; length: number } {
+  const events: ScheduledEvent[] = [];
+  let t = 0;
+  for (let r = 0; r < reps; r++) {
+    const f = reps > 1 ? Math.sin((Math.PI * r) / (reps - 1)) : 0;
+    const { events: one, length } = strikeEvents(steps, bpm * (1 + (peak - 1) * f), perBeat);
+    for (const e of one) events.push({ ...e, time: e.time + t });
+    t += length;
+  }
+  return { events, length: t };
+}
+
+/** 박마다 스네어, 하이 탐, 미드 탐, 플로어 탐으로 옮겨 가며 친다 */
+export const AROUND_KIT: PartId[] = ['snare', 'tom-high', 'tom-mid', 'tom-floor'];
+export const aroundKit =
+  (perBeat: number) =>
+  (step: number): { rh: PartId; lh: PartId } => {
+    const p = AROUND_KIT[Math.floor(step / perBeat) % AROUND_KIT.length];
+    return { rh: p, lh: p };
+  };

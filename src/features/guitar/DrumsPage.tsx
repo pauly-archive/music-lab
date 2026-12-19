@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { BpmInput } from '@/components/BpmInput';
 import { PageHeader, Section, Segmented, Tag, TagList, cn } from '@/components/ui';
 import { DRUM_GROOVES, DRUM_PARTS, KIT_EXERCISES, RUDIMENTS, RUDIMENT_VOICES, SOURCES, type DrumPart, type RudimentVoice } from '@/content/rhythm-section';
-import { parseStep, stickingSteps, strikeEvents } from '@/engine/theory/drumStrikes';
+import { aroundKit, parseStep, rampEvents, stickingSteps, strikeEvents, type HandMap } from '@/engine/theory/drumStrikes';
 import { DRUM_NUMBER, DrumKit, LIMB, LimbLegend, grooveStrikes, stickingStrike } from '@/components/drums/DrumKit';
 import type { DrumPattern } from '@/engine/theory/riff';
 import { drumEvents } from '@/engine/theory/rhythmSection';
@@ -220,13 +220,20 @@ function RudimentSection() {
   const [bpm, setBpm] = useState(80);
   const [voiceId, setVoiceId] = useState<RudimentVoice>('snare');
   const [playingId, setPlayingId] = useState<string | null>(null);
+  const [ramp, setRamp] = useState(false);
   const voice = RUDIMENT_VOICES.find((v) => v.id === voiceId) ?? RUDIMENT_VOICES[0];
   const cur = RUDIMENTS.find((r) => r.id === playingId);
-  const strikes = player.playing && cur ? stickingStrike(cur.sticking, player.step, voice) : [];
-  const start = (id: string, b = bpm, v = voice) => {
+  const handMap = (v: (typeof RUDIMENT_VOICES)[number], perBeat: number): HandMap => (v.id === 'around' ? aroundKit(perBeat) : v);
+  const strikes = player.playing && cur ? stickingStrike(cur.sticking, player.step, handMap(voice, cur.perBeat)) : [];
+  const start = (id: string, b = bpm, voiceNow = voice) => {
     const r = RUDIMENTS.find((x) => x.id === id);
     if (!r) return;
+    const v = handMap(voiceNow, r.perBeat);
     setPlayingId(id);
+    if (ramp) {
+      void player.run(rampEvents(stickingSteps(r.sticking, v), b, r.perBeat).events);
+      return;
+    }
     const { events, length } = strikeEvents(stickingSteps(r.sticking, v), b, r.perBeat);
     void player.loop(events, length);
   };
@@ -265,7 +272,13 @@ function RudimentSection() {
           </select>
         </label>
       </div>
-      <p className="faint mt-1 text-xs">{voice.desc}</p>
+      <label className="mt-2 flex items-center gap-1.5 text-sm">
+        <input type="checkbox" checked={ramp} onChange={(e) => setRamp(e.target.checked)} />
+        느리게 시작해 빨라졌다가 다시 느려지기
+      </label>
+      <p className="faint mt-1 text-xs">
+        {voice.desc} 루디먼트는 정해진 횟수가 없고, 위에 보이는 한 묶음을 끊지 않고 계속 이어 칩니다. 반복 재생은 정지를 누를 때까지 이어 치고, 빨라졌다 느려지기를 켜면 한 묶음을 열두 번 치는 동안 BPM의 1.6배까지 올렸다가 다시 내립니다. PAS 악보도 느리게 시작해 빠르게, 다시 느리게 연습하라고 안내합니다.
+      </p>
       <div className="mt-3 grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]">
       <table className="table-ml w-full text-sm">
         <tbody>
@@ -298,7 +311,7 @@ function RudimentSection() {
                 </td>
                 <td className="w-24 text-right whitespace-nowrap sm:w-40">
                   <button type="button" className="btn btn-sm" onClick={() => start(r.id)}>
-                    반복 재생
+                    {ramp ? '재생' : '반복 재생'}
                   </button>{' '}
                   <button type="button" className="btn btn-sm" onClick={player.stop} disabled={!active}>
                     정지
@@ -343,13 +356,18 @@ function KitExerciseSection() {
     setBpm(e.bpm);
     if (player.playing) play(e, e.bpm);
   };
-  const unit = ex.perBeat === 2 ? '8분음표' : ex.perBeat === 4 ? '16분음표' : '16분음표 셋잇단';
+  const unit = ({ 2: '8분음표', 3: '8분음표 셋잇단', 4: '16분음표', 6: '16분음표 셋잇단' } as Record<number, string>)[ex.perBeat] ?? '';
   return (
-    <Section title="세트 돌아가며 치기">
+    <Section title="세트 연습">
       <p className="muted max-w-3xl text-sm">
-        드럼 세트의 열 가지 부품을 골고루 써 보는 연습입니다. 크래시, 라이드, 탐, 하이햇 페달까지 쓰며, 표의 칸 색은 그 칸을 치는 손발입니다.
+        하이햇, 스네어, 킥 말고도 크래시, 라이드, 탐, 하이햇 페달까지 써 봅니다. 그루브는 박자를 이어 가는 기본 리듬이고, 필인은 구간이 바뀌기 전에 리듬을 잠깐 바꿔 채우는 부분입니다. 표의 칸 색은 그 칸을 치는 손발입니다.
       </p>
-      <Segmented label="연습" value={id} onChange={pick} options={KIT_EXERCISES.map((x) => ({ value: x.id, label: x.name }))} />
+      {(['그루브', '필인'] as const).map((k) => (
+        <div key={k} className="mt-2 flex flex-wrap items-center gap-2">
+          <span className="muted w-12 shrink-0 text-sm">{k}</span>
+          <Segmented label={k} value={ex.kind === k ? id : ''} onChange={pick} options={KIT_EXERCISES.filter((x) => x.kind === k).map((x) => ({ value: x.id, label: x.name }))} />
+        </div>
+      ))}
       <p className="mt-2 max-w-3xl text-sm">{ex.desc}</p>
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <button type="button" className="btn btn-sm btn-primary" onClick={() => play()}>

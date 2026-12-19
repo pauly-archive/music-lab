@@ -336,7 +336,9 @@ export const RUDIMENTS: Rudiment[] = [
 
 /** 루디먼트를 칠 곳. 손마다 부품을 정한다 */
 export const RUDIMENT_VOICES = [
-  { id: 'snare', name: '스네어만', rh: 'snare', lh: 'snare', desc: '루디먼트는 원래 스네어 드럼 하나로 연습합니다.' },
+  { id: 'snare', name: '스네어만', rh: 'snare', lh: 'snare', desc: '4번 스네어 드럼 하나로 칩니다.' },
+  { id: 'around', name: '박마다 북 옮기기', rh: 'snare', lh: 'snare', desc: '한 박마다 스네어, 하이 탐, 미드 탐, 플로어 탐 순서로 옮겨 가며 같은 손 순서를 칩니다.' },
+  { id: 'ride-snare', name: '오른손 라이드, 왼손 스네어', rh: 'ride', lh: 'snare', desc: '오른손을 라이드 심벌로 옮깁니다.' },
   { id: 'hat-snare', name: '오른손 하이햇, 왼손 스네어', rh: 'hihat', lh: 'snare', desc: '오른손을 하이햇으로 옮기면 같은 손 순서가 리듬 패턴처럼 들립니다.' },
   { id: 'tom-snare', name: '오른손 플로어 탐, 왼손 스네어', rh: 'tom-floor', lh: 'snare', desc: '두 손이 다른 북을 치면 어느 손이 치는지 소리로 구별됩니다.' },
   { id: 'toms', name: '오른손 미드 탐, 왼손 하이 탐', rh: 'tom-mid', lh: 'tom-high', desc: '필인처럼 탐 두 개를 오가며 칩니다.' },
@@ -346,6 +348,8 @@ export type RudimentVoice = (typeof RUDIMENT_VOICES)[number]['id'];
 /** 세트 연습 한 칸. part.limb 꼴이고 + 로 동시에 치는 것을 잇는다. > 는 강세, - 는 쉼 */
 export interface KitExercise {
   id: string;
+  /** 박자를 이어 가는 그루브인지, 구간을 넘길 때 치는 필인인지 */
+  kind: '그루브' | '필인';
   name: string;
   perBeat: number;
   bpm: number;
@@ -359,6 +363,7 @@ const groove8 = (beat1 = 'hh.rh+kp.rf') => [beat1, 'hh.rh', 'hh.rh+sn.lh', 'hh.r
 export const KIT_EXERCISES: KitExercise[] = [
   {
     id: 'fill-down',
+    kind: '필인',
     name: '탐 내려오기 필인',
     perBeat: 4,
     bpm: 90,
@@ -370,6 +375,7 @@ export const KIT_EXERCISES: KitExercise[] = [
   },
   {
     id: 'ride',
+    kind: '그루브',
     name: '라이드 8비트',
     perBeat: 2,
     bpm: 100,
@@ -378,6 +384,7 @@ export const KIT_EXERCISES: KitExercise[] = [
   },
   {
     id: 'open-hat',
+    kind: '그루브',
     name: '하이햇 열고 닫기',
     perBeat: 2,
     bpm: 100,
@@ -386,6 +393,7 @@ export const KIT_EXERCISES: KitExercise[] = [
   },
   {
     id: 'floor-groove',
+    kind: '그루브',
     name: '플로어 탐 그루브',
     perBeat: 2,
     bpm: 90,
@@ -394,6 +402,7 @@ export const KIT_EXERCISES: KitExercise[] = [
   },
   {
     id: 'crash-accent',
+    kind: '그루브',
     name: '크래시로 마디 시작',
     perBeat: 2,
     bpm: 110,
@@ -402,11 +411,78 @@ export const KIT_EXERCISES: KitExercise[] = [
   },
   {
     id: 'hand-foot',
-    name: '손 손 발 셋잇단',
+    kind: '필인',
+    name: '손발 셋잇단',
     perBeat: 6,
     bpm: 70,
     steps: ['th.rh', 'th.lh', 'kp.rf', 'tm.rh', 'tm.lh', 'kp.rf', 'tf.rh', 'tf.lh', 'kp.rf', 'sn.rh', 'sn.lh', 'kp.rf'],
     desc: '오른손, 왼손, 오른발 순서를 셋잇단으로 돌며 탐에서 스네어까지 옮겨 갑니다. 손과 발을 섞는 필인 연습입니다.',
+  },
+  {
+    id: 'fill-up',
+    kind: '필인',
+    name: '탐 올라가기',
+    perBeat: 4,
+    bpm: 90,
+    steps: [
+      'hh.rh+kp.rf', '-', 'hh.rh', '-', 'hh.rh+sn.lh', '-', 'hh.rh', '-',
+      'tf.rh', 'tf.lh', 'tf.rh', 'tf.lh', 'tm.rh', 'tm.lh', 'th.rh', 'th.lh>',
+    ],
+    desc: '탐 내려오기를 거꾸로 칩니다. 플로어 탐에서 시작해 미드 탐, 하이 탐으로 올라가므로 소리가 점점 높아집니다.',
+  },
+  {
+    id: 'snare-accent',
+    kind: '필인',
+    name: '스네어 강세 필인',
+    perBeat: 4,
+    bpm: 90,
+    steps: [
+      'hh.rh+kp.rf', '-', 'hh.rh', '-', 'hh.rh+sn.lh', '-', 'hh.rh', '-',
+      'sn.rh>', 'sn.lh', 'sn.rh', 'sn.lh', 'sn.rh>', 'sn.lh', 'sn.rh', 'sn.lh',
+    ],
+    desc: '뒤의 두 박을 스네어 하나로 채우고 박의 첫 타만 세게 칩니다. 탐 없이도 다음 마디로 넘어가는 신호가 됩니다.',
+  },
+  {
+    id: 'triplet-toms',
+    kind: '필인',
+    name: '셋잇단 탐 필인',
+    perBeat: 3,
+    bpm: 80,
+    steps: ['sn.rh>', 'sn.lh', 'sn.rh', 'th.lh>', 'th.rh', 'th.lh', 'tm.rh>', 'tm.lh', 'tm.rh', 'tf.lh>', 'tf.rh', 'tf.lh'],
+    desc: '한 박을 셋으로 나누어 스네어, 하이 탐, 미드 탐, 플로어 탐을 한 박씩 칩니다. 손을 번갈아 치므로 박마다 시작하는 손이 바뀝니다.',
+  },
+  {
+    id: 'sixteen-hands',
+    kind: '그루브',
+    name: '양손 16비트',
+    perBeat: 4,
+    bpm: 90,
+    steps: [
+      'hh.rh+kp.rf', 'hh.lh', 'hh.rh', 'hh.lh', 'sn.rh', 'hh.lh', 'hh.rh', 'hh.lh',
+      'hh.rh+kp.rf', 'hh.lh', 'hh.rh+kp.rf', 'hh.lh', 'sn.rh', 'hh.lh', 'hh.rh', 'hh.lh',
+    ],
+    desc: '하이햇을 두 손으로 번갈아 16분음표로 칩니다. 2박과 4박에는 오른손이 하이햇 대신 스네어로 내려옵니다.',
+  },
+  {
+    id: 'syncopated-kick',
+    kind: '그루브',
+    name: '엇박 킥',
+    perBeat: 4,
+    bpm: 95,
+    steps: [
+      'hh.rh+kp.rf', '-', 'hh.rh', '-', 'hh.rh+sn.lh', '-', 'hh.rh', 'kp.rf',
+      'hh.rh', '-', 'hh.rh+kp.rf', '-', 'hh.rh+sn.lh', '-', 'hh.rh', '-',
+    ],
+    desc: '킥이 박과 박 사이에도 들어갑니다. 2박의 마지막 16분음표와 3박의 뒤쪽 8분음표에서 킥이 나와 리듬이 앞으로 당겨지는 느낌이 듭니다.',
+  },
+  {
+    id: 'ride-feet',
+    kind: '그루브',
+    name: '라이드와 양발',
+    perBeat: 2,
+    bpm: 100,
+    steps: ['rd.rh+kp.rf+hp.lf', 'rd.rh', 'rd.rh+sn.lh+hp.lf', 'rd.rh', 'rd.rh+kp.rf+hp.lf', 'rd.rh+kp.rf', 'rd.rh+sn.lh+hp.lf', 'rd.rh'],
+    desc: '오른손은 라이드, 왼손은 스네어를 치고, 왼발은 매 박 하이햇 페달을 밟습니다. 두 손과 두 발을 모두 쓰는 연습입니다.',
   },
 ];
 

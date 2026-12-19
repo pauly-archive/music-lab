@@ -56,3 +56,20 @@ describe('루디먼트와 세트 연습 데이터', () => {
     expect(events.filter((e) => e.instrument).map((e) => e.instrument)).toEqual(['crash', 'kick']);
   });
 });
+
+import { aroundKit, rampEvents } from '@/engine/theory/drumStrikes';
+
+describe('루디먼트를 세트로 옮겨 치기', () => {
+  it('박마다 스네어, 하이 탐, 미드 탐, 플로어 탐으로 옮겨 갑니다', () => {
+    const ids = stickingSteps('R L R L R L R L R L R L R L R L', aroundKit(4)).map((s) => s[0].id);
+    expect([ids[0], ids[4], ids[8], ids[12]]).toEqual(['snare', 'tom-high', 'tom-mid', 'tom-floor']);
+  });
+  it('빨라졌다 느려지기는 처음과 끝 묶음이 같은 빠르기이고 가운데가 더 빠릅니다', () => {
+    const steps = stickingSteps('R L R L');
+    const { events } = rampEvents(steps, 60, 4, 5, 2);
+    const starts = events.filter((e) => e.index === 0).map((e) => e.time);
+    const lens = starts.slice(1).map((t, i) => t - starts[i]);
+    expect(lens[0]).toBeGreaterThan(lens[2]);
+    expect(starts.length).toBe(5);
+  });
+});
