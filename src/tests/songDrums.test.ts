@@ -137,3 +137,12 @@ describe('가이드 멜로디 다듬기', () => {
     expect(roots / parts).toBeGreaterThan(0.8);
   });
 });
+
+it('후렴과 절의 음역과 강약을 구분하고 같은 음의 반복을 허용한다', () => {
+  const part = slots(5).map((s) => ({ ...s, symbol: 'C' }));
+  const verse = guideMelody(part, 'C', 'major', 100, '4/4', 17, '1절');
+  const chorus = guideMelody(part, 'C', 'major', 100, '4/4', 17, '후렴');
+  expect(chorus[0].midis[0]).toBeGreaterThan(verse[0].midis[0]);
+  expect(chorus[0].velocity).toBeGreaterThan(verse[0].velocity!);
+  expect(verse.some((e, i) => i > 0 && verse[i - 1].midis[0] === e.midis[0])).toBe(true);
+});

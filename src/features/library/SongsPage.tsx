@@ -309,12 +309,16 @@ function SongDetail({ song }: { song: Song }) {
     const all: ScheduledEvent[] = [];
     let offset = 0;
     let count = 0;
-    for (const part of fullParts) {
+    const steps = partSteps();
+    for (const [pi, part] of fullParts.entries()) {
       const slots = flattenBars(part.bars, per, part.beats);
       const { events, length } = accompEvents(accomp, slots, part.key, song.mode, bpm, click, song.meter, drumFeelFor(part.name), capo);
       for (const e of events) all.push({ ...e, time: e.time + offset, index: e.index === undefined ? undefined : e.index + count });
       if (listenMode === 'guide') {
-        const melody = guideMelody(slots, part.key, song.mode, bpm, song.meter, seedOf(`${song.id}:${part.name}`));
+        const written = myMelodyEvents(myMel, steps, 60 / bpm / sub, target, pi);
+        const melody = written.length
+          ? written.map((e) => ({ ...e, instrument: 'lead' as const, velocity: 0.58 }))
+          : guideMelody(slots, part.key, song.mode, bpm, song.meter, seedOf(`${song.id}:${part.name.replace(/^\d+절$/, '절').replace(/^마지막 후렴$/, '후렴')}`), part.name);
         for (const e of melody) all.push({ ...e, time: e.time + offset });
       }
       offset += length;
@@ -663,7 +667,7 @@ function SongDetail({ song }: { song: Song }) {
             {playing === -1 && active !== null ? <span className="faint text-sm">{fullPartAt(fullParts, active)} {fullListen === 'guide' ? '가이드 멜로디와 ' : fullListen === 'mine' ? '내 멜로디와 ' : ''}재생 중</span> : null}
           </div>
           <Note>
-            가이드 멜로디는 곡의 코드, 박자, 빠르기를 바탕으로 새로 만든 연습용 플루트 선율이며 원곡 노래 멜로디가 아닙니다. 원곡 노래 멜로디는 싣지 않습니다. 파트마다 멜로디 찍기를 눌러 직접 음을 넣고 반주와 함께 들을 수도 있습니다. 찍은 음은 이 브라우저에만 저장되며 사이트나 다른 사람에게 보내지지 않습니다. 지금 찍은 음은 {melCount}개입니다.
+            가이드 멜로디는 직접 찍은 음이 있는 파트에서는 그 음만 플루트로 연주합니다. 나머지 파트에서는 코드에 맞춘 연습용 선율을 연주합니다. 원곡 보컬 선율은 포함하지 않습니다. 찍은 음은 이 브라우저에만 저장되며 사이트나 다른 사람에게 보내지지 않습니다. 지금 찍은 음은 {melCount}개입니다.
           </Note>
           <div className="mt-3 space-y-2">
             {(() => {
