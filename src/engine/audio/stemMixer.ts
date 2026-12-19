@@ -96,7 +96,7 @@ export class StemMixer {
   private stopSources() {
     this.running = false;
     for (const source of this.sources) {
-      try { source.stop(); } catch { /* 이미 끝난 음원은 무시한다. */ }
+      try { source.stop(); } catch { /* 이미 끝난 음원 */ }
       source.disconnect();
     }
     for (const gain of this.gains.values()) gain.disconnect();
