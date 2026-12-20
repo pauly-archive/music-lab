@@ -26,7 +26,7 @@ import { BEAT_SOURCES, FULL_BEATS } from '@/content/songs/beats';
 import { FULL_CUES } from '@/content/songs/cues';
 import { countNotes, loadMyMelody, myMelodyEvents, saveMyMelody, type MyMelody } from '@/engine/theory/myMelody';
 import { MyMelodyRoll } from './MyMelodyRoll';
-import type { Artist, Song } from '@/content/songs/types';
+import type { Song } from '@/content/songs/types';
 import type { ScheduledEvent } from '@/engine/audio/engine';
 import { playNotes, usePlayer } from '@/hooks/useAudio';
 import { useProgress } from '@/store/progress';
@@ -173,43 +173,6 @@ function SongTable({ songs }: { songs: Song[] }) {
   );
 }
 
-/** 공식 발매곡이지만 공개 채보를 찾지 못한 곡. 코드를 지어내지 않고 발매 정보만 보여 준다 */
-function Uncharted({ items }: { items: NonNullable<Artist['uncharted']> }) {
-  return (
-    <div className="mt-4">
-      <div className="mt-2 overflow-x-auto">
-        <table className="table-ml text-sm">
-          <thead>
-            <tr>
-              <th>곡</th>
-              <th>발매</th>
-              <th>참고 자료</th>
-            </tr>
-          </thead>
-          <tbody>
-            {items.map((u) => (
-              <tr key={u.title}>
-                <td className="whitespace-nowrap font-medium">
-                  {u.title}
-                  {u.titleEn ? <span className="faint ml-1 text-xs">{u.titleEn}</span> : null}
-                </td>
-                <td className="muted">{u.release}</td>
-                <td>
-                  {u.sources.map((x) => (
-                    <a key={x.url} className="link mr-3 text-xs" href={x.url} target="_blank" rel="noreferrer">
-                      {x.label}
-                    </a>
-                  ))}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  );
-}
-
 function SongList() {
   return (
     <div>
@@ -233,7 +196,6 @@ function SongList() {
               <SongTable songs={a.featured.map((id) => SONG_MAP[id])} />
               <More summary="더보기">
                 <SongTable songs={a.songs.filter((s) => !a.featured?.includes(s.id))} />
-                {a.uncharted?.length ? <Uncharted items={a.uncharted} /> : null}
               </More>
             </>
           ) : (
