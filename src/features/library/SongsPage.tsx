@@ -177,9 +177,6 @@ function SongTable({ songs }: { songs: Song[] }) {
 function Uncharted({ items }: { items: NonNullable<Artist['uncharted']> }) {
   return (
     <div className="mt-4">
-      <p className="text-sm">
-        아래 곡은 공식 음원으로 발매되었지만 옮길 만한 공개 채보를 찾지 못해 코드를 싣지 않았습니다. 확인되지 않은 코드를 지어내지 않기 위해서입니다. 채보를 알고 계시면 GitHub 이슈로 알려 주세요.
-      </p>
       <div className="mt-2 overflow-x-auto">
         <table className="table-ml text-sm">
           <thead>
