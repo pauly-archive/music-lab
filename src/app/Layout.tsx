@@ -6,6 +6,8 @@ import { useSettings, type Theme } from '@/store/settings';
 import { cn } from '@/components/ui';
 import { startAutoSync } from '@/store/cloud';
 import { startAccountSync } from '@/store/account';
+import { startAutoSync as startPaulySync } from '@/sync/pauly';
+import { useRecordRevision } from '@/store/recordScope';
 import { AccountButton } from '@/features/my/CloudSync';
 
 function useApplyTheme() {
@@ -168,6 +170,7 @@ function HeaderControls() {
 }
 
 export function Layout() {
+  const recordRevision = useRecordRevision();
   useApplyTheme();
   useAudioSettings();
   const { pathname } = useLocation();
@@ -183,6 +186,7 @@ export function Layout() {
 
   useEffect(() => startAutoSync(), []);
   useEffect(() => startAccountSync(), []);
+  useEffect(() => startPaulySync(), []);
 
   useEffect(() => {
     const onHide = () => document.visibilityState === 'hidden' && audio.stopAll();
@@ -229,12 +233,12 @@ export function Layout() {
       </header>
       <main id="main" className="container-ml flex-1 py-6 sm:py-8">
         <Suspense fallback={<p className="faint text-sm">불러오는 중</p>}>
-          <Outlet />
+          <Outlet key={recordRevision} />
         </Suspense>
       </main>
       <footer className="border-t border-[var(--border)]">
         <div className="container-ml faint flex flex-wrap justify-between gap-2 py-4 text-xs">
-          <span>Music Lab의 학습 기록은 이 브라우저에 저장되며, 구글 로그인을 하면 내 구글 드라이브와 동기화됩니다. 피아노는 퍼블릭 도메인 그랜드 피아노 녹음 샘플입니다. 기타와 베이스는{' '}
+          <span>Music Lab의 학습 기록은 이 브라우저에 저장되며, 구글 로그인으로 공통 서버에 동기화하거나 기존 드라이브 연결을 계속 사용할 수 있습니다. 피아노는 퍼블릭 도메인 그랜드 피아노 녹음 샘플입니다. 기타와 베이스는{' '}
             <a className="link" href="https://github.com/gleitz/midi-js-soundfonts" target="_blank" rel="noreferrer noopener">
               FluidR3_GM 사운드폰트
             </a>

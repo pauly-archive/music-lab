@@ -11,6 +11,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { mergeProgress, parseSyncDoc, sameProgress } from '@/sync/merge';
 import { useProgress, type ProgressData } from './progress';
+import { owner } from './recordScope';
 
 export const AUTH_API: string = (import.meta.env.VITE_AUTH_API as string | undefined)?.replace(/\/$/, '') ?? '';
 export const accountAvailable = () => AUTH_API.length > 0;
@@ -80,6 +81,7 @@ export const useAccount = create<AccountState>()(
         const parsed = remote.progress
           ? parseSyncDoc({ app: 'music-lab', kind: 'progress', version: 1, rev: remote.rev, updatedAt: new Date().toISOString(), progress: remote.progress })
           : null;
+        if (owner() || get().token !== token) return;
         const local = snapshot();
         const merged = parsed ? mergeProgress(local, parsed.progress) : local;
         if (!sameProgress(merged, local)) {
@@ -127,10 +129,10 @@ export const useAccount = create<AccountState>()(
           // 실패하면 그대로 오류를 넘기고 로그인 상태를 유지한다.
           await api('DELETE', '/auth/account', { password }, token);
           signedOut();
-          if (clearLocal) useProgress.getState().resetAll();
+          if (clearLocal && !owner()) useProgress.getState().resetAll();
         },
         syncNow: async () => {
-          if (!get().token) return;
+          if (!get().token || owner()) return;
           if (Date.now() >= get().expiresAt) {
             signedOut('로그인이 만료되었습니다. 다시 로그인해 주세요.');
             return;

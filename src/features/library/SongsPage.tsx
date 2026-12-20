@@ -1,3 +1,4 @@
+import { owner } from '@/store/recordScope';
 /**
  * 곡으로 배우기
  * - 실제 곡의 코드 진행(키, 템포, 구간별 코드)을 이론 엔진으로 분석한다
@@ -270,11 +271,12 @@ function SongDetail({ song }: { song: Song }) {
 
   const full = FULL_SONGS[song.id];
   const cues = FULL_CUES[song.id] ?? [];
+  const [melodyScope] = useState(owner);
   const [myMel, setMyMel] = useState<MyMelody>(() => loadMyMelody(song.id));
   const [withMel, setWithMel] = useState(false);
   const [fullListen, setFullListen] = useState<FullListen>('backing');
   const [editPart, setEditPart] = useState<number | null>(null);
-  useEffect(() => saveMyMelody(song.id, myMel), [song.id, myMel]);
+  useEffect(() => saveMyMelody(song.id, myMel, melodyScope), [song.id, myMel, melodyScope]);
   const sub = meterSub(song.meter);
   const melCount = countNotes(myMel);
   const fullParts = (full?.parts ?? []).map((p, i) => ({ ...p, beats: FULL_BEATS[song.id]?.[i] ?? p.beats, key: transposeKey(p.key ?? song.key, song.key, target), bars: transposeBars(p.bars, song.key, target) }));

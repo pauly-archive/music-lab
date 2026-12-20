@@ -31,7 +31,7 @@ interface GoogleOAuth2 {
 
 declare global {
   interface Window {
-    google?: { accounts?: { oauth2?: GoogleOAuth2 } };
+    google?: { accounts?: { oauth2?: GoogleOAuth2; id?: import('./pauly').GsiId } };
   }
 }
 
@@ -40,15 +40,17 @@ let loading: Promise<GoogleOAuth2> | null = null;
 function loadGsi(): Promise<GoogleOAuth2> {
   if (window.google?.accounts?.oauth2) return Promise.resolve(window.google.accounts.oauth2);
   loading ??= new Promise<GoogleOAuth2>((resolve, reject) => {
-    const s = document.createElement('script');
-    s.src = GSI_SRC;
+    const existing = document.querySelector<HTMLScriptElement>('script[src^="https://accounts.google.com/gsi/client"]');
+    const s = existing ?? document.createElement('script');
+    if (!existing) s.src = GSI_SRC;
     s.async = true;
-    s.onload = () => (window.google?.accounts?.oauth2 ? resolve(window.google.accounts.oauth2) : reject(new Error('구글 로그인 도구를 불러오지 못했습니다.')));
-    s.onerror = () => {
+    s.addEventListener('load', () => (window.google?.accounts?.oauth2 ? resolve(window.google.accounts.oauth2) : reject(new Error('구글 로그인 도구를 불러오지 못했습니다.'))), { once: true });
+    s.addEventListener('error', () => {
       loading = null;
+      s.remove();
       reject(new Error('구글 로그인 도구를 불러오지 못했습니다. 네트워크나 광고 차단 설정을 확인하세요.'));
-    };
-    document.head.appendChild(s);
+    }, { once: true });
+    if (!existing) document.head.appendChild(s);
   });
   return loading;
 }

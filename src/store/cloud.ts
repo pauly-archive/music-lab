@@ -15,6 +15,7 @@ import { preloadGoogle, requestToken, revokeToken, type Token } from '@/sync/goo
 import { AuthError, deleteFile, findSyncFile, getUserInfo, readFile, writeFile } from '@/sync/googleDrive';
 import { makeSyncDoc, parseSyncDoc, planSync, sameProgress } from '@/sync/merge';
 import { useProgress, type ProgressData } from './progress';
+import { owner } from './recordScope';
 
 export type CloudStatus = 'off' | 'reconnect' | 'connecting' | 'syncing' | 'synced' | 'error';
 
@@ -80,11 +81,12 @@ export const useCloud = create<CloudState>()(
 
       const sync = async () => {
         const token = validToken();
-        if (!token) return;
+        if (!token || owner()) return;
         set({ status: 'syncing', error: '' });
         try {
           const fileId = await findSyncFile(fetch, token);
           const remote = fileId ? parseSyncDoc(await readFile(fetch, token, fileId)) : null;
+          if (owner() || get().token?.accessToken !== token) return;
           const local = snapshot();
           const plan = planSync(local, remote, get().lastRev);
           if (plan.action === 'merge' && !sameProgress(plan.progress, local)) {
@@ -123,12 +125,13 @@ export const useCloud = create<CloudState>()(
         status: 'off',
         error: '',
         connect: async () => {
-          if (!cloudAvailable()) return;
+          if (!cloudAvailable() || owner()) return;
           set({ status: 'connecting', error: '' });
           try {
             const wasEnabled = get().enabled;
             const token = await requestToken(GOOGLE_CLIENT_ID, { silent: wasEnabled, hint: get().email || undefined });
             const info = await getUserInfo(fetch, token.accessToken);
+            if (owner()) return;
             saveToken(token);
             // 다른 계정으로 연결하면 이전 계정 기준의 rev를 버린다.
             const sameAccount = wasEnabled && info.email === get().email;
@@ -183,7 +186,7 @@ export const useCloud = create<CloudState>()(
           revokeToken(token);
           saveToken(null);
           set({ enabled: false, email: '', name: '', lastRev: null, lastSyncedAt: null, token: null, status: 'off', error: '' });
-          if (clearLocal) useProgress.getState().resetAll();
+          if (clearLocal && !owner()) useProgress.getState().resetAll();
         },
       };
     },
@@ -206,7 +209,7 @@ export function startAutoSync(delayMs = 4000): () => void {
   preloadGoogle();
   let timer: ReturnType<typeof setTimeout> | undefined;
   const unsub = useProgress.subscribe(() => {
-    if (applyingRemote) return;
+    if (applyingRemote || owner()) return;
     const c = useCloud.getState();
     if (!c.enabled || !c.token) return;
     clearTimeout(timer);
@@ -214,7 +217,7 @@ export function startAutoSync(delayMs = 4000): () => void {
   });
   const onFocus = () => {
     const c = useCloud.getState();
-    if (c.enabled && c.token && document.visibilityState === 'visible') void c.syncNow();
+    if (!owner() && c.enabled && c.token && document.visibilityState === 'visible') void c.syncNow();
   };
   document.addEventListener('visibilitychange', onFocus);
   // 새로고침 뒤 토큰이 남아 있으면 다른 기기에서 바뀐 기록을 바로 받아 온다.

@@ -5,6 +5,7 @@
  * 찍은 음은 그 사용자의 브라우저(localStorage)에만 저장하고 서버나 저장소로 보내지 않는다.
  * 음높이는 곡 으뜸음에서 떨어진 반음 수로 저장하므로 조를 바꾸면 멜로디도 같이 옮겨진다.
  */
+import { owner, readRecord, writeRecord, removeRecord } from '@/store/recordScope';
 import type { ScheduledEvent } from '../audio/engine';
 import { tonicMidi, type MelodyNote } from './composition';
 
@@ -37,17 +38,17 @@ export function parseMyMelody(raw: string | null): MyMelody {
 
 export function loadMyMelody(songId: string): MyMelody {
   try {
-    return parseMyMelody(localStorage.getItem(myMelodyKey(songId)));
+    return parseMyMelody(readRecord('my-melody:' + songId));
   } catch {
     return {};
   }
 }
 
-export function saveMyMelody(songId: string, melody: MyMelody) {
+export function saveMyMelody(songId: string, melody: MyMelody, scope = owner()) {
   try {
     const kept = Object.fromEntries(Object.entries(melody).filter(([, v]) => v.length));
-    if (Object.keys(kept).length) localStorage.setItem(myMelodyKey(songId), JSON.stringify(kept));
-    else localStorage.removeItem(myMelodyKey(songId));
+    if (Object.keys(kept).length) writeRecord('my-melody:' + songId, JSON.stringify(kept), scope);
+    else removeRecord('my-melody:' + songId, scope);
   } catch {
     // 저장 공간을 쓸 수 없으면 이번 화면에서만 유지한다
   }

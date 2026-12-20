@@ -2,6 +2,8 @@ import { Link } from 'react-router-dom';
 import { Note } from '@/components/ui';
 import { cloudAvailable, useCloud, type CloudStatus } from '@/store/cloud';
 import { useAccount } from '@/store/account';
+import { useCloud as usePauly } from '@/sync/pauly';
+import { PaulySection } from './PaulySync';
 
 const STATUS_LABEL: Record<CloudStatus, string> = {
   off: '연결 안 됨',
@@ -21,6 +23,8 @@ function timeText(t: number | null) {
 export function AccountButton() {
   const { enabled, status, connect } = useCloud();
   const accountEmail = useAccount((s) => s.email);
+  const pauly = usePauly();
+  if (pauly.enabled) return <Link to="/login" className="btn btn-ghost btn-sm">{pauly.status === 'reconnect' ? '다시 연결' : '내 계정'}</Link>;
   if (accountEmail)
     return (
       <Link to="/login" className="btn btn-ghost btn-sm" title="계정">
@@ -48,6 +52,10 @@ export function AccountButton() {
 
 /** 내 학습, 환경 설정의 동기화 영역 */
 export function CloudSection() {
+  const pauly = usePauly();
+  return <><PaulySection />{!pauly.enabled ? <details><summary>기존 구글 드라이브 연결</summary><LegacyCloudSection /></details> : null}</>;
+}
+function LegacyCloudSection() {
   const { enabled, email, name, status, error, lastSyncedAt, connect, syncNow, disconnect } = useCloud();
 
   if (!cloudAvailable())

@@ -5,19 +5,21 @@ import { checkEmail, checkPassword, PASSWORD_MIN } from '@/auth/policy';
 import { accountAvailable, useAccount } from '@/store/account';
 import { cloudAvailable, useCloud } from '@/store/cloud';
 import { WithdrawSection } from './Withdraw';
+import { PaulySection } from './PaulySync';
+import { useCloud as usePauly } from '@/sync/pauly';
 
 type Mode = 'login' | 'signup';
 
 export default function LoginPage() {
   const [params, setParams] = useSearchParams();
   const verifyToken = params.get('verify');
+  const pauly = usePauly();
   return (
     <div className="max-w-xl">
       <PageHeader title="로그인" desc="로그인하면 학습 기록을 다른 기기에서도 이어서 볼 수 있습니다. 로그인하지 않아도 모든 기능을 쓸 수 있습니다." />
       {verifyToken ? <VerifyBox token={verifyToken} onDone={() => setParams({}, { replace: true })} /> : null}
-      <GoogleBox />
-      <EmailBox />
-      <WithdrawSection />
+      <PaulySection />
+      {!pauly.enabled ? <><details className="mt-4"><summary>기존 구글 드라이브 연결</summary><GoogleBox /></details><EmailBox /><WithdrawSection /></> : null}
     </div>
   );
 }

@@ -151,3 +151,11 @@ app.ts는 저장소, 시간, 난수, 해시, 메일 발송을 밖에서 받습�
 - [Have I Been Pwned API v3](https://haveibeenpwned.com/API/v3)
 - [Google Identity Services, token model](https://developers.google.com/identity/oauth2/web/guides/use-token-model)
 - [Google Drive API, application data folder](https://developers.google.com/workspace/drive/api/guides/appdata)
+
+## 공통 서버 연결
+
+공통 서버 pauly-api 로그인은 Google Identity Services의 ID 토큰을 서버에서 검증하고 서버가 반환한 사용자 ID를 기준으로 계정별 브라우저 저장 공간을 사용합니다. 토큰은 sessionStorage에 해당 ID와 함께 저장합니다. 새 탭에서 계정 기록은 보이지만 토큰이 없으면 다시 연결해야 서버에 저장할 수 있습니다. 이름과 이메일은 서버에 별도 저장하지 않습니다.
+
+기존 구글 드라이브 OAuth 액세스 토큰과 공통 서버 ID 토큰은 서로 다른 용도로 사용합니다. 공통 서버에 연결하면 기존 드라이브 자동 동기화는 일시 중단합니다. 드라이브 복사는 동일한 sub를 확인한 뒤 원본을 읽고 복사하며 드라이브를 수정하지 않습니다. 비로그인 자료도 사용자가 복사하기를 선택해야 가져옵니다. 동시 수정은 조건부 쓰기와 충돌 해결 화면을 사용합니다.
+
+공식 Google Identity Services 문서는 https://developers.google.com/identity/gsi/web/reference/js-reference 에서 확인합니다.

@@ -1,3 +1,4 @@
+import { owner, readRecord, writeRecord } from '@/store/recordScope';
 /**
  * 작곡 실험실
  * 마디마다 코드를 고르고, 피아노 롤에 멜로디를 찍고, 반주 패턴을 골라 함께 들어 본다.
@@ -32,8 +33,8 @@ import {
 import { playNotes, usePlayer } from '@/hooks/useAudio';
 
 const KEYS = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
-const STORE = 'music-lab:compositions';
-const CURRENT = 'music-lab:composition-current';
+const STORE = 'compositions';
+const CURRENT = 'composition-current';
 
 const LENGTHS = [
   { value: 1, label: '8분' },
@@ -51,7 +52,7 @@ interface Saved {
 
 function loadSaved(): Saved[] {
   try {
-    const raw = JSON.parse(localStorage.getItem(STORE) ?? '[]') as Saved[];
+    const raw = JSON.parse(readRecord(STORE) ?? '[]') as Saved[];
     return Array.isArray(raw) ? raw.filter((s) => isComposition(s.data)) : [];
   } catch {
     return [];
@@ -60,7 +61,7 @@ function loadSaved(): Saved[] {
 
 function loadCurrent(): Composition {
   try {
-    const raw = JSON.parse(localStorage.getItem(CURRENT) ?? 'null');
+    const raw = JSON.parse(readRecord(CURRENT) ?? 'null');
     return isComposition(raw) ? raw : EXAMPLE;
   } catch {
     return EXAMPLE;
@@ -83,6 +84,7 @@ function download(name: string, data: BlobPart, type: string) {
 
 export default function CompositionPage() {
   const player = usePlayer();
+  const [scope] = useState(owner);
   const [c, setC] = useState<Composition>(loadCurrent);
   const [len, setLen] = useState(2);
   const [saved, setSaved] = useState<Saved[]>(loadSaved);
@@ -90,8 +92,8 @@ export default function CompositionPage() {
 
   // 고치는 대로 지금 작업을 브라우저에 남겨 둔다
   useEffect(() => {
-    localStorage.setItem(CURRENT, JSON.stringify(c));
-  }, [c]);
+    if (readRecord(CURRENT, scope) !== null || c !== EXAMPLE) writeRecord(CURRENT, JSON.stringify(c), scope);
+  }, [c, scope]);
 
   const update = (patch: Partial<Composition>) => {
     player.stop();
@@ -115,7 +117,7 @@ export default function CompositionPage() {
   const save = () => {
     const entry: Saved = { id: String(Date.now()), savedAt: new Date().toISOString(), data: c };
     const next = [entry, ...saved.filter((s) => s.data.title !== c.title)].slice(0, 20);
-    localStorage.setItem(STORE, JSON.stringify(next));
+    writeRecord(STORE, JSON.stringify(next), scope);
     setSaved(next);
     setMsg(`"${c.title}"을 이 브라우저에 저장했습니다.`);
   };
@@ -311,7 +313,7 @@ export default function CompositionPage() {
                   className="btn btn-sm btn-ghost"
                   onClick={() => {
                     const next = saved.filter((x) => x.id !== s.id);
-                    localStorage.setItem(STORE, JSON.stringify(next));
+                    writeRecord(STORE, JSON.stringify(next), scope);
                     setSaved(next);
                   }}
                 >

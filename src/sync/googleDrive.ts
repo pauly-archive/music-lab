@@ -89,3 +89,9 @@ export async function writeFile(f: Fetch, token: string, id: string | null, data
 export async function deleteFile(f: Fetch, token: string, id: string): Promise<void> {
   await call(f, token, `${DRIVE}/files/${encodeURIComponent(id)}`, { method: 'DELETE' });
 }
+
+/** 드라이브 가져오기 계정이 인증된 ID 토큰의 주체와 같은지 확인합니다. */
+export async function getDriveSubject(f: Fetch, token: string): Promise<string> {
+  const j = (await (await call(f, token, USERINFO)).json()) as { sub?: unknown };
+  return typeof j.sub === 'string' ? j.sub : '';
+}

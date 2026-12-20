@@ -2,7 +2,9 @@
  * 학습 기록 (브라우저 LocalStorage 에만 저장, 서버 동기화 없음)
  */
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+import { createJSONStorage, persist } from 'zustand/middleware';
+import { onReplace, readRecord, writeRecord, removeRecord } from './recordScope';
+import { parseSyncDoc } from '@/sync/merge';
 
 export interface Favorite {
   kind: 'lesson' | 'chord' | 'scale' | 'term' | 'artist' | 'genre' | 'technique';
@@ -94,9 +96,22 @@ export const useProgress = create<ProgressState>()(
       replaceAll: (data) => set({ ...EMPTY, ...data }),
       resetAll: () => set({ ...EMPTY }),
     }),
-    { name: 'music-lab:progress', version: 1 },
+    {
+      name: 'progress', version: 1,
+      storage: createJSONStorage(() => {
+        if (typeof localStorage === 'undefined') throw new Error('storage');
+        return { getItem: readRecord, setItem: (key, value) => writeRecord(key, value), removeItem: (key) => removeRecord(key) };
+      }),
+      partialize: ({ completed, favorites, stats, mistakes, progressions }) => ({ completed, favorites, stats, mistakes, progressions }),
+      merge: (stored, current) => ({
+        ...current, ...EMPTY,
+        ...(parseSyncDoc({ app: 'music-lab', kind: 'progress', version: 1, rev: 0, progress: stored })?.progress ?? EMPTY),
+      }),
+    },
   ),
 );
+
+if (typeof window !== 'undefined') onReplace(() => void useProgress.persist.rehydrate());
 
 export interface ExportFile {
   app: 'music-lab';
