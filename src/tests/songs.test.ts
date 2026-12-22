@@ -312,8 +312,11 @@ describe('한로로 전곡', () => {
 });
 
 describe('사용자 채보 출처 안내', () => {
-  it('사용자 코드 채보를 출처로 쓴 곡은 화면 안내를 붙인다', () => {
-    const missing = ALL_SONGS.filter((s) => s.sources.some((src) => /사용자 코드 채보/.test(src.label)) && !s.sourceNotice).map((s) => s.id);
+  it('사용자 채보를 출처로 쓴 곡은 모두 화면 안내가 나온다', async () => {
+    const { userChartNotice, userChartSources } = await import('@/content/songs');
+    const missing = ALL_SONGS.filter((s) => userChartSources(s).length && !userChartNotice(s)).map((s) => s.id);
     expect(missing).toEqual([]);
+    expect(userChartNotice(SONG_MAP['bol4-galaxy'])).toContain('Chords Easy');
+    expect(userChartNotice(SONG_MAP['ipchun'])).toContain('Ultimate Guitar');
   });
 });

@@ -46,8 +46,6 @@ const travelParts = [
   part('후주',travelChorus,2),
 ];
 
-const notice = (chart: { label: string }) =>
-  `코드 진행은 공식 악보가 아닌 ${chart.label}를 바탕으로 간략화했습니다. 사용자가 올린 자료라 원곡과 다를 수 있으니 음원을 들으며 직접 확인해 주세요.`;
 const section = (p: FullPart): SongSection => ({name:p.name,bars:p.bars,beats:p.beats});
 export const BOL4: Artist = {
   id: 'bol4',
@@ -63,7 +61,6 @@ export const BOL4: Artist = {
       bpmNote: 'SongBPM과 ChordU 자동 분석의 약 83 BPM을 사용합니다.',
       keyNote: '공개 코드 자료와 SongBPM에서 C 장조를 확인했습니다.',
       dataNote: '공개 코드 자료의 화음 진행을 간략화했습니다. 코드 길이와 반복 수는 학습용 추정값이며 실제 연주를 채보한 것이 아닙니다.',
-      sourceNotice: notice(galaxyChart),
       sections: [section(galaxyParts[1]),section(galaxyParts[2]),section(galaxyParts[3])],
       points: [
         {title:'7화음의 색채',chords:['Fmaj7','Em7','Am7'],text:'Fmaj7, Em7, Am7처럼 7음을 더한 화음을 사용해 부드러운 색채를 만듭니다.'},
@@ -77,7 +74,6 @@ export const BOL4: Artist = {
       bpmNote: 'SongBPM의 128 BPM을 사용합니다.',
       keyNote: '공개 코드 자료와 SongBPM에서 Db 장조를 확인했습니다.',
       dataNote: 'C 장조 모양으로 적힌 공개 코드 자료를 Db로 옮겼습니다. 코드 길이와 반복 수는 학습용 추정값입니다. 댄스 팝과 록의 대비를 참고한 독립 편곡입니다.',
-      sourceNotice: notice(travelChart),
       sections: [section(travelParts[1]),section(travelParts[2]),section(travelParts[3]),section(travelParts[7])],
       points: [
         {title:'으뜸과 버금딸림',chords:['Db','Gb'],text:'Db와 Gb를 반복하면서 장조의 밝은 진행을 익힙니다.'},

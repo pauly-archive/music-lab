@@ -42,3 +42,12 @@ export const ALL_SONGS: Song[] = ARTISTS.flatMap((a) => a.songs);
 export const SONG_MAP: Record<string, Song> = Object.fromEntries(ALL_SONGS.map((s) => [s.id, s]));
 
 export const ARTIST_OF: Record<string, Artist> = Object.fromEntries(ARTISTS.flatMap((a) => a.songs.map((s) => [s.id, a])));
+
+/** 공식 악보가 아닌 사용자 채보 출처. 곡 화면 위에 안내를 띄우는 데 씁니다 */
+export const userChartSources = (song: Song) => song.sources.filter((x) => /사용자 (코드 )?채보/.test(x.label));
+export function userChartNotice(song: Song): string | null {
+  const list = userChartSources(song);
+  if (!list.length) return null;
+  const names = [...new Set(list.map((x) => x.label.split(/[:,]/)[0].trim()))].join(', ');
+  return `코드 진행은 공식 악보가 아니라 ${names}에 사용자가 올린 코드 채보를 바탕으로 간략화했습니다. 원곡과 다를 수 있으니 음원을 들으며 직접 확인해 주세요.`;
+}
