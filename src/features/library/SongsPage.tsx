@@ -365,6 +365,7 @@ function SongDetail({ song }: { song: Song }) {
         <TextLink to="/library/songs">곡 목록</TextLink>
       </p>
       <ArrangeNote />
+      {song.sourceNotice ? <Note tone="warn">{song.sourceNotice}</Note> : null}
 
       <ol className="panel mb-2 list-decimal space-y-1 py-3 pr-3 pl-8 text-sm">
         <li>아래 코드 진행에서 구간마다 재생을 눌러 반주를 들어 봅니다. 원곡을 함께 틀어 두면 비교하기 쉽습니다.</li>

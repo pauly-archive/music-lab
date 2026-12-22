@@ -310,3 +310,10 @@ describe('한로로 전곡', () => {
     for (const id of a.featured ?? []) expect(SONG_MAP[id]?.artist).toBe('한로로');
   });
 });
+
+describe('사용자 채보 출처 안내', () => {
+  it('사용자 코드 채보를 출처로 쓴 곡은 화면 안내를 붙인다', () => {
+    const missing = ALL_SONGS.filter((s) => s.sources.some((src) => /사용자 코드 채보/.test(src.label)) && !s.sourceNotice).map((s) => s.id);
+    expect(missing).toEqual([]);
+  });
+});

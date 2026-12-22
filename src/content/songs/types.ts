@@ -46,6 +46,8 @@ export interface Song {
   capo?: string;
   /** 코드 데이터가 어떤 자료에서 왔는지 */
   dataNote: string;
+  /** 코드 출처가 공식 악보가 아니어서 곡 화면 위에 바로 보여 줄 안내 */
+  sourceNotice?: string;
   sections: SongSection[];
   points: SongPoint[];
   sources: Source[];
