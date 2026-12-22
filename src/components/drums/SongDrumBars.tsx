@@ -29,8 +29,8 @@ function limbOf(h: DrumHit, fill: DrumHit[]): Limb {
 
 const KIND_NAME: Record<DrumBarKind, string> = { first: '첫 마디', normal: '보통 마디', fill: '마지막 마디' };
 
-function BarGrid({ meter, groove, kind, active }: { meter: Meter; groove: GrooveName; kind: DrumBarKind; active: boolean }) {
-  const hits = grooveDrumBar(meter, groove, kind);
+function BarGrid({ meter, groove, kind, bar, active }: { meter: Meter; groove: GrooveName; kind: DrumBarKind; bar: number; active: boolean }) {
+  const hits = grooveDrumBar(meter, groove, kind, bar);
   const toms = hits.filter((h) => h.part.startsWith('tom'));
   const sub = meterSub(meter);
   const division = meter === '6/8' ? 3 : groove === 'jazz' ? 6 : 4;
@@ -39,7 +39,7 @@ function BarGrid({ meter, groove, kind, active }: { meter: Meter; groove: Groove
   return (
     <div className={cn('rounded-md border p-2', active ? 'border-[var(--accent)]' : 'border-[var(--border)]')}>
       <p className="mb-1 text-xs font-medium">
-        {KIND_NAME[kind]}
+        {kind === 'normal' ? (bar % 2 === 0 ? '기본 마디' : '변화 마디') : KIND_NAME[kind]}
         {active ? <span className="faint"> 지금 치는 중</span> : null}
       </p>
       <table className="w-full table-fixed border-separate border-spacing-0.5 text-xs">
@@ -89,15 +89,16 @@ function BarGrid({ meter, groove, kind, active }: { meter: Meter; groove: Groove
 /** 구간 하나의 드럼. bars 는 구간 마디 수, activeBar 는 재생 중인 마디(없으면 null) */
 export function SongDrumBars({ meter, groove, bars, activeBar }: { meter: Meter; groove: GrooveName; bars: number; activeBar: number | null }) {
   const pattern = patternFor(groove, meter);
-  const kinds = [...new Set(Array.from({ length: Math.max(1, bars) }, (_, b) => drumBarKind(b, bars)))];
-  const shown = pattern.fill ? kinds : ['normal' as const];
-  const activeKind = activeBar === null ? null : pattern.fill ? drumBarKind(activeBar, bars) : 'normal';
+  const kindFor = (b: number) => pattern.fill ? drumBarKind(b, bars) : 'normal' as const;
+  const keyFor = (b: number) => { const k = kindFor(b); return k === 'normal' ? k + b % 2 : k; };
+  const shown = [...new Map(Array.from({ length: Math.max(1, bars) }, (_, b) => [keyFor(b), b] as const)).entries()];
+  const activeKind = activeBar === null ? null : keyFor(activeBar);
   return (
     <div className="mt-3 overflow-x-auto">
       <p className="mb-1 text-xs">드럼: {pattern.label}{pattern.fill && bars >= 4 ? ', 마지막 마디에 필인을 칩니다.' : ''}</p>
       <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-        {shown.map((k) => (
-          <BarGrid key={k} meter={meter} groove={groove} kind={k} active={activeKind === k} />
+        {shown.map(([k,bar]) => (
+          <BarGrid key={k} meter={meter} groove={groove} kind={kindFor(bar)} bar={bar} active={activeKind === k} />
         ))}
       </div>
     </div>

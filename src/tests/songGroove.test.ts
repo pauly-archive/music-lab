@@ -44,10 +44,19 @@ describe('곡별 및 구간별 반주 리듬', () => {
     const groove=songGroove(song.id,'후렴');
     const slots=flattenBars([['C'],['C'],['C'],['C']],chordBeats(meter));
     const result=grooveAccompEvents('drums',slots,'C','major',60,false,meter,groove);
-    const expected=Array.from({length:4},(_,i)=>grooveDrumBar(meter,groove,drumBarKind(i,4)).map(h=>({time:i*2+h.pos/meterSub(meter),instrument:h.part}))).flat();
+    const expected=Array.from({length:4},(_,i)=>grooveDrumBar(meter,groove,drumBarKind(i,4),i).map(h=>({time:i*2+h.pos/meterSub(meter),instrument:h.part}))).flat();
     const played=result.events.filter(e=>e.instrument).map(e=>({time:e.time,instrument:e.instrument}));
     expect(played).toEqual(expected);
     expect(result.length).toBe(8);
+  });
+  it('같은 화음이 이어져도 두 마디 안의 반주와 드럼 위치가 달라진다',()=>{
+    const slots=flattenBars([['C'],['C'],['C'],['C']]);
+    for (const style of ['acoustic','dance','jazz','space','rock'] as const) {
+      const result=grooveAccompEvents('band',slots,'C','major',60,false,'4/4',style);
+      const times=(bar:number, instrument:string)=>result.events.filter(e=>e.instrument===instrument&&e.time>=4*bar&&e.time<4*(bar+1)).map(e=>e.time-4*bar);
+      expect(times(0,'guitar-acoustic'),style).not.toEqual(times(1,'guitar-acoustic'));
+      expect(grooveDrumBar('4/4',style,'normal',0),style).not.toEqual(grooveDrumBar('4/4',style,'normal',1));
+    }
   });
   it('전곡 모드에서도 각 파트가 원래 길이를 유지한다',()=>{
     for(const s of ALL_SONGS) for(const [i,p] of FULL_SONGS[s.id].parts.entries()) {

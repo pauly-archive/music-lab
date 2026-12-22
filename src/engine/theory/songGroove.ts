@@ -45,7 +45,22 @@ export function patternFor(name: GrooveName, meter: Meter): Groove {
   return GROOVES[name === 'compoundSoft' || name === 'compoundFull' ? 'ballad' : name];
 }
 
-export function grooveDrumBar(meter: Meter, name: GrooveName, kind: DrumBarKind): DrumHit[] {
+/** 홀수 마디는 한 타격을 바꾸어 두 마디짜리 독립 학습 패턴을 만든다. */
+function alternate(beats: number[], bpb: number, division: number, dense: boolean): number[] {
+  if (beats.length < 2) return [...beats];
+  const last = beats[beats.length - 1];
+  if (dense && beats.length >= 5) return beats.slice(0, -1);
+  const step = 1 / division;
+  // 마지막 타격을 빈 세분으로 옮긴다. 마디 길이나 화음은 바꾸지 않는다.
+  const next = [last + step, last - step].find(b => b > 0 && b < bpb && !beats.some(v => Math.abs(v - b) < 1e-6));
+  return next === undefined ? [...beats] : [...beats.slice(0, -1), next].sort((a,b) => a-b);
+}
+
+function beatDivision(name: GrooveName, meter: Meter): number {
+  return meter === '6/8' ? 3 : name === 'jazz' ? 6 : 4;
+}
+
+export function grooveDrumBar(meter: Meter, name: GrooveName, kind: DrumBarKind, bar = 0): DrumHit[] {
   const p = patternFor(name, meter);
   const sub = meterSub(meter);
   const bpb = chordBeats(meter);
@@ -57,9 +72,11 @@ export function grooveDrumBar(meter: Meter, name: GrooveName, kind: DrumBarKind)
       hits.push({ pos: b * sub, part, velocity: velocity * p.strength * (part === 'hat' && b % 1 !== 0 ? .7 : 1) });
     }
   };
-  add(p.kick, 'kick', .94);
+  const vary = (kind === 'normal' || !p.fill) && bar % 2 === 1;
+  const division = beatDivision(name,meter);
+  add(vary ? alternate(p.kick,bpb,division,false) : p.kick, 'kick', .94);
   add(p.snare, 'snare', .86);
-  add(p.hat, 'hat', .62);
+  add(vary ? alternate(p.hat,bpb,division,true) : p.hat, 'hat', .62);
   if (kind === 'first' && p.fill) add([0], 'crash', .8);
   if (kind === 'fill' && p.fill) {
     const steps = meter === '6/8' ? 3 : 4;
@@ -72,10 +89,10 @@ export function grooveDrumBar(meter: Meter, name: GrooveName, kind: DrumBarKind)
   return hits.sort((a,b) => a.pos - b.pos);
 }
 
-function positions(start: number, end: number, bpb: number, pattern: number[]): number[] {
+function positions(start: number, end: number, bpb: number, pattern: number[], division: number): number[] {
   const out = [start];
   for (let bar = Math.floor(start / bpb) * bpb; bar < end; bar += bpb)
-    for (const pos of pattern) {
+    for (const pos of (Math.round(bar / bpb) % 2 === 1 ? alternate(pattern,bpb,division,true) : pattern)) {
       const at = bar + pos;
       if (at > start + 1e-6 && at < end - 1e-6) out.push(at);
     }
@@ -94,7 +111,7 @@ export function grooveAccompEvents(kind: GrooveAccomp, slots: ChordSlot[], key: 
   let prevGuitar: number[] | null = null;
   const band = kind === 'band';
   const make = (part: 'guitar-acoustic' | 'piano' | 'bass', notes: number[], pattern: number[], end: number, velocity: number, arp = false) => {
-    const hits = positions(start, end, bpb, pattern);
+    const hits = positions(start, end, bpb, pattern, beatDivision(name,meter));
     hits.forEach((at, i) => {
       const gap = (hits[i+1] ?? end) - at;
       // 짧은 코드에서는 모든 구성음이 울리도록 화음을 함께 낸다.
@@ -135,7 +152,7 @@ export function grooveAccompEvents(kind: GrooveAccomp, slots: ChordSlot[], key: 
     const bars = Math.ceil(start/bpb);
     for (let bar = 0; bar < bars; bar++) {
       const shape = drumBarKind(bar,Math.floor(start/bpb));
-      for (const hit of grooveDrumBar(meter,name,shape)) {
+      for (const hit of grooveDrumBar(meter,name,shape,bar)) {
         const at = bar*bpb + hit.pos/meterSub(meter);
         if (at >= start-1e-6) continue;
         events.push({time:at*beat,midis:[],duration:Math.min(.3,(start-at)*beat),instrument:hit.part,velocity:hit.velocity*(band ? .85:1)});
