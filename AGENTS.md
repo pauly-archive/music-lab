@@ -109,10 +109,10 @@ CLAUDE.md 같은 도구별 파일은 이 파일을 불러오기만 하고, 규�
 
 ### 작성자
 
-- 커밋 작성자(author)는 저장소 주인 계정인 pauly00입니다. 메일은 GitHub noreply 주소 `137372760+pauly00@users.noreply.github.com`을 씁니다. 그래야 GitHub 기여 기록에 잡힙니다.
-- 작업을 시작할 때 `git config user.name "pauly00"`와 `git config user.email "137372760+pauly00@users.noreply.github.com"`를 저장소 설정으로 넣습니다.
-- AI 도구가 함께 작업했다면 본문 끝에 `Co-Authored-By:` 줄로 남깁니다.
-- 2026-12-18 이전 커밋 일부는 작업 환경의 기본 설정 때문에 작성자가 Claude로 남아 있습니다. 강제 push 금지 규칙에 따라 고치지 않고 그대로 둡니다.
+- 커밋 작성자와 커미터는 실제로 작업한 AI 도구로 적습니다. Claude는 `Claude <noreply@anthropic.com>`, Codex는 `Codex <codex@noreply.invalid>`를 씁니다. 저장소 주인의 이름과 메일은 쓰지 않습니다. .invalid는 실제 메일 주소가 될 수 없는 예약 도메인이라 다른 GitHub 계정과 연결되지 않습니다. 2026-12-22 이전 커밋은 강제 push 금지 규칙에 따라 그대로 둡니다.
+- 작업을 시작할 때 저장소 설정으로 `git config user.name "Claude"`와 `git config user.email "noreply@anthropic.com"`를 넣습니다. Codex는 같은 자리에 Codex 값을 넣습니다.
+- 작업한 도구가 붙이는 `Co-Authored-By:` 줄은 그대로 두어도 됩니다.
+- AI 도구가 작성한 커밋은 저장소 주인의 GitHub 기여 기록에 잡히지 않습니다.
 
 ### 금지
 
