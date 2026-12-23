@@ -5,6 +5,7 @@ import { CURRICULUM } from '@/content/curriculum';
 import { LESSONS, lessonsOfLevel } from '@/content/lessons';
 import { SONG_MAP } from '@/content/songs';
 import { CloudSection } from './CloudSync';
+import { TABS, type Tab } from './tabs';
 import { audio, type PianoSampleState } from '@/engine/audio/engine';
 import { TUNINGS } from '@/engine/theory/guitar';
 import type { AccidentalPref, LabelMode } from '@/engine/theory/notes';
@@ -12,15 +13,6 @@ import { useProgress, validateImport, type ExportFile, type Favorite } from '@/s
 import { DEFAULT_SETTINGS, useSettings, type Theme } from '@/store/settings';
 import { EAR_CHORD_SETS, EAR_INTERVAL_SETS, EAR_PROGRESSION_SETS, EAR_SCALE_SETS } from '@/engine/quiz';
 import { readingCategoryLabel } from '@/engine/reading';
-
-type Tab = 'progress' | 'favorites' | 'mistakes' | 'progressions' | 'settings';
-const TABS: { value: Tab; label: string }[] = [
-  { value: 'progress', label: '학습 진도' },
-  { value: 'favorites', label: '즐겨찾기' },
-  { value: 'mistakes', label: '오답 기록' },
-  { value: 'progressions', label: '저장한 코드 진행' },
-  { value: 'settings', label: '설정과 데이터' },
-];
 
 const KIND_LABEL: Record<Favorite['kind'], string> = {
   lesson: '레슨',

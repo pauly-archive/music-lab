@@ -120,7 +120,9 @@ engine은 React와 화면을 모르고, content는 engine의 타입만 씁니다
 ## 5. 라우팅과 배포 경로
 
 - react-router-dom의 BrowserRouter를 쓰고 basename은 Vite base와 같은 /music-lab/ 입니다.
-- GitHub Pages는 SPA 경로를 모르므로 빌드할 때 index.html을 404.html로 복사합니다. 직접 접속하거나 새로고침해도 앱이 열리고 라우터가 화면을 고릅니다. 이때 HTTP 상태 코드는 404이지만 화면은 정상입니다.
+- GitHub Pages는 SPA 경로를 모르므로 빌드할 때 index.html을 404.html로 복사합니다. 목록에 없는 주소로 직접 접속해도 앱이 열리고 라우터가 화면을 고릅니다. 이때 HTTP 상태 코드는 404이지만 화면은 정상입니다.
+- 빌드할 때 src/app/staticPages.ts가 고른 주소마다 index.html과 같은 내용의 html도 만듭니다. 고정 화면과 레벨, 레슨, 용어, 곡, 장르, 아티스트, 테크닉, 내 학습 탭 주소는 직접 접속해도 HTTP 상태 코드가 200입니다. 예를 들어 /music-lab/explore/chords는 explore/chords.html이 받습니다. 아래에 다른 주소가 있는 learn과 metal 같은 주소는 learn/index.html처럼 폴더의 index.html도 만듭니다.
+- src/tests/staticPages.test.ts가 App.tsx의 경로를 빠짐없이 다루는지 확인합니다. 내 학습 탭 목록은 주소 목록과 화면이 함께 쓰도록 src/features/my/tabs.ts에 둡니다.
 - 화면 컴포넌트는 React.lazy로 나누어 처음 접속할 때 내려받는 양을 줄입니다. VexFlow도 오선이 필요한 화면에서만 불러옵니다.
 
 ## 6. 콘텐츠 데이터

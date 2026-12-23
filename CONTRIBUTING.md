@@ -25,7 +25,7 @@ npm run dev
 | npm run typecheck | TypeScript 타입 검사 |
 | npm run lint | oxlint 검사, 경고도 실패 |
 | npm test | Vitest 단위 테스트 |
-| npm run build | 타입 검사 뒤 dist 빌드, 404.html 생성 |
+| npm run build | 타입 검사 뒤 dist 빌드, 404.html과 주소별 html 생성 |
 | npm run preview | 빌드 결과 미리 보기 |
 | npm run check | 위 검사를 모두 차례로 실행 |
 

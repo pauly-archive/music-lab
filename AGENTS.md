@@ -143,7 +143,7 @@ CLAUDE.md 같은 도구별 파일은 이 파일을 불러오기만 하고, 규�
 1. main에 push하면 GitHub Actions가 검사와 빌드를 한 뒤 dist를 gh-pages 브랜치에 일반 push로 올립니다.
 2. GITHUB_TOKEN으로 올린 커밋은 Pages 빌드를 자동으로 시작하지 않으므로, 워크플로가 Pages 빌드를 직접 요청하고 완료를 기다립니다.
 3. Pages 소스는 gh-pages 브랜치 루트입니다. Pages가 꺼져 있으면 워크플로가 켜기를 시도합니다.
-4. Vite base는 /music-lab/ 이고, 빌드할 때 index.html을 404.html로 복사해 새로고침과 직접 접속을 처리합니다.
+4. Vite base는 /music-lab/ 이고, 빌드할 때 index.html을 404.html로 복사해 새로고침과 직접 접속을 처리합니다. src/app/staticPages.ts가 고른 주소마다 같은 html도 만들어 직접 접속해도 200으로 받으므로, 경로를 더하거나 바꾸면 이 파일도 같이 고칩니다. 빠진 경로는 src/tests/staticPages.test.ts가 잡습니다.
 5. 배포했다고 보고하기 전에 실제 주소에 접속해 확인합니다.
 
 ## 12. 개인정보
