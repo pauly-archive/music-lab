@@ -146,7 +146,7 @@ export const HANRORO_MORE: Song[] = [
   },
 ];
 
-/** 공개 채보를 찾지 못한 곡. 코드는 지어내지 않고 발매 정보만 적는다 */
+/** 공개 채보를 찾지 못했거나 코드 길이와 원곡 템포 자료가 부족한 곡. 코드는 지어내지 않고 발매 정보만 적는다 */
 export interface UnchartedSong {
   title: string;
   titleEn?: string;
