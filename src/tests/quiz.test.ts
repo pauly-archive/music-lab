@@ -2,15 +2,20 @@ import { describe, expect, it } from 'vitest';
 import {
   EAR_CHORD_SETS,
   EAR_INTERVAL_SETS,
+  EAR_PROGRESSION_SETS,
   EAR_SCALE_SETS,
   earChordQuestion,
   earIntervalQuestion,
+  earProgressionQuestion,
   earScaleQuestion,
   semitonesBetween,
   THEORY_GENERATORS,
   type Rng,
 } from '@/engine/quiz';
-import { Interval } from 'tonal';
+import { Interval, Note } from 'tonal';
+import { buildChord } from '@/engine/theory/chords/build';
+import { parseChordSymbol } from '@/engine/theory/chords/parse';
+import { romanToSymbol } from '@/engine/theory/progression';
 
 /** 결정적 난수 (mulberry32) */
 function seeded(seed: number): Rng {
@@ -68,6 +73,49 @@ describe('청음 문제 생성기', () => {
       const q = earScaleQuestion(rng, set);
       expect(q.choices.map((c) => c.id)).toContain(q.answer);
       expect(q.notes.length).toBe(8);
+    }
+  });
+});
+
+describe('코드 진행 청음', () => {
+  for (const [setId, set] of Object.entries(EAR_PROGRESSION_SETS)) {
+    it(`${setId}: 4개 코드가 I로 시작하고, 보기 4개는 중복 없이 정답을 하나 포함한다`, () => {
+      const rng = seeded(setId.length * 13 + 5);
+      for (let i = 0; i < 200; i++) {
+        const q = earProgressionQuestion(rng, setId);
+        const romans = q.answer.split(' - ');
+        expect(romans.length).toBe(4);
+        expect(q.choices.length).toBe(4);
+        expect(new Set(q.choices.map((c) => c.id)).size).toBe(4);
+        expect(q.choices.filter((c) => c.id === q.answer).length).toBe(1);
+        for (const c of q.choices) {
+          const rs = c.id.split(' - ');
+          expect(rs[0]).toBe('I');
+          for (const r of rs) expect(set.items).toContain(r);
+          expect(rs.some((x, k) => k > 0 && x === rs[k - 1])).toBe(false);
+        }
+        expect(q.category).toBe(`ear:progression:${setId}`);
+      }
+    });
+  }
+
+  it('울리는 소리가 로마 숫자 진행과 같다: 베이스는 근음, 위 성부는 코드 구성음', () => {
+    const rng = seeded(2026);
+    for (let i = 0; i < 300; i++) {
+      const q = earProgressionQuestion(rng, 'diatonic');
+      const romans = q.answer.split(' - ');
+      const tonic = parseChordSymbol(q.chords![0].symbol)!.root;
+      q.chords!.forEach((c, k) => {
+        expect(romanToSymbol(romans[k], tonic)).toBe(c.symbol);
+        const p = parseChordSymbol(c.symbol)!;
+        const tones = new Set(buildChord(p.root, p.type).tones.map((t) => Note.chroma(t.pc)));
+        const [bass, ...upper] = c.midis;
+        expect(bass % 12).toBe(Note.chroma(p.root));
+        expect(upper.length).toBe(3);
+        expect(new Set(upper.map((m) => m % 12))).toEqual(tones);
+        expect(Math.max(...upper)).toBeLessThanOrEqual(84);
+        expect(bass).toBeLessThan(Math.min(...upper));
+      });
     }
   });
 });

@@ -10,6 +10,8 @@ import { TUNINGS } from '@/engine/theory/guitar';
 import type { AccidentalPref, LabelMode } from '@/engine/theory/notes';
 import { useProgress, validateImport, type ExportFile, type Favorite } from '@/store/progress';
 import { DEFAULT_SETTINGS, useSettings, type Theme } from '@/store/settings';
+import { EAR_CHORD_SETS, EAR_INTERVAL_SETS, EAR_PROGRESSION_SETS, EAR_SCALE_SETS } from '@/engine/quiz';
+import { readingCategoryLabel } from '@/engine/reading';
 
 type Tab = 'progress' | 'favorites' | 'mistakes' | 'progressions' | 'settings';
 const TABS: { value: Tab; label: string }[] = [
@@ -42,15 +44,23 @@ const CATEGORY_LABEL: Record<string, string> = {
   'rhythm-swing': '리듬: 스윙 구별',
 };
 
+const EAR_KINDS: Record<string, { label: string; sets: Record<string, { label: string }> }> = {
+  interval: { label: '음정', sets: EAR_INTERVAL_SETS },
+  chord: { label: '코드', sets: EAR_CHORD_SETS },
+  scale: { label: '음계', sets: EAR_SCALE_SETS },
+  progression: { label: '코드 진행', sets: EAR_PROGRESSION_SETS },
+};
+
 function categoryLabel(c: string): string {
   if (CATEGORY_LABEL[c]) return CATEGORY_LABEL[c];
   if (c.startsWith('lesson:')) return `레슨: ${LESSONS.find((l) => l.id === c.slice(7))?.title ?? c.slice(7)}`;
   if (c.startsWith('song:')) return `곡 분석: ${SONG_MAP[c.slice(5)]?.title ?? c.slice(5)}`;
   if (c.startsWith('ear:')) {
     const [, kind, set] = c.split(':');
-    return `청음: ${kind === 'interval' ? '음정' : kind === 'chord' ? '코드' : '음계'} (${set})`;
+    const ear = EAR_KINDS[kind];
+    return ear ? `청음: ${ear.label}, ${ear.sets[set]?.label ?? set}` : c;
   }
-  return c;
+  return readingCategoryLabel(c) ?? c;
 }
 
 export default function MyLearningPage() {

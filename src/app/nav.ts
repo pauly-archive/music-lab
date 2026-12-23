@@ -69,6 +69,7 @@ export const NAV: NavGroup[] = [
       { path: '/practice/ear-training', label: '청음 훈련', status: 'ready' },
       { path: '/practice/quiz', label: '이론 퀴즈', status: 'ready' },
       { path: '/practice/rhythm', label: '리듬 훈련', status: 'ready' },
+      { path: '/practice/reading', label: '악보 읽기', status: 'ready' },
       { path: '/lab/metronome', label: '메트로놈', status: 'ready' },
     ],
   },

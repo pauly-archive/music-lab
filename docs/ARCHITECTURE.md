@@ -14,7 +14,8 @@ src
   engine
     theory    음악 이론 계산. React를 모르는 순수 함수
     audio     Web Audio 합성 엔진
-    quiz.ts   퀴즈와 청음 문제 생성
+    quiz.ts   퀴즈와 청음 문제 생성 (코드 진행 청음 포함)
+    reading.ts 악보 읽기 문제 생성
   content     레슨, 커리큘럼, 사전, 메탈과 기타, 곡 분석 데이터
   components  피아노, 지판, 오선, 타브, 공통 UI
   features    화면 단위 컴포넌트

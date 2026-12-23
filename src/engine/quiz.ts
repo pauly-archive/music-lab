@@ -11,6 +11,7 @@ import { CIRCLE_OF_FIFTHS, keySignatureOf } from './theory/keys';
 import { fmt, koreanKeyName, midiOf, pcOf } from './theory/notes';
 import { ascending, buildScale, diatonicChords } from './theory/scales/build';
 import { SCALE_TYPE_MAP } from './theory/scales/catalog';
+import { analyzeChordInKey, bassMidi, romanToSymbol, voiceLead } from './theory/progression';
 
 export type Rng = () => number;
 
@@ -167,6 +168,8 @@ export interface EarQuestion {
   choices: { id: string; label: string }[];
   answer: string;
   reveal: string;
+  /** 코드 진행 문제: 코드마다 기호와 함께 울릴 음 (베이스 포함 MIDI) */
+  chords?: { symbol: string; midis: number[] }[];
 }
 
 export const EAR_INTERVAL_SETS: Record<string, { label: string; items: string[] }> = {
@@ -230,6 +233,70 @@ export function earScaleQuestion(rng: Rng, setId: string): EarQuestion {
     choices: items.map((i) => ({ id: i, label: SCALE_TYPE_MAP[i].nameKo })),
     answer: id,
     reveal: `${fmt(root)} ${SCALE_TYPE_MAP[id].nameKo}: ${s.notes.map((n) => fmt(n.pc)).join(' ')}`,
+  };
+}
+
+export const EAR_PROGRESSION_SETS: Record<string, { label: string; items: string[] }> = {
+  primary: { label: '주요 3화음 (I, IV, V)', items: ['I', 'IV', 'V'] },
+  six: { label: 'vi 포함', items: ['I', 'IV', 'V', 'vi'] },
+  diatonic: { label: '다이어토닉 (I부터 vi까지)', items: ['I', 'ii', 'iii', 'IV', 'V', 'vi'] },
+};
+
+/** 문제에 쓰는 장조. 피아노 소리가 너무 낮거나 높지 않은 조로 고른다 */
+const PROGRESSION_TONICS = ['C', 'D', 'Eb', 'E', 'F', 'G', 'A', 'Bb'];
+const PROGRESSION_LENGTH = 4;
+
+/** 첫 코드는 I로 시작해 조를 알려 주고, 같은 코드는 연달아 나오지 않는다 */
+function randomProgression(rng: Rng, items: string[]): string[] {
+  const out = ['I'];
+  while (out.length < PROGRESSION_LENGTH) {
+    const r = pick(rng, items);
+    if (r !== out[out.length - 1]) out.push(r);
+  }
+  return out;
+}
+
+const hasRepeat = (xs: string[]) => xs.some((x, i) => i > 0 && x === xs[i - 1]);
+
+/** 정답과 한두 자리만 다른 진행으로 오답 보기를 만든다 */
+function progressionChoices(rng: Rng, answer: string[], items: string[]): string[][] {
+  const seen = new Set([answer.join(' - ')]);
+  const out = [answer];
+  for (let guard = 0; out.length < 4 && guard < 500; guard++) {
+    const c = [...answer];
+    const changes = 1 + Math.floor(rng() * 2);
+    for (let k = 0; k < changes; k++) c[1 + Math.floor(rng() * (PROGRESSION_LENGTH - 1))] = pick(rng, items);
+    const id = c.join(' - ');
+    if (hasRepeat(c) || seen.has(id)) continue;
+    seen.add(id);
+    out.push(c);
+  }
+  return shuffle(rng, out);
+}
+
+/** 코드 진행을 듣고 로마 숫자 진행을 고른다. 장조만 다룬다 */
+export function earProgressionQuestion(rng: Rng, setId: string): EarQuestion {
+  const items = EAR_PROGRESSION_SETS[setId]?.items ?? EAR_PROGRESSION_SETS.primary.items;
+  const tonic = pick(rng, PROGRESSION_TONICS);
+  const romans = randomProgression(rng, items);
+  const choices = progressionChoices(rng, romans, items).map((c) => c.join(' - '));
+  let prev: number[] | null = null;
+  const chords = romans.map((r) => {
+    const symbol = romanToSymbol(r, tonic) ?? tonic;
+    const chord = analyzeChordInKey(symbol, tonic, 'major')!.chord;
+    const upper = voiceLead(chord, prev, { floor: 55, maxNotes: 3 });
+    prev = upper;
+    return { symbol, midis: [bassMidi(chord), ...upper] };
+  });
+  const answer = romans.join(' - ');
+  return {
+    category: `ear:progression:${setId}`,
+    notes: [],
+    together: false,
+    choices: choices.map((c) => ({ id: c, label: c })),
+    answer,
+    reveal: `${koreanKeyName(tonic, 'major')}(${fmt(tonic)}): ${chords.map((c) => fmt(c.symbol)).join(' - ')}`,
+    chords,
   };
 }
 
