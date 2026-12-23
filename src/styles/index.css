@@ -208,6 +208,15 @@ body {
     @apply border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-fg)];
   }
 
+  /* 드럼 편집 칸. 켜진 칸만 강조색으로 채운다 */
+  .step-cell {
+    @apply h-7 w-6 shrink-0 rounded-sm border border-[var(--border-strong)] bg-[var(--bg)] hover:bg-[var(--bg-subtle)];
+  }
+
+  .step-cell[aria-pressed='true'] {
+    @apply border-[var(--accent)] bg-[var(--accent)];
+  }
+
   .input,
   .select {
     @apply min-h-9 rounded-md border border-[var(--border-strong)] bg-[var(--bg)] px-2.5 text-sm text-[var(--fg)];
