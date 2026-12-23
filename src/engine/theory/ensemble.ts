@@ -32,7 +32,7 @@ export const PATTERNS: Record<TrackId, PatternInfo[]> = {
     { id: 'rock', label: '기본 8비트', plays: '킥 1박, 3박, 3박 뒤 8분 엇박, 스네어 2, 4박, 하이햇 8분음표' },
     { id: 'half', label: '하프타임', plays: '스네어를 2, 4박 대신 3박에만 쳐서 한 마디가 두 마디처럼 늘어난 느낌을 줌' },
     { id: 'sixteen', label: '16비트', plays: '하이햇을 16분음표로 잘게 치고 킥을 1박, 2박 뒤 8분 엇박, 3박에 침' },
-    { id: 'four', label: '포 온 더 플로어', plays: '킥을 네 박마다 치고 스네어는 2, 4박, 하이햇은 박 사이 엇박에 둠' },
+    { id: 'four', label: '포 온 더 플로어', plays: '킥을 1, 2, 3, 4박 모두 치고 스네어는 2, 4박, 하이햇은 박 사이 엇박에 둠' },
     { id: 'custom', label: '직접 편집', plays: '아래 드럼 편집 칸에서 켠 자리만 침' },
   ],
   bass: [
