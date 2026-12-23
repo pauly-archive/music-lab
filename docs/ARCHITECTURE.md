@@ -81,9 +81,11 @@ engine은 React와 화면을 모르고, content는 engine의 타입만 씁니다
 | settings | music-lab:settings | 테마, 음이름 표기, 샵과 플랫 선호, 음량과 음소거, 주파수와 키 안내 표시, 기타 튜닝 |
 | progress | music-lab:progress | 완료한 레슨, 즐겨찾기, 분야별 정답 통계, 오답 기록, 저장한 코드 진행 |
 | 작곡 실험실 | music-lab:compositions, music-lab:composition-current | 저장한 작곡 작업과 지금 고치는 작업 |
+| 리프 실험실 | music-lab:riffs | 저장한 리프 최대 30개. JSON 파일로 내보내고 가져옵니다 |
 
 - 공통 서버 계정으로 로그인하면 progress와 작곡 기록 키 앞에 music-lab:account:<내부 ID>: 가 붙어 계정마다 따로 저장합니다. src/store/recordScope.ts가 이 공간을 나눕니다.
-- 공통 서버에 올리는 것은 progress와 compositions와 composition-current 세 항목뿐입니다. 환경 설정과 곡별 직접 입력 멜로디는 브라우저에만 남습니다.
+- 공통 서버에 올리는 것은 progress와 compositions와 composition-current 세 항목뿐입니다. 환경 설정과 곡별 직접 입력 멜로디와 저장한 리프는 브라우저에만 남습니다. 리프도 로그인하면 계정별 접두사가 붙은 키에 따로 저장합니다.
+- 저장한 리프를 서버에 올리지 않는 이유는 서버 기록 검사(validateRecords)가 모르는 항목을 거부하기 때문입니다. 새 항목을 더하면 예전 화면이 열린 기기에서 동기화 오류가 날 수 있어, 호환을 확인한 뒤에만 동기화 대상에 넣습니다.
 
 - zustand persist로 저장하고 version 필드를 둡니다.
 - 내 학습 화면에서 JSON 파일로 내보내고 가져옵니다. 가져올 때 형식을 검사해 맞지 않으면 반영하지 않습니다.

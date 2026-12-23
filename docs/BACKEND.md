@@ -33,6 +33,7 @@ Music Lab 의 화면은 GitHub Pages 의 정적 파일이고 기록은 먼저 �
 | `composition-current` | 작곡 실험실에서 지금 고치고 있는 작업 | 올림 |
 | `music-lab:settings` | 테마와 음이름 표기와 음량과 기타 튜닝 같은 환경 설정 | 올리지 않음 |
 | 곡별 직접 입력 멜로디 | 전곡 모드에서 찍은 음 | 올리지 않음 |
+| `riffs` | 리프 실험실에 저장한 리프. 다른 기기로는 JSON 파일로 옮깁니다 | 올리지 않음 |
 
 ```json
 { "app": "music-lab", "savedAt": "2026-12-23T00:00:00.000Z", "data": { "progress": {}, "compositions": [], "composition-current": {} } }

@@ -235,3 +235,102 @@ export function parseSteps(spec: string): RiffStep[] {
       return st;
     });
 }
+
+// 저장과 파일
+// 저장한 리프는 이 브라우저(계정별 저장 공간)에만 둔다. 다른 기기로는 JSON 파일로 옮긴다.
+
+/** 리프 길이로 고를 수 있는 칸 수 (1마디, 2마디) */
+export const RIFF_LENGTHS: readonly number[] = [16, 32];
+export const MAX_SAVED_RIFFS = 30;
+export const RIFF_NAME_MAX = 40;
+
+export interface SavedRiff {
+  id: string;
+  name: string;
+  savedAt: string;
+  drumId: string;
+  riff: Riff;
+}
+
+export interface RiffFile {
+  app: 'music-lab';
+  kind: 'riff';
+  version: 1;
+  name: string;
+  drumId: string;
+  riff: Riff;
+}
+
+const STEP_KEYS = new Set(['deg', 'power', 'pm', 'accent']);
+const isObj = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object' && !Array.isArray(x);
+const isBools = (x: unknown, n: number) => Array.isArray(x) && x.length === n && x.every((v) => typeof v === 'boolean');
+
+/** 파일이나 저장 기록에서 읽은 값이 리프 형식에 맞는지 검사한다 */
+export function isRiff(x: unknown, scales: readonly string[]): x is Riff {
+  if (!isObj(x)) return false;
+  const { root, scale, bpm, steps, drums } = x;
+  if (typeof root !== 'string' || !/^[A-G][#b]?$/.test(root)) return false;
+  if (typeof scale !== 'string' || !scales.includes(scale)) return false;
+  if (typeof bpm !== 'number' || !Number.isInteger(bpm) || bpm < 40 || bpm > 240) return false;
+  if (!Array.isArray(steps) || !RIFF_LENGTHS.includes(steps.length)) return false;
+  const rowCount = buildScale(root, scale).notes.length + 1;
+  const stepOk = (s: unknown) =>
+    isObj(s) &&
+    Object.keys(s).every((k) => STEP_KEYS.has(k)) &&
+    (s.deg === null || (typeof s.deg === 'number' && Number.isInteger(s.deg) && s.deg >= 0 && s.deg < rowCount)) &&
+    ['power', 'pm', 'accent'].every((k) => s[k] === undefined || typeof s[k] === 'boolean');
+  if (!steps.every(stepOk)) return false;
+  return isObj(drums) && isBools(drums.kick, steps.length) && isBools(drums.snare, steps.length) && isBools(drums.hat, steps.length);
+}
+
+export function cleanRiffName(name: string): string {
+  return name.replace(/\s+/g, ' ').trim().slice(0, RIFF_NAME_MAX) || '이름 없는 리프';
+}
+
+export function riffFile(name: string, drumId: string, riff: Riff): RiffFile {
+  return { app: 'music-lab', kind: 'riff', version: 1, name: cleanRiffName(name), drumId, riff };
+}
+
+/** 리프 파일을 읽는다. 형식이 맞지 않으면 이유를 담은 오류를 던진다 */
+export function parseRiffFile(text: string, scales: readonly string[], drumIds: readonly string[]): { name: string; drumId: string; riff: Riff } {
+  let data: unknown;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    throw new Error('JSON 파일이 아닙니다.');
+  }
+  if (!isObj(data) || data.app !== 'music-lab' || data.kind !== 'riff') throw new Error('Music Lab 리프 파일이 아닙니다.');
+  if (data.version !== 1) throw new Error('지원하지 않는 리프 파일 버전입니다.');
+  if (!isRiff(data.riff, scales)) throw new Error('리프 내용이 올바르지 않습니다.');
+  const drumId = typeof data.drumId === 'string' && drumIds.includes(data.drumId) ? data.drumId : drumIds[0];
+  return { name: cleanRiffName(typeof data.name === 'string' ? data.name : ''), drumId, riff: data.riff };
+}
+
+/** 저장 기록을 읽는다. 형식이 맞지 않는 항목은 건너뛴다 */
+export function parseSavedRiffs(raw: string | null, scales: readonly string[], drumIds: readonly string[]): SavedRiff[] {
+  if (!raw) return [];
+  let data: unknown;
+  try {
+    data = JSON.parse(raw);
+  } catch {
+    return [];
+  }
+  if (!Array.isArray(data)) return [];
+  return data
+    .filter(
+      (s): s is SavedRiff =>
+        isObj(s) && typeof s.id === 'string' && typeof s.name === 'string' && typeof s.savedAt === 'string' && typeof s.drumId === 'string' && drumIds.includes(s.drumId) && isRiff(s.riff, scales),
+    )
+    .slice(0, MAX_SAVED_RIFFS);
+}
+
+/** 같은 이름이 있으면 바꾸고, 새 항목을 맨 앞에 둔다 */
+export function addSavedRiff(list: SavedRiff[], entry: SavedRiff): SavedRiff[] {
+  return [entry, ...list.filter((s) => s.name !== entry.name)].slice(0, MAX_SAVED_RIFFS);
+}
+
+/** 내보낼 파일 이름. 운영체제와 브라우저에 따라 한글 파일 이름이 깨질 수 있어 영문과 날짜만 쓴다 */
+export function riffFileName(at: Date): string {
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `music-lab-riff-${at.getFullYear()}${p(at.getMonth() + 1)}${p(at.getDate())}-${p(at.getHours())}${p(at.getMinutes())}.json`;
+}

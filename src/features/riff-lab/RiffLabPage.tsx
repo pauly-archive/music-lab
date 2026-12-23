@@ -4,6 +4,7 @@
  * - 파워코드, 팜 뮤트, 강세를 칸마다 켠다
  * - 기본 드럼과 메트로놈을 함께 반복 재생한다
  * - 타브와 지판에 현재 연주 위치를 보여 주고, 리프를 분석한다
+ * - 만든 리프를 브라우저에 저장하고 JSON 파일로 내보내거나 가져온다
  * 프리셋은 직접 만든 학습용 패턴이며 실제 곡의 리프가 아니다.
  */
 import { DrumKit, LimbLegend, grooveStrikes } from '@/components/drums/DrumKit';
@@ -34,6 +35,7 @@ import { DRUM_MAP, DRUM_PRESETS, RIFF_PRESETS, RIFF_PRESET_MAP, RIFF_SCALES } fr
 import { playNotes, usePlayer } from '@/hooks/useAudio';
 import { GuitarToneSelect } from '@/components/guitar/ToneSelect';
 import { useSettings } from '@/store/settings';
+import { RiffStorage } from './RiffStorage';
 
 const DRUM_PART_NAMES = Object.fromEntries(DRUM_PARTS.map((p) => [p.id, p.name])) as Record<(typeof DRUM_PARTS)[number]['id'], string>;
 type DrumRow = keyof DrumPattern;
@@ -114,6 +116,10 @@ export default function RiffLabPage() {
       hat: fit(riff.drums.hat, len, (i) => riff.drums.hat[i % riff.drums.hat.length]),
     };
     apply({ ...riff, steps, drums });
+  };
+  const loadRiff = (r: Riff, d: string) => {
+    setDrumId(d);
+    apply(r, riffRows(tuning, r.root, r.scale));
   };
   const pickDrums = (id: string) => {
     setDrumId(id);
@@ -278,6 +284,8 @@ export default function RiffLabPage() {
           칸 하나가 16분음표이고 굵은 세로선이 한 박입니다. 음 칸을 누르면 그 음이 들어가고 다시 누르면 쉼이 됩니다. 파워, 뮤트, 강세는 음이 있는 칸에서만 켤 수 있습니다.
         </p>
       </Section>
+
+      <RiffStorage riff={riff} drumId={drumId} defaultName={preset && !edited ? preset.name : '내 리프'} onLoad={loadRiff} />
 
       <Section title="타브와 지판">
         <TabGrid phrase={phrase} active={active} />
