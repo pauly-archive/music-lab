@@ -14,6 +14,7 @@ import { parseChordSymbol } from '@/engine/theory/chords/parse';
 import { SCALE_TYPE_MAP } from '@/engine/theory/scales/catalog';
 import { CHORD_TYPES } from '@/engine/theory/chords/catalog';
 import { analyzeInterval } from '@/engine/theory/intervals';
+import { Note } from 'tonal';
 // Vite 의 ?raw 가져오기는 기본 내보내기로 문자열을 준다.
 // eslint-disable-next-line import/default
 import appSource from '@/app/App.tsx?raw';
@@ -75,6 +76,13 @@ describe('레슨 콘텐츠', () => {
         if (b.type === 'chords') for (const s of b.symbols) expect(parseChordSymbol(s), `${l.id}: ${s}`).not.toBeNull();
         if (b.type === 'scale') expect(SCALE_TYPE_MAP[b.scale], `${l.id}: ${b.scale}`).toBeTruthy();
         if (b.type === 'interval') expect(analyzeInterval(b.from, b.to).name).not.toBe('');
+        if (b.type === 'notes') for (const n of b.notes) expect(Note.get(n).midi, `${l.id}: ${n}`).not.toBeNull();
+        if (b.type === 'voicings')
+          for (const v of b.items) {
+            expect(v.label, l.id).not.toBe('');
+            expect(v.notes.length, `${l.id}: ${v.label}`).toBeGreaterThan(0);
+            for (const n of v.notes) expect(Note.get(n).midi, `${l.id}: ${v.label} ${n}`).not.toBeNull();
+          }
       });
     }
   });

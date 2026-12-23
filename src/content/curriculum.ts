@@ -261,7 +261,10 @@ export const CURRICULUM: Level[] = [
       '낮은음자리표',
       '악보 읽기',
     ],
-    tools: [{ to: '/lab/metronome', label: '메트로놈' }],
+    tools: [
+      { to: '/lab/metronome', label: '메트로놈' },
+      { to: '/practice/reading', label: '악보 읽기 연습' },
+    ],
   },
   {
     level: 12,

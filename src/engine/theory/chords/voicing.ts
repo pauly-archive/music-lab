@@ -216,6 +216,32 @@ export function voiceChord(chord: Chord, id: VoicingId, opts: VoicingOptions = {
   return { id, notes, omitted };
 }
 
+export type RootlessForm = 'A' | 'B';
+
+/**
+ * 루트리스 보이싱의 A형과 B형.
+ * A형은 아래에서 3음, 5음(코드에 13음이 있으면 13음), 7음, 9음 순서이고, B형은 7음, 9음, 3음, 5음(또는 13음) 순서입니다.
+ * A형의 아래 두 음을 한 옥타브 올리면 B형이 됩니다. 가장 낮은 음은 floor(기본 D3) 이상에 둡니다.
+ * 3음, 7음, 9음 가운데 하나라도 없는 코드는 null 을 돌려줍니다.
+ */
+export function rootlessForm(chord: Chord, form: RootlessForm, floor = 'D3'): VoicedNote[] | null {
+  const pick = (n: number) => chord.tones.find((t) => tokenNumber(t.token) === n);
+  const third = pick(3);
+  const seventh = pick(7);
+  const ninth = pick(9);
+  const color = pick(13) ?? pick(5);
+  if (!third || !seventh || !ninth || !color) return null;
+  const order = form === 'A' ? [third, color, seventh, ninth] : [seventh, ninth, third, color];
+  let low = midiOf(floor);
+  const out: { pitch: string; token: string | null }[] = [];
+  for (const t of order) {
+    const p = placeAbove(t.pc, low, true);
+    out.push({ pitch: p, token: t.token });
+    low = midiOf(p) + 1;
+  }
+  return toNotes(out);
+}
+
 export function inversionName(n: number): string {
   return ['기본형 (근음이 가장 아래)', '1전위 (3음이 가장 아래)', '2전위 (5음이 가장 아래)', '3전위 (7음이 가장 아래)'][n] ?? `${n}전위`;
 }

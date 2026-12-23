@@ -87,6 +87,8 @@ function BlockView({ block: b }: { block: Block }) {
       return <IntervalBlock from={b.from} to={b.to} caption={b.caption} />;
     case 'scale':
       return <ScaleBlock root={b.root} scale={b.scale} caption={b.caption} />;
+    case 'voicings':
+      return <VoicingsBlock items={b.items} caption={b.caption} />;
     case 'notes':
       return <NotesBlock notes={b.notes} caption={b.caption} together={b.together} />;
     case 'more':
@@ -196,7 +198,8 @@ function ChordsBlock({ symbols, caption }: { symbols: string[]; caption?: string
             aria-pressed={i === active}
             onClick={() => {
               setSel(i);
-              player.run(simultaneous(c.notes.map((n) => n.midi), 1.6));
+              // 누른 코드가 재생되는 동안에도 그 버튼이 눌린 상태로 보이도록 순서를 넘긴다
+              player.run(simultaneous(c.notes.map((n) => n.midi), 1.6).map((e) => ({ ...e, index: i })));
             }}
           >
             {fmt(c.name)}
@@ -286,6 +289,56 @@ function ScaleBlock({ root, scale, caption }: { root: string; scale: string; cap
         </span>
       </div>
       <MiniPiano midis={midis} marks={marks} />
+    </Figure>
+  );
+}
+
+/** 정해 둔 보이싱을 차례로 비교합니다. 앞 보이싱에 없던 높이의 음을 노란색으로 표시합니다 */
+function VoicingsBlock({ items, caption }: { items: { label: string; notes: string[] }[]; caption?: string }) {
+  const player = usePlayer();
+  const [sel, setSel] = useState(0);
+  if (!items.length) return null;
+  const list = items.map((it) => ({ ...it, midis: it.notes.map(midiOf) }));
+  const cur = list[Math.min(sel, list.length - 1)];
+  const prev = sel > 0 ? list[sel - 1] : null;
+  const prevMidis = new Set(prev?.midis ?? []);
+  const marks = new Map<number, KeyMark>(
+    cur.notes.map((p, i) => [cur.midis[i], { role: (prev && !prevMidis.has(cur.midis[i]) ? 'added' : 'selected') as MarkRole, label: fmt(p.replace(/\d+$/, '')) }]),
+  );
+  const playAll = () => player.run(list.map((v, i) => ({ time: i * 1.3, midis: v.midis, duration: 1.2, instrument: 'piano' as const, index: i })));
+  const active = player.playing && player.step !== null ? player.step : sel;
+  return (
+    <Figure caption={caption}>
+      <div className="flex flex-wrap items-center gap-1">
+        {list.map((v, i) => (
+          <button
+            key={v.label + i}
+            className="chip"
+            aria-pressed={i === active}
+            onClick={() => {
+              setSel(i);
+              player.run(simultaneous(v.notes, 1.6).map((e) => ({ ...e, index: i })));
+            }}
+          >
+            {fmt(v.label)}
+          </button>
+        ))}
+        <span className="ml-auto flex gap-1">
+          <button className="btn btn-sm" onClick={playAll}>
+            차례로 듣기
+          </button>
+          {player.playing ? (
+            <button className="btn btn-sm" onClick={player.stop}>
+              정지
+            </button>
+          ) : null}
+        </span>
+      </div>
+      <p className="muted mt-2 text-sm">
+        {fmt(cur.label)}: {cur.notes.map(fmt).join(' ')}
+        {prev ? <span className="faint"> (앞 보이싱에 없던 음은 노란색)</span> : null}
+      </p>
+      <MiniPiano midis={cur.midis} marks={marks} />
     </Figure>
   );
 }

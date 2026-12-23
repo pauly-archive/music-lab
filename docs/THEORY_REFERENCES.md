@@ -29,7 +29,7 @@
 
 - 대문자는 장화음, 소문자는 단화음, °는 감화음, ø는 반감7화음, +는 증화음입니다.
 - ♭과 ♯는 같은 으뜸음의 장음계를 기준으로 붙입니다. 그래서 C 단조의 A♭ 장화음은 ♭VI입니다.
-- 세컨더리 도미넌트는 V/ii처럼 목표 화음을 빗금 뒤에 적습니다.
+- 세컨더리 도미넌트는 V/ii처럼 목표 화음을 빗금 뒤에 적습니다. 세컨더리 리딩톤도 vii°7/V처럼 같은 방식으로 적습니다.
 
 ### 내슈빌 넘버
 
@@ -61,6 +61,9 @@
 - Cmaj13의 이론 구성음은 일곱 음이지만, 실제 연주에서는 3음과 단9도로 부딪히는 11음 F를 흔히 뺍니다. 이것도 절대 규칙이 아니라 흔한 보이싱으로 설명합니다.
 - 파워코드는 3음이 없으므로 장화음도 단화음도 아니라고 설명합니다.
 - 장르와 기법의 영향 관계는 계보처럼 단정하지 않습니다.
+- 세컨더리 리딩톤에서 장화음 목표 앞에 감7화음과 반감7화음 가운데 어느 쪽을 더 많이 쓰는지는 자료마다 설명이 달라 단정하지 않고, 둘 다 쓸 수 있다고만 설명합니다.
+- 루트리스 보이싱의 가장 낮은 음 D3과 가장 높은 음 A4는 Harvey Mudd College 강의 자료의 경험칙으로 소개하고 규칙으로 쓰지 않습니다.
+- 리하모니제이션 레슨의 다섯 마디 선율은 이 사이트에서 연습용으로 만든 것이고, 기존 곡의 선율이 아닙니다.
 
 ## 4. 참고한 자료
 
@@ -90,11 +93,22 @@
 - [Secondary chord](https://en.wikipedia.org/wiki/Secondary_chord)
 - [Borrowed chord](https://en.wikipedia.org/wiki/Borrowed_chord)
 - [Tritone substitution](https://en.wikipedia.org/wiki/Tritone_substitution)
+- [Chord substitution](https://en.wikipedia.org/wiki/Chord_substitution): 선율을 받쳐 주는 대리, 으뜸화음과 버금딸림화음의 대리, ii-V 넣기
+- [Harmonization](https://en.wikipedia.org/wiki/Harmonization): 리하모니제이션
+- [Passing chord](https://en.wikipedia.org/wiki/Passing_chord): 감7화음 경과 화음 예시 Cmaj7, D♯dim7, Em7, C♯dim7, Dm7, G7
+- [Diminished seventh chord](https://en.wikipedia.org/wiki/Diminished_seventh_chord): 단3도로 쌓은 대칭 구조
 - [Chord-scale system](https://en.wikipedia.org/wiki/Chord-scale_system)
 - [Voice leading](https://en.wikipedia.org/wiki/Voice_leading)
 - [Nashville Number System](https://en.wikipedia.org/wiki/Nashville_Number_System)
 - [Time signature](https://en.wikipedia.org/wiki/Time_signature)
 - [Tempo](https://en.wikipedia.org/wiki/Tempo)
+
+### 10단계 레슨 확인
+
+- [Secondary Diminished Chords](https://musictheory.pugetsound.edu/mt21c/SecondaryDiminishedChordSection.html): Robert Hutchinson, Music Theory for the 21st-Century Classroom 18.1. 세컨더리 리딩톤의 모양과 근음, 7음의 해결
+- [Secondary Diminished Chords in Major and Minor](https://musictheory.pugetsound.edu/mt21c/SecondaryDiminishedChordsInMajorAndMinor.html): 같은 책 18.2. 장조와 단조에서 목표가 되는 화음, 단화음 목표 앞의 감7화음
+- [Jazz Chord Voicings](https://musictheory.pugetsound.edu/mt21c/JazzChordVoicings.html): 같은 책 31.7. 가이드 톤의 정의와 5도권 진행에서 가이드 톤이 2도로 움직인다는 설명
+- [Rootless Voicings for Jazz](https://www.cs.hmc.edu/courses/2002/fall/mus84/rootless.pdf): Bob Keller, Harvey Mudd College 강의 자료, 2002. 루트리스 A형과 B형의 음 순서, 음역 경험칙, ii-V-I에서 두 형태를 번갈아 쓰는 예
 
 ### 계산과 구현
 
