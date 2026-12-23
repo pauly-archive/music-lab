@@ -2,9 +2,11 @@
 
 ## 1. 전체 구조
 
-Music Lab은 서버 없이 브라우저에서만 동작하는 정적 단일 페이지 애플리케이션입니다.
-빌드 결과는 GitHub Pages에서 제공하고, 사용자 기록은 브라우저 LocalStorage에 저장합니다.
-사용자가 구글로 로그인하면 기록을 본인의 구글 드라이브 앱 전용 폴더와 동기화합니다. 이때도 서버는 없습니다.
+Music Lab은 브라우저에서 동작하는 정적 단일 페이지 애플리케이션입니다.
+빌드 결과는 GitHub Pages에서 제공하고, 사용자 기록은 먼저 브라우저 LocalStorage에 저장합니다.
+공통 서버 계정으로 로그인하면 학습 기록과 작곡 작업을 pauly-api에 계정별로 저장하고 기기 사이에서 맞춥니다. pauly-api는 pauly-archive 여섯 앱이 함께 쓰는 Cloudflare Workers와 D1 서버이며 코드는 pauly-api 저장소에 있습니다.
+공통 서버에 연결하지 않았다면 예전처럼 구글 드라이브 앱 전용 폴더와 동기화할 수 있고, 이 방식은 별도 서버를 거치지 않습니다.
+서버 연동 전체는 docs/BACKEND.md에 있습니다.
 
 ```text
 src
@@ -77,12 +79,26 @@ engine은 React와 화면을 모르고, content는 engine의 타입만 씁니다
 | --- | --- | --- |
 | settings | music-lab:settings | 테마, 음이름 표기, 샵과 플랫 선호, 음량과 음소거, 주파수와 키 안내 표시, 기타 튜닝 |
 | progress | music-lab:progress | 완료한 레슨, 즐겨찾기, 분야별 정답 통계, 오답 기록, 저장한 코드 진행 |
+| 작곡 실험실 | music-lab:compositions, music-lab:composition-current | 저장한 작곡 작업과 지금 고치는 작업 |
+
+- 공통 서버 계정으로 로그인하면 progress와 작곡 기록 키 앞에 music-lab:account:<내부 ID>: 가 붙어 계정마다 따로 저장합니다. src/store/recordScope.ts가 이 공간을 나눕니다.
+- 공통 서버에 올리는 것은 progress와 compositions와 composition-current 세 항목뿐입니다. 환경 설정과 곡별 직접 입력 멜로디는 브라우저에만 남습니다.
 
 - zustand persist로 저장하고 version 필드를 둡니다.
 - 내 학습 화면에서 JSON 파일로 내보내고 가져옵니다. 가져올 때 형식을 검사해 맞지 않으면 반영하지 않습니다.
 - 구글 동기화 상태는 music-lab:cloud 키에 연결 여부, 이메일, 이름, 마지막 rev와 시각만 저장합니다. 액세스 토큰은 sessionStorage에만 둡니다.
 
-### 구글 동기화
+### 공통 서버 동기화
+
+| 파일 | 역할 |
+| --- | --- |
+| src/sync/pauly.ts | Google ID 토큰 로그인, pauly-api 조건부 저장, 충돌 처리, 기존 기록 복사, 서버 기록 삭제 |
+| src/store/recordScope.ts | 계정별 저장 공간과 올리는 세 항목의 형식 검사 |
+| src/features/my/PaulySync.tsx | 공통 서버 계정 화면 |
+
+자세한 흐름은 docs/BACKEND.md에 있습니다.
+
+### 구글 드라이브 동기화
 
 | 파일 | 역할 |
 | --- | --- |

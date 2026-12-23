@@ -68,6 +68,8 @@ main 브랜치에 push하면 GitHub Actions가 검사와 빌드를 마친 뒤 gh
 ## 6. 문서
 
 작업 규칙은 AGENTS.md에 있습니다.
+docs 폴더의 문서 목록은 docs/README.md에 있습니다.
+화면별 기능 설명은 FEATURES 문서에 있고 공통 서버와 구글 드라이브 연동은 BACKEND 문서에 있습니다.
 요구사항과 진행 상태는 docs 폴더의 REQUIREMENTS 문서에 있습니다.
 구조와 설계 결정은 ARCHITECTURE 문서에 있습니다.
 커리큘럼, 로드맵, 디자인 규칙, 이론 참고 자료는 각각 CURRICULUM, ROADMAP, DESIGN, THEORY_REFERENCES 문서에 있습니다.
