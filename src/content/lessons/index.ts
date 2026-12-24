@@ -1,3 +1,4 @@
+import { ADVANCED, PRACTICAL } from './advanced';
 import type { Lesson } from '../types';
 import { LEVEL1 } from './level1';
 import { LEVEL2 } from './level2';
@@ -19,7 +20,9 @@ export const LESSONS: Lesson[] = [
   ...LEVEL8,
   ...LEVEL9,
   ...LEVEL10,
+  ...ADVANCED,
   ...LEVEL11,
+  ...PRACTICAL,
 ];
 
 export const LESSON_MAP: Record<string, Lesson> = Object.fromEntries(LESSONS.map((l) => [l.id, l]));

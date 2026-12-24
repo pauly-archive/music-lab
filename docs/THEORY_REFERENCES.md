@@ -153,3 +153,10 @@
 
 
 - [공식 blocSonic 리믹스 키트](https://lorenzosmusic.blocsonic.com/): 두 곡의 여섯 WAV 파트, 전체 발매 음원, SONGNOTES-README.txt의 제작자 템포 If I was alone 125.775 BPM과 Friction called quest 98 BPM, CC BY-SA 4.0 라이선스. 파트 파일은 시간축을 유지해 브라우저용 모노 MP3로 변환합니다.
+
+## 심화 화성 레슨
+
+- https://openmusictheory.github.io/Modulation.html
+- https://www.thejazzpianosite.com/jazz-piano-lessons/modern-jazz-theory/tonal-harmony-vs-modal-harmony/
+- https://www.thejazzpianosite.com/jazz-piano-lessons/jazz-chord-voicings/upper-structures/
+- https://www.thejazzpianosite.com/jazz-piano-lessons/jazz-genres/how-to-play-jazz-blues/
