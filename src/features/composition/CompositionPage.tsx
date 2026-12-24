@@ -345,7 +345,7 @@ function RollRow({ off, row, c, total, activeStep, onCell }: { off: number; row:
   const tonic = ((off % 12) + 12) % 12 === 0;
   return (
     <>
-      <div className={cn('sticky left-0 z-20 border-b border-[var(--border)] bg-[var(--bg)] pr-1 text-right text-[10px] leading-[1.15rem]', tonic ? 'font-semibold' : scale ? '' : 'faint')} style={{ gridRow: row + 1, gridColumn: 1 }}>
+      <div className={cn('sticky left-0 z-20 border-b border-[var(--border)] bg-[var(--canvas)] pr-1 text-right text-[10px] leading-[1.15rem]', tonic ? 'font-semibold' : scale ? '' : 'faint')} style={{ gridRow: row + 1, gridColumn: 1 }}>
         {noteLabel(c, off)}
       </div>
       {Array.from({ length: total }, (_, s) => (

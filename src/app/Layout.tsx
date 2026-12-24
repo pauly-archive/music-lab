@@ -199,7 +199,7 @@ export function Layout() {
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:p-2">
         본문으로 건너뛰기
       </a>
-      <header className="sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--bg)]">
+      <header className="sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--canvas)]">
         <div className="container-ml flex h-13 items-center justify-between gap-3">
           <div className="flex items-center gap-4">
             <Link to="/" className="font-semibold tracking-tight whitespace-nowrap">

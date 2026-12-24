@@ -60,7 +60,7 @@ export function MyMelodyRoll({ songKey, mode, steps, barSteps, beatSteps, notes,
             return [
               <div
                 key={`l${off}`}
-                className={cn('sticky left-0 z-20 border-b border-[var(--border)] bg-[var(--bg)] pr-1 text-right text-[10px] leading-[1.15rem]', tonic ? 'font-semibold' : scale ? '' : 'faint')}
+                className={cn('sticky left-0 z-20 border-b border-[var(--border)] bg-[var(--canvas)] pr-1 text-right text-[10px] leading-[1.15rem]', tonic ? 'font-semibold' : scale ? '' : 'faint')}
                 style={{ gridRow: r + 1, gridColumn: 1 }}
               >
                 {noteLabel(c, off)}

@@ -378,7 +378,7 @@ const FLAGS: { key: 'power' | 'pm' | 'accent'; label: string; mark: string }[] =
 function RiffGrid({ riff, rows, active, onNote, onFlag, onDrum }: GridProps) {
   const idx = riff.steps.map((_, i) => i);
   const col = (i: number) => cn('p-0 border-b border-[var(--border)]', i % 4 === 3 ? 'border-r-2 border-r-[var(--border-strong)]' : 'border-r', active === i && 'bg-[var(--accent-soft)]');
-  const head = 'sticky left-0 z-10 bg-[var(--bg)] pr-2 text-right font-normal whitespace-nowrap';
+  const head = 'sticky left-0 z-10 bg-[var(--canvas)] pr-2 text-right font-normal whitespace-nowrap';
   const cell = 'block h-6 w-full text-[10px] leading-6';
   const noteRows = rows.map((row, r) => ({ row, r })).reverse();
   return (
