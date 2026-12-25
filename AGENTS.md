@@ -20,6 +20,7 @@ CLAUDE.md 같은 도구별 파일은 이 파일을 불러오기만 하고, 규�
 | src/content | 레슨, 커리큘럼, 사전, 메탈과 기타, 곡 분석 데이터 |
 | src/features | 화면. 계산은 engine을 불러 쓰고 직접 구현하지 않는다 |
 | src/components | 피아노, 지판, 오선, 타브, 공통 UI |
+| src/lib | pauly-archive 앱 공통 코드. 백업 파일 형식, 저장 공간 계산, 최근 문제 기록 |
 | src/store | Zustand 상태와 검증된 계정별 기록 저장 |
 | src/tests | Vitest 테스트 |
 

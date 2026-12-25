@@ -20,6 +20,7 @@ src
   components  피아노, 지판, 오선, 타브, 공통 UI
   features    화면 단위 컴포넌트
   hooks       오디오 재생 훅
+  lib         pauly-archive 앱 공통 코드. 백업 파일 형식, 저장 공간 계산, 최근 문제 기록
   store       zustand 상태
   styles      Tailwind 설정과 역할 색 변수
   tests       Vitest 테스트
@@ -88,7 +89,7 @@ engine은 React와 화면을 모르고, content는 engine의 타입만 씁니다
 - 저장한 리프를 서버에 올리지 않는 이유는 서버 기록 검사(validateRecords)가 모르는 항목을 거부하기 때문입니다. 새 항목을 더하면 예전 화면이 열린 기기에서 동기화 오류가 날 수 있어, 호환을 확인한 뒤에만 동기화 대상에 넣습니다.
 
 - zustand persist로 저장하고 version 필드를 둡니다.
-- 내 학습 화면에서 JSON 파일로 내보내고 가져옵니다. 가져올 때 형식을 검사해 맞지 않으면 반영하지 않습니다.
+- 내 학습 화면에서 공통 백업 형식의 JSON 파일로 내보내고 가져옵니다. src/store/backup.ts가 예전 파일도 읽고, 값을 동기화 검사와 같은 기준으로 확인하며, 가져오기 전 기록을 충돌 사본으로 남깁니다. 형식은 docs/BACKEND.md의 백업 파일 절에 있습니다.
 - 구글 동기화 상태는 music-lab:cloud 키에 연결 여부, 이메일, 이름, 마지막 rev와 시각만 저장합니다. 액세스 토큰은 sessionStorage에만 둡니다.
 
 ### 공통 서버 동기화

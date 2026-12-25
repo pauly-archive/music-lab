@@ -7,6 +7,7 @@ import { GOOGLE_CLIENT_ID } from './config';
 import { makeSyncDoc, mergeProgress, parseSyncDoc } from './merge';
 import { requestToken } from './google';
 import { findSyncFile, readFile, getDriveSubject } from './googleDrive';
+import { preserve } from '@/store/backup';
 const TOKEN_KEY = `${APP}:pauly-id-token`;
 const CLOUD_KEY = 'pauly-cloud';
 const RECORD_URL = `${API_BASE}/api/v1/projects/${APP}/records/data`;
@@ -210,11 +211,6 @@ let pending = false;
 let generation = 0;
 let connecting = false;
 const CONFLICT = '두 기기의 기록이 다릅니다. 어느 쪽을 사용할지 로그인 화면에서 선택해 주세요. 기존 기록은 자동으로 덮어쓰지 않습니다.';
-const backupKey = () => recordPrefix() + 'conflict-backup';
-function preserve(data: Data) {
-  localStorage.setItem(backupKey(), JSON.stringify({ app: APP, exportedAt: new Date().toISOString(), data }, null, 2));
-}
-export const conflictBackup = () => localStorage.getItem(backupKey());
 
 async function syncOnce(fetcher: typeof fetch, choice?: 'local' | 'server') {
   const token = validToken();

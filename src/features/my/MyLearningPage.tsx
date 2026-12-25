@@ -1,16 +1,17 @@
-import { useRef, useState, useSyncExternalStore } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Field, Note, PageHeader, Segmented, Tabs } from '@/components/ui';
 import { CURRICULUM } from '@/content/curriculum';
 import { LESSONS, lessonsOfLevel } from '@/content/lessons';
 import { SONG_MAP } from '@/content/songs';
 import { CloudSection } from './CloudSync';
+import { BackupControls } from './BackupControls';
 import { TABS, type Tab } from './tabs';
 import { audio, type PianoSampleState } from '@/engine/audio/engine';
 import { TUNINGS } from '@/engine/theory/guitar';
 import type { AccidentalPref, LabelMode } from '@/engine/theory/notes';
-import { useProgress, validateImport, type ExportFile, type Favorite } from '@/store/progress';
-import { DEFAULT_SETTINGS, useSettings, type Theme } from '@/store/settings';
+import { useProgress, type Favorite } from '@/store/progress';
+import { useSettings, type Theme } from '@/store/settings';
 import { EAR_CHORD_SETS, EAR_INTERVAL_SETS, EAR_PROGRESSION_SETS, EAR_SCALE_SETS } from '@/engine/quiz';
 import { readingCategoryLabel } from '@/engine/reading';
 
@@ -293,45 +294,7 @@ function PianoSoundStatus() {
 function SettingsTab() {
   const settings = useSettings();
   const progress = useProgress();
-  const fileRef = useRef<HTMLInputElement>(null);
   const [msg, setMsg] = useState('');
-
-  const exportJson = () => {
-    const data: ExportFile = {
-      app: 'music-lab',
-      version: 1,
-      exportedAt: new Date().toISOString(),
-      progress: { completed: progress.completed, favorites: progress.favorites, stats: progress.stats, mistakes: progress.mistakes, progressions: progress.progressions },
-      settings: Object.fromEntries(Object.keys(DEFAULT_SETTINGS).map((k) => [k, settings[k as keyof typeof DEFAULT_SETTINGS]])),
-    };
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `music-lab-${new Date().toISOString().slice(0, 10)}.json`;
-    a.click();
-    URL.revokeObjectURL(a.href);
-    setMsg('내보내기 파일을 만들었습니다.');
-  };
-
-  const importJson = async (file: File) => {
-    try {
-      const parsed = validateImport(JSON.parse(await file.text()));
-      if (!parsed) {
-        setMsg('Music Lab 내보내기 파일이 아닙니다.');
-        return;
-      }
-      if (!window.confirm('현재 학습 기록을 파일 내용으로 바꿉니다. 계속할까요?')) return;
-      progress.replaceAll(parsed.progress);
-      for (const [k, v] of Object.entries(parsed.settings)) {
-        if (k in DEFAULT_SETTINGS && typeof v === typeof DEFAULT_SETTINGS[k as keyof typeof DEFAULT_SETTINGS]) {
-          settings.set(k as keyof typeof DEFAULT_SETTINGS, v as never);
-        }
-      }
-      setMsg('가져오기를 마쳤습니다.');
-    } catch {
-      setMsg('파일을 읽을 수 없습니다.');
-    }
-  };
 
   return (
     <div className="grid gap-8 lg:grid-cols-2">
@@ -398,25 +361,9 @@ function SettingsTab() {
       </section>
       <section className="space-y-3">
         <h2 className="h2">데이터</h2>
-        <Note>기록은 이 브라우저에 저장됩니다. 구글 계정으로 로그인하지 않으면 브라우저 데이터를 지울 때 사라지고 다른 기기와 동기화되지 않습니다. 로그인하지 않고 옮기려면 JSON 파일로 내보낸 뒤 가져오기를 씁니다.</Note>
+        <Note>기록은 이 브라우저에 저장됩니다. 구글 계정으로 로그인하지 않으면 브라우저 데이터를 지울 때 사라지고 다른 기기와 동기화되지 않습니다. 로그인하지 않고 옮기려면 JSON 파일로 내보낸 뒤 가져오기를 씁니다. 내보내기 파일에는 지금 보고 있는 저장 공간의 학습 기록과 작곡 작업이 들어가고, 환경 설정과 리프는 들어가지 않습니다. 리프는 리프 실험실에서 따로 내보냅니다.</Note>
+        <BackupControls />
         <div className="flex flex-wrap gap-2">
-          <button className="btn" onClick={exportJson}>
-            JSON 내보내기
-          </button>
-          <button className="btn" onClick={() => fileRef.current?.click()}>
-            JSON 가져오기
-          </button>
-          <input
-            ref={fileRef}
-            type="file"
-            accept="application/json,.json"
-            className="hidden"
-            onChange={(e) => {
-              const f = e.target.files?.[0];
-              if (f) void importJson(f);
-              e.target.value = '';
-            }}
-          />
           <button
             className="btn"
             onClick={() => {

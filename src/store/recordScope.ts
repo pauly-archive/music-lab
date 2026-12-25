@@ -10,6 +10,8 @@ const CHANGE = APP + ':pauly-changed';
 const REPLACE = APP + ':replaced';
 const keys = ['progress', 'compositions', 'composition-current'] as const;
 const keySet = new Set<string>(keys);
+/** 공통 서버에 올리는 기록 이름. 백업 파일의 data 도 이 이름만 씁니다 */
+export const SYNC_KEYS: readonly string[] = keys;
 export const owner = () => typeof localStorage === 'undefined' ? null : localStorage.getItem(OWNER_KEY);
 export const recordPrefix = (id = owner()) => id ? PREFIX + 'account:' + encodeURIComponent(id) + ':' : PREFIX;
 const read = (id: string | null, name: string) => localStorage.getItem(recordPrefix(id) + name);
@@ -64,6 +66,31 @@ export function validateRecords(data: unknown): Record<string, unknown> {
   }
   return data;
 }
+const count = (v: unknown) => (Array.isArray(v) ? v.length : obj(v) ? Object.keys(v).length : 0);
+const isSavedComposition = (v: unknown) => obj(v) && typeof v.id === 'string' && typeof v.savedAt === 'string' && isComposition(v.data);
+
+/**
+ * 파일에서 가져온 기록 하나를 검사합니다. 쓸 수 없는 값이면 null 입니다.
+ * 안쪽 항목은 동기화 검사와 같은 기준으로 거르고, 버린 항목 수를 dropped 로 돌려줍니다.
+ */
+export function cleanRecord(key: string, value: unknown): { value: unknown; dropped: number } | null {
+  if (key === 'progress') {
+    if (!obj(value) || value.version !== 1 || !obj(value.state)) return null;
+    const doc = parseSyncDoc({ app: APP, kind: 'progress', version: 1, rev: 0, progress: value.state });
+    if (!doc) return null;
+    const s = value.state, p = doc.progress;
+    const dropped = (['completed', 'favorites', 'stats', 'mistakes', 'progressions'] as const).reduce((n, k) => n + Math.max(0, count(s[k]) - count(p[k])), 0);
+    return { value: { version: 1, state: p }, dropped };
+  }
+  if (key === 'compositions') {
+    if (!Array.isArray(value)) return null;
+    const kept = value.filter(isSavedComposition);
+    return { value: kept, dropped: value.length - kept.length };
+  }
+  if (key === 'composition-current') return isComposition(value) ? { value, dropped: 0 } : null;
+  return null;
+}
+
 export function replaceLocal(data: Record<string, unknown>, _keep?: Set<string>) {
   validateRecords(data);
   const id = owner(), old = records(id);

@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Note, Section } from '@/components/ui';
-import { conflictBackup, connect, disconnect, importDrive, importGuest, renderGoogleButton, resolveConflict, syncNow, useCloud, withdraw } from '@/sync/pauly';
+import { conflictFile, downloadText } from '@/store/backup';
+import { connect, disconnect, importDrive, importGuest, renderGoogleButton, resolveConflict, syncNow, useCloud, withdraw } from '@/sync/pauly';
 
 export function PaulySection() {
   const state = useCloud();
@@ -20,10 +21,9 @@ export function PaulySection() {
     finally { setBusy(false); }
   };
   const download = () => {
-    const data = conflictBackup();
-    if (!data) { setError('내려받을 충돌 백업이 없습니다.'); return; }
-    const url = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
-    const a = document.createElement('a'); a.href = url; a.download = 'music-lab-backup.json'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+    const file = conflictFile();
+    if (!file) { setError('내려받을 충돌 사본이 없습니다.'); return; }
+    downloadText(file.name, file.text);
   };
   const labels = { off: '연결 안 됨', reconnect: '다시 연결 필요', syncing: '동기화 중', synced: '동기화됨', error: '동기화 오류', conflict: '기록 충돌', pending: '저장 대기' };
   return <Section title="공통 서버 계정">
@@ -47,7 +47,7 @@ export function PaulySection() {
         <div className="flex flex-wrap gap-2 mt-2">
           <button type="button" className="btn" disabled={busy || state.status !== 'synced'} onClick={() => { if (window.confirm('이 브라우저의 기존 학습과 작곡 기록을 현재 계정에 복사할까요?')) void run(importGuest); }}>브라우저 기록 복사</button>
           <button type="button" className="btn" disabled={busy || state.status !== 'synced'} onClick={() => { if (window.confirm('같은 구글 계정의 드라이브 학습 기록을 복사할까요?')) void run(() => importDrive()); }}>드라이브 기록 복사</button>
-          <button type="button" className="btn" onClick={download}>이전 기록 백업</button>
+          <button type="button" className="btn" onClick={download}>충돌 사본 내려받기</button>
         </div>
       </details>
       <details className="mt-3 text-sm">

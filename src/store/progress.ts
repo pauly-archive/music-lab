@@ -112,31 +112,3 @@ export const useProgress = create<ProgressState>()(
 );
 
 if (typeof window !== 'undefined') onReplace(() => void useProgress.persist.rehydrate());
-
-export interface ExportFile {
-  app: 'music-lab';
-  version: 1;
-  exportedAt: string;
-  progress: ProgressData;
-  settings: Record<string, unknown>;
-}
-
-export function validateImport(raw: unknown): ExportFile | null {
-  if (!raw || typeof raw !== 'object') return null;
-  const r = raw as Partial<ExportFile>;
-  if (r.app !== 'music-lab' || r.version !== 1 || !r.progress || typeof r.progress !== 'object') return null;
-  const p = r.progress as Partial<ProgressData>;
-  return {
-    app: 'music-lab',
-    version: 1,
-    exportedAt: String(r.exportedAt ?? ''),
-    settings: (r.settings && typeof r.settings === 'object' ? r.settings : {}) as Record<string, unknown>,
-    progress: {
-      completed: p.completed && typeof p.completed === 'object' ? p.completed : {},
-      favorites: Array.isArray(p.favorites) ? p.favorites : [],
-      stats: p.stats && typeof p.stats === 'object' ? p.stats : {},
-      mistakes: Array.isArray(p.mistakes) ? p.mistakes : [],
-      progressions: Array.isArray(p.progressions) ? p.progressions : [],
-    },
-  };
-}
