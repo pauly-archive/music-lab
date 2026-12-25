@@ -2,6 +2,7 @@
 import { useSyncExternalStore } from 'react';
 import { parseSyncDoc } from '@/sync/merge';
 import { isComposition } from '@/engine/theory/composition';
+import { logProblem } from './statusLog';
 
 export const APP = 'music-lab';
 export const PREFIX = APP + ':';
@@ -16,11 +17,21 @@ export const owner = () => typeof localStorage === 'undefined' ? null : localSto
 export const recordPrefix = (id = owner()) => id ? PREFIX + 'account:' + encodeURIComponent(id) + ':' : PREFIX;
 const read = (id: string | null, name: string) => localStorage.getItem(recordPrefix(id) + name);
 export function readRecord(name: string, id = owner()) { return read(id, name); }
+/** 저장 공간에 쓰지 못한 일을 최근 문제에 남기고, 동기화 화면도 알 수 있게 알립니다 */
+function reportStorageProblem() {
+  logProblem('storage', '브라우저 저장 공간에 기록을 저장하지 못했습니다. 공간이 부족하거나 저장이 막혀 있을 수 있습니다.');
+  window.dispatchEvent(new Event(APP + ':storage-error'));
+}
 export function writeRecord(name: string, raw: string, id = owner()) {
   if (id !== owner()) return;
   const k = recordPrefix(id) + name;
   if (localStorage.getItem(k) === raw) return;
-  localStorage.setItem(k, raw);
+  try {
+    localStorage.setItem(k, raw);
+  } catch (e) {
+    reportStorageProblem();
+    throw e;
+  }
   if (keySet.has(name)) window.dispatchEvent(new CustomEvent(CHANGE, { detail: name }));
 }
 export function removeRecord(name: string, id = owner()) {
@@ -97,10 +108,11 @@ export function replaceLocal(data: Record<string, unknown>, _keep?: Set<string>)
   try {
     for (const [key, value] of Object.entries(data)) localStorage.setItem(recordPrefix(id) + key, JSON.stringify(value));
     for (const key of keys) if (!(key in data)) localStorage.removeItem(recordPrefix(id) + key);
-  } catch (e) {
+  } catch {
     for (const key of keys) if (!(key in old)) localStorage.removeItem(recordPrefix(id) + key);
     for (const [key, value] of Object.entries(old)) localStorage.setItem(recordPrefix(id) + key, JSON.stringify(value));
-    throw e;
+    reportStorageProblem();
+    throw new Error('브라우저 저장 공간이 부족해 기록을 바꾸지 못했습니다. 기존 기록은 그대로 둡니다.');
   }
   notifyReplaced();
 }

@@ -259,7 +259,10 @@ export function Layout() {
               에 남겨 주세요.
             </span>
           </span>
-          <span className="flex gap-3">
+          <span className="flex flex-wrap gap-3">
+            <Link className="link" to="/my/storage">
+              저장 상태
+            </Link>
             <a className="link" href={`${import.meta.env.BASE_URL}privacy.html`}>
               개인정보처리방침
             </a>

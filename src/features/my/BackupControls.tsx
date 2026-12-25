@@ -1,6 +1,7 @@
 import { useRef, useSyncExternalStore } from 'react';
 import { applyBackup, conflictFile, downloadText, exportFile, readBackup, RECORD_LABEL, useHasConflictBackup } from '@/store/backup';
 import { getCloud, syncNow } from '@/sync/pauly';
+import { logProblem } from '@/store/statusLog';
 
 type Notice = { text: string; bad?: boolean } | null;
 
@@ -40,18 +41,23 @@ export function BackupControls() {
     show({ text: `${file.name} 파일을 만들었습니다.` });
   };
 
+  const fail = (text: string) => {
+    show({ text, bad: true });
+    logProblem('import', text);
+  };
+
   const importFile = async (file: File) => {
     show(null);
     let text = '';
     try {
       text = await file.text();
     } catch {
-      show({ text: '파일을 읽지 못했습니다.', bad: true });
+      fail('파일을 읽지 못했습니다.');
       return;
     }
     const read = readBackup(text);
     if (!read.ok) {
-      show({ text: `가져오지 않았습니다. ${read.error}`, bad: true });
+      fail(`가져오지 않았습니다. ${read.error}`);
       return;
     }
     const names = Object.keys(read.data).map((k) => RECORD_LABEL[k] ?? k).join(', ');
@@ -65,7 +71,7 @@ export function BackupControls() {
     try {
       applyBackup(read.data);
     } catch (e) {
-      show({ text: e instanceof Error ? `가져오지 못했습니다. ${e.message}` : '가져오지 못했습니다.', bad: true });
+      fail(e instanceof Error ? `가져오지 못했습니다. ${e.message}` : '가져오지 못했습니다.');
       return;
     }
     const parts = [`가져오기를 마쳤습니다. 바뀐 항목은 ${names}입니다.`];

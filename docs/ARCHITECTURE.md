@@ -83,6 +83,8 @@ engine은 React와 화면을 모르고, content는 engine의 타입만 씁니다
 | progress | music-lab:progress | 완료한 레슨, 즐겨찾기, 분야별 정답 통계, 오답 기록, 저장한 코드 진행 |
 | 작곡 실험실 | music-lab:compositions, music-lab:composition-current | 저장한 작곡 작업과 지금 고치는 작업 |
 | 리프 실험실 | music-lab:riffs | 저장한 리프 최대 30개. JSON 파일로 내보내고 가져옵니다 |
+| 충돌 사본 | music-lab:conflict-backup | 충돌이나 가져오기 때 남긴 이전 기록 하나. 계정 공간마다 따로 둡니다 |
+| 최근 문제 | music-lab:status-log | 저장 공간 부족, 동기화 오류, 충돌, 로그인 문제, 가져오기 실패 최근 20개. 앱 전체에 하나이며 동기화하지 않습니다 |
 
 - 공통 서버 계정으로 로그인하면 progress와 작곡 기록 키 앞에 music-lab:account:<내부 ID>: 가 붙어 계정마다 따로 저장합니다. src/store/recordScope.ts가 이 공간을 나눕니다.
 - 공통 서버에 올리는 것은 progress와 compositions와 composition-current 세 항목뿐입니다. 환경 설정과 곡별 직접 입력 멜로디와 저장한 리프는 브라우저에만 남습니다. 리프도 로그인하면 계정별 접두사가 붙은 키에 따로 저장합니다.

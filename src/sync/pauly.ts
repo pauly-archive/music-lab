@@ -8,11 +8,13 @@ import { makeSyncDoc, mergeProgress, parseSyncDoc } from './merge';
 import { requestToken } from './google';
 import { findSyncFile, readFile, getDriveSubject } from './googleDrive';
 import { preserve } from '@/store/backup';
+import { logProblem } from '@/store/statusLog';
 const TOKEN_KEY = `${APP}:pauly-id-token`;
 const CLOUD_KEY = 'pauly-cloud';
 const RECORD_URL = `${API_BASE}/api/v1/projects/${APP}/records/data`;
 /** 올리지 않는 이 브라우저 전용 키 */
-export const LOCAL_ONLY = new Set(['theme', CLOUD_KEY, 'sync-meta']);
+/** status-log 는 최근 문제 기록, conflict-backup 은 충돌 사본입니다. 둘 다 이 기기에만 둡니다 */
+export const LOCAL_ONLY = new Set(['theme', CLOUD_KEY, 'sync-meta', 'status-log', 'conflict-backup']);
 
 export type Data = Record<string, unknown>;
 export type CloudStatus = 'off' | 'reconnect' | 'syncing' | 'synced' | 'error' | 'conflict' | 'pending';
@@ -144,6 +146,16 @@ function loadToken(): string | null {
     return null;
   }
 }
+/** 저장 상태 화면에 보여 줄 로그인 만료 시각(초). 읽기만 하고 토큰은 지우지 않습니다 */
+export function tokenExpiry(): number | null {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(TOKEN_KEY) ?? 'null') as { token?: string; owner?: string } | null;
+    if (!saved?.token || !owner() || saved.owner !== owner()) return null;
+    return readClaims(saved.token).exp;
+  } catch {
+    return null;
+  }
+}
 function saveToken(t: string | null) {
   try {
     if (t) sessionStorage.setItem(TOKEN_KEY, JSON.stringify({ token: t, owner: owner() }));
@@ -202,7 +214,10 @@ export const getCloud = () => state;
 function validToken(): string | null {
   if (stateOwner !== owner()) return null;
   const t = loadToken();
-  if (!t && state.enabled && state.status !== 'reconnect') set({ status: 'reconnect' });
+  if (!t && state.enabled && state.status !== 'reconnect') {
+    set({ status: 'reconnect' });
+    logProblem('auth', '공통 서버 로그인 시간이 지났습니다. 다시 연결해야 서버에 저장합니다.');
+  }
   return t;
 }
 
@@ -211,6 +226,10 @@ let pending = false;
 let generation = 0;
 let connecting = false;
 const CONFLICT = '두 기기의 기록이 다릅니다. 어느 쪽을 사용할지 로그인 화면에서 선택해 주세요. 기존 기록은 자동으로 덮어쓰지 않습니다.';
+function conflict() {
+  set({ status: 'conflict', error: CONFLICT });
+  logProblem('conflict', '공통 서버와 이 기기의 기록이 서로 달라 동기화를 멈췄습니다. 로그인 화면에서 쓸 기록을 골라 주세요.');
+}
 
 async function syncOnce(fetcher: typeof fetch, choice?: 'local' | 'server') {
   const token = validToken();
@@ -228,7 +247,7 @@ async function syncOnce(fetcher: typeof fetch, choice?: 'local' | 'server') {
       let plan = planSync(local, remote, state.lastRev, unchanged);
       if (choice === 'server') { preserve(local); plan = { action: 'download', data: remote?.data ?? {} }; }
       if (choice === 'local') { if (remote) preserve(remote.data); plan = { action: 'upload', data: local }; }
-      if (plan.action === 'conflict') { set({ status: 'conflict', error: CONFLICT }); return; }
+      if (plan.action === 'conflict') { conflict(); return; }
       const hash = await fingerprint(plan.data);
       if (!active()) return;
       if (!sameData(snapshot(), local)) { pending = true; return; }
@@ -239,20 +258,25 @@ async function syncOnce(fetcher: typeof fetch, choice?: 'local' | 'server') {
         version = await writeRemote(token, plan.data, remote?.version ?? null, fetcher);
         if (!active()) return;
         if (version === null) {
-          if (choice) { set({ status: 'conflict', error: CONFLICT }); return; }
+          if (choice) { conflict(); return; }
           continue;
         }
       }
       set({ lastRev: version, lastFingerprint: hash, lastSyncedAt: Date.now(), status: 'synced' });
       return;
     }
-    set({ status: 'conflict', error: CONFLICT });
+    conflict();
   } catch (e) {
     if (!active()) return;
     if (e instanceof AuthExpired) {
       saveToken(null);
       set({ status: 'reconnect', error: e.message });
-    } else set({ status: 'error', error: e instanceof Error ? e.message : '동기화하지 못했습니다.' });
+      logProblem('auth', e.message);
+    } else {
+      const message = e instanceof Error ? e.message : '동기화하지 못했습니다.';
+      set({ status: 'error', error: message });
+      logProblem('sync', message);
+    }
   }
 }
 export function syncNow(fetcher: typeof fetch = fetch, choice?: 'local' | 'server'): Promise<void> {
@@ -332,7 +356,9 @@ export async function connect(credential: string, fetcher: typeof fetch = fetch)
     await syncNow(fetcher);
   } catch (e) {
     if (generation !== epoch) return;
-    set({ status: state.enabled ? 'reconnect' : 'off', error: e instanceof Error ? e.message : '계정을 확인하지 못했습니다.' });
+    const message = e instanceof Error ? e.message : '계정을 확인하지 못했습니다.';
+    set({ status: state.enabled ? 'reconnect' : 'off', error: message });
+    logProblem(e instanceof AuthExpired ? 'auth' : 'sync', message);
   } finally { if (generation === epoch) connecting = false; }
 }
 export function disconnect() {
@@ -400,7 +426,9 @@ export function startAutoSync(delayMs = 1000): () => void {
     // 만료된 토큰은 사용자가 다시 연결합니다.
     trigger();
   };
-  const onStorageError = () => set({ status: 'error', error: '브라우저 저장 공간이 부족합니다. 기록을 내보내고 공간을 확인해 주세요.' });
+  const onStorageError = () => {
+    if (state.enabled) set({ status: 'error', error: '브라우저 저장 공간이 부족합니다. 기록을 내보내고 공간을 확인해 주세요.' });
+  };
   window.addEventListener('storage', onStorage);
   window.addEventListener(APP + ':storage-error', onStorageError);
   document.addEventListener('visibilitychange', onFocus);

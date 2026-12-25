@@ -16,6 +16,7 @@ import { AuthError, deleteFile, findSyncFile, getUserInfo, readFile, writeFile }
 import { makeSyncDoc, parseSyncDoc, planSync, sameProgress } from '@/sync/merge';
 import { useProgress, type ProgressData } from './progress';
 import { owner } from './recordScope';
+import { logProblem } from './statusLog';
 
 export type CloudStatus = 'off' | 'reconnect' | 'connecting' | 'syncing' | 'synced' | 'error';
 
@@ -73,7 +74,10 @@ export const useCloud = create<CloudState>()(
         const t = get().token;
         if (!t || Date.now() >= t.expiresAt) {
           saveToken(null);
-          if (get().enabled) set({ token: null, status: 'reconnect' });
+          if (get().enabled) {
+            if (get().status !== 'reconnect') logProblem('auth', '구글 드라이브 연결 시간이 지났습니다. 다시 연결해야 드라이브와 맞춥니다.');
+            set({ token: null, status: 'reconnect' });
+          }
           return null;
         }
         return t.accessToken;
@@ -110,8 +114,12 @@ export const useCloud = create<CloudState>()(
           if (e instanceof AuthError) {
             saveToken(null);
             set({ token: null, status: 'reconnect', error: e.message });
+            logProblem('auth', e.message);
+          } else {
+            const message = e instanceof Error ? e.message : '동기화하지 못했습니다.';
+            set({ status: 'error', error: message });
+            logProblem('sync', `구글 드라이브: ${message}`);
           }
-          else set({ status: 'error', error: e instanceof Error ? e.message : '동기화하지 못했습니다.' });
         }
       };
 
@@ -138,7 +146,9 @@ export const useCloud = create<CloudState>()(
             set({ enabled: true, token, email: info.email, name: info.name, lastRev: sameAccount ? get().lastRev : null });
             await get().syncNow();
           } catch (e) {
-            set({ status: get().enabled ? 'reconnect' : 'off', error: e instanceof Error ? e.message : '구글 로그인을 마치지 못했습니다.' });
+            const message = e instanceof Error ? e.message : '구글 로그인을 마치지 못했습니다.';
+            set({ status: get().enabled ? 'reconnect' : 'off', error: message });
+            logProblem('auth', `구글 드라이브: ${message}`);
           }
         },
         syncNow: async () => {

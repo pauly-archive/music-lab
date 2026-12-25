@@ -6,6 +6,7 @@ import { LESSONS, lessonsOfLevel } from '@/content/lessons';
 import { SONG_MAP } from '@/content/songs';
 import { CloudSection } from './CloudSync';
 import { BackupControls } from './BackupControls';
+import { StorageStatus } from './StorageStatus';
 import { TABS, type Tab } from './tabs';
 import { audio, type PianoSampleState } from '@/engine/audio/engine';
 import { TUNINGS } from '@/engine/theory/guitar';
@@ -69,6 +70,7 @@ export default function MyLearningPage() {
       {current === 'mistakes' ? <MistakesTab /> : null}
       {current === 'progressions' ? <ProgressionsTab /> : null}
       {current === 'settings' ? <SettingsTab /> : null}
+      {current === 'storage' ? <StorageStatus /> : null}
     </div>
   );
 }
