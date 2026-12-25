@@ -76,3 +76,14 @@ export function staticPages(): string[] {
   if (bad.length) throw new Error(`주소로 쓸 수 없는 이름이 있습니다: ${bad.join(', ')}`);
   return pages;
 }
+
+/** public 폴더에 있어 그대로 배포되는 문서 */
+export const STATIC_DOCS = ['privacy.html', 'terms.html'];
+
+/**
+ * 빌드할 때 dist/routes.json 으로 쓰는 주소 목록. 배포한 사이트에서 200 을 받는 주소를 앱 기준 경로로 적는다.
+ * 첫 항목 "" 은 첫 화면이다. 끝에 빗금을 붙이지 않고, 빌드 시각처럼 바뀌는 값은 넣지 않는다.
+ */
+export function routesFile(): { app: 'music-lab'; routes: string[] } {
+  return { app: 'music-lab', routes: ['', ...staticPages(), ...STATIC_DOCS] };
+}
