@@ -128,6 +128,7 @@ app.ts는 저장소, 시간, 난수, 해시, 메일 발송을 밖에서 받습�
 3. 메일 발송 서비스를 정해 MAIL_ENDPOINT, MAIL_FROM을 넣고, 토큰은 wrangler secret으로만 넣습니다. 메일 발송 수단이 없으면 서버는 가입을 받지 않습니다.
 4. 서버 주소를 GitHub 저장소 변수 VITE_AUTH_API에 넣으면 다음 배포부터 가입 양식이 켜집니다.
 5. 개인정보 처리방침을 사이트에 둡니다.
+6. 세션 유지 기간을 정합니다. 지금 설계는 30일이고, 배포된 구글 로그인은 탭 세션에서 1시간까지만 유지합니다. 두 기준을 맞출지는 배포 전에 정합니다.
 
 ## 책임의 한계
 
@@ -151,10 +152,13 @@ app.ts는 저장소, 시간, 난수, 해시, 메일 발송을 밖에서 받습�
 - [Have I Been Pwned API v3](https://haveibeenpwned.com/API/v3)
 - [Google Identity Services, token model](https://developers.google.com/identity/oauth2/web/guides/use-token-model)
 - [Google Drive API, application data folder](https://developers.google.com/workspace/drive/api/guides/appdata)
+- [Google Cloud, Token types](https://docs.cloud.google.com/docs/authentication/token-types)
 
 ## 공통 서버 연결
 
 공통 서버 pauly-api 로그인은 Google Identity Services의 ID 토큰을 서버에서 검증하고 서버가 반환한 사용자 ID를 기준으로 계정별 브라우저 저장 공간을 사용합니다. 토큰은 sessionStorage에 해당 ID와 함께 저장합니다. 새 탭에서 계정 기록은 보이지만 토큰이 없으면 다시 연결해야 서버에 저장할 수 있습니다. 이름과 이메일은 서버에 별도 저장하지 않습니다.
+
+로그인은 탭 세션에서 ID 토큰의 exp까지만 유지합니다. 구글 사용자 ID 토큰은 발급 뒤 1시간 동안 유효합니다. 토큰이 만료되거나 탭을 닫으면 사용자가 Google 버튼을 다시 눌러야 하며, 포커스나 화면 복귀로 로그인을 다시 부르지 않습니다. Google 버튼은 auto_select를 끄고 One Tap prompt를 쓰지 않습니다. 앱이 만드는 쿠키는 없습니다. src/tests/autoLogin.test.ts가 이 동작을 검사합니다.
 
 기존 구글 드라이브 OAuth 액세스 토큰과 공통 서버 ID 토큰은 서로 다른 용도로 사용합니다. 공통 서버에 연결하면 기존 드라이브 자동 동기화는 일시 중단합니다. 드라이브 복사는 동일한 sub를 확인한 뒤 원본을 읽고 복사하며 드라이브를 수정하지 않습니다. 비로그인 자료도 사용자가 복사하기를 선택해야 가져옵니다. 동시 수정은 조건부 쓰기와 충돌 해결 화면을 사용합니다.
 

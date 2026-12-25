@@ -379,10 +379,10 @@ export function reloadAccount() {
 
 export function startAutoSync(delayMs = 1000): () => void {
   let timer: ReturnType<typeof setTimeout> | undefined;
+  // 토큰이 없거나 만료되었으면 아무것도 하지 않습니다. 구글 로그인은 사용자가 버튼을 누를 때만 합니다.
   const trigger = () => {
     if (!state.enabled || connecting) return;
     if (!validToken()) return;
-    if (!owner()) { const token = loadToken(); if (token) void connect(token); return; }
     void syncNow();
   };
   const off = onLocalChange(() => {
@@ -419,8 +419,12 @@ export function startAutoSync(delayMs = 1000): () => void {
 
 /* ---------- Google 로그인 버튼 ---------- */
 
+/**
+ * 로그인은 탭 세션에서 토큰의 exp(발급 뒤 1시간)까지만 유지합니다.
+ * 구글 쿠키로 다시 로그인하지 않도록 auto_select 는 false 만 받고, One Tap 을 띄우는 prompt 는 쓰지 않아 타입에도 두지 않습니다.
+ */
 export interface GsiId {
-  initialize: (o: { client_id: string; callback: (r: { credential?: string }) => void; auto_select?: boolean }) => void;
+  initialize: (o: { client_id: string; callback: (r: { credential?: string }) => void; auto_select?: false }) => void;
   renderButton: (el: HTMLElement, o: Record<string, unknown>) => void;
   disableAutoSelect: () => void;
 }

@@ -32,4 +32,4 @@ Music Lab 의 기능과 구조와 서버 연동과 학습 내용 설계를 문�
 
 - 지금 동작하는 것과 아직 없는 것을 나누어 적습니다
 - 화면이나 저장 항목을 바꾸면 같은 커밋에서 FEATURES 문서와 ARCHITECTURE 문서를 고칩니다
-- FEATURES 와 BACKEND 문서는 2026-12-23 코드 기준입니다
+- FEATURES 와 BACKEND 문서는 2026-12-25 코드 기준입니다

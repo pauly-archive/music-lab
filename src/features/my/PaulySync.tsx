@@ -28,6 +28,7 @@ export function PaulySection() {
   const labels = { off: '연결 안 됨', reconnect: '다시 연결 필요', syncing: '동기화 중', synced: '동기화됨', error: '동기화 오류', conflict: '기록 충돌', pending: '저장 대기' };
   return <Section title="공통 서버 계정">
     <p className="muted text-sm">로그인하면 내 학습 기록과 작곡 작업을 계정별로 저장합니다. 기존 구글 드라이브와 이 브라우저의 기록은 그대로 유지합니다.</p>
+    <p className="faint mt-1 text-xs">로그인은 이 탭에서만 유지됩니다. 탭을 닫거나 로그인한 지 1시간이 지나면 구글 버튼을 다시 눌러야 서버에 저장합니다.</p>
     {state.enabled ? <p className="text-sm mt-2">{state.email} / {labels[state.status]}{state.lastSyncedAt ? ' / ' + new Date(state.lastSyncedAt).toLocaleString('ko-KR') : ''}</p> : null}
     {needsLogin ? <div className="mt-3" ref={google} /> : null}
     {state.error || error ? <Note tone="warn">{error || state.error}</Note> : null}
