@@ -150,6 +150,9 @@ engine은 React와 화면을 모르고, content는 engine의 타입만 씁니다
 | Vitest | Vite 설정을 그대로 쓰고 엔진의 순수 함수를 빠르게 검사합니다 |
 | scripts/check-commits.mjs | 새 커밋의 메시지가 Conventional Commits 형식인지 검사합니다 |
 
+- src/tests/links.test.ts는 코드와 콘텐츠에 적힌 앱 안 주소를 모두 모아 미리 만드는 주소 목록에 있는지 확인합니다. pauly-api 주간 링크 점검에서 나온 /practice/metronome 과 /metal/techniques/palm-muting 같은 끊긴 링크를 빌드 전에 잡습니다. 변수로 만드는 주소는 검사하지 않습니다.
+- src/tests/a11y.test.tsx는 접근성 점검에서 고친 고르기 버튼의 aria 속성과 초점 테두리가 되돌아가지 않았는지 확인합니다. 화면 전체 점검 결과는 docs/DESIGN.md의 접근성 절에 있습니다.
+
 ## 8. CI와 배포
 
 .github/workflows/deploy.yml 하나가 검사와 배포를 모두 맡습니다.

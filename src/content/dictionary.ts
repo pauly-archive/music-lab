@@ -126,7 +126,7 @@ export const TERMS: Term[] = [
   // 기타와 메탈
   { id: 'tuning', ko: '튜닝', en: 'Tuning', category: 'guitar', short: '각 줄의 개방현 음높이를 정하는 것입니다. 기타 표준 튜닝은 낮은 줄부터 E A D G B E입니다.', related: ['drop-tuning'], tool: { to: '/metal/guitar', label: '기타 지판' } },
   { id: 'drop-tuning', ko: '드롭 튜닝', en: 'Drop tuning', category: 'guitar', short: '가장 낮은 줄만 온음 내린 튜닝입니다. Drop D는 D A D G B E가 되어, 낮은 세 줄에서 한 손가락으로 파워코드를 잡을 수 있습니다.', related: ['tuning', 'power-chord'], tool: { to: '/metal/guitar', label: '튜닝 바꿔 보기' } },
-  { id: 'palm-mute', ko: '팜 뮤트', en: 'Palm muting', category: 'guitar', short: '피킹하는 손의 날을 브리지 근처 줄에 살짝 대어 소리를 짧고 단단하게 만드는 기법입니다.', related: ['power-chord', 'riff'], tool: { to: '/metal/techniques/palm-muting', label: '연주 기법' } },
+  { id: 'palm-mute', ko: '팜 뮤트', en: 'Palm muting', category: 'guitar', short: '피킹하는 손의 날을 브리지 근처 줄에 살짝 대어 소리를 짧고 단단하게 만드는 기법입니다.', related: ['power-chord', 'riff'], tool: { to: '/metal/techniques/palm-mute', label: '연주 기법' } },
   { id: 'riff', ko: '리프', en: 'Riff', category: 'guitar', short: '곡의 뼈대가 되는 짧고 반복되는 악구입니다. 록과 메탈에서 특히 중요합니다.', related: ['power-chord', 'palm-mute'], tool: { to: '/metal/riff-lab', label: '리프 실험실' } },
 ];
 
