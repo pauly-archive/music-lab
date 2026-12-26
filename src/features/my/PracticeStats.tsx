@@ -1,10 +1,12 @@
 import { useState, useSyncExternalStore } from 'react';
 import { Note, Section, Segmented } from '@/components/ui';
-import { ColumnChart, StatTile, type ColumnItem } from '@/components/ui/charts';
+import { Link } from 'react-router-dom';
+import { ColumnChart, LineChart, StatTile, type ColumnItem } from '@/components/ui/charts';
 import {
   AREA_LABEL,
   areaRates,
   dayBefore,
+  dayKey,
   daySummaries,
   formatDuration,
   frequentMistakes,
@@ -13,6 +15,7 @@ import {
   startOfDay,
   streaks,
   type DaySummary,
+  type MetronomeSession,
 } from '@/engine/practice';
 import { usePractice } from '@/store/practice';
 import { useProgress } from '@/store/progress';
@@ -32,6 +35,8 @@ function subscribeMinute(l: () => void) {
 }
 const minuteNow = () => Math.floor(Date.now() / 60_000) * 60_000;
 
+/** 1분보다 작은 눈금은 초로 씁니다 */
+const minuteTick = (v: number) => (v > 0 && v < 1 ? `${Math.round(v * 60)}초` : `${+v.toFixed(1)}분`);
 const pct = (correct: number, total: number) => (total ? Math.round((correct / total) * 100) : 0);
 const WEEKDAY = ['일', '월', '화', '수', '목', '금', '토'];
 function dayName(key: string) {
@@ -141,7 +146,7 @@ export function PracticeStats() {
             label={`${rangeLabel} ${range === 365 ? '월별' : '날짜별'} 연습 시간`}
             items={items}
             format={(v) => formatDuration(v * 60)}
-            tick={(v) => `${+v.toFixed(1)}분`}
+            tick={minuteTick}
             columns={[range === 365 ? '달' : '날짜', '연습 시간', '푼 문제', '맞힌 문제', '메트로놈']}
           />
         </Section>
@@ -229,6 +234,111 @@ export function PracticeStats() {
           </Section>
         </div>
       </div>
+
+      <MetronomeSection sessions={practice.metronome} days={days} since={since} range={range} rangeLabel={rangeLabel} />
     </div>
+  );
+}
+
+const sessionTime = new Intl.DateTimeFormat('ko-KR', { month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+
+function metronomeOfMonth(days: DaySummary[], month: string) {
+  return days.filter((d) => d.day.startsWith(month)).reduce((n, d) => n + d.metronomeSeconds, 0);
+}
+
+function MetronomeSection({ sessions, days, since, range, rangeLabel }: { sessions: MetronomeSession[]; days: DaySummary[]; since: number; range: Range; rangeLabel: string }) {
+  const inRange = sessions.filter((s) => s.startedAt >= since).sort((a, b) => a.startedAt - b.startedAt);
+  const recent = inRange.slice(-10).reverse();
+  const unitName = range === 365 ? '월별' : '날짜별';
+  const minutes: ColumnItem[] = (range === 365 ? monthItems(days) : days.map(dayItem)).map((item, i) => {
+    const sec = range === 365 ? metronomeOfMonth(days, item.key) : days[i].metronomeSeconds;
+    return { ...item, value: sec / 60, detail: undefined, cells: [item.cells[0], formatDuration(sec)] };
+  });
+  const points: ColumnItem[] = inRange.slice(-100).map((s) => ({
+    key: s.id,
+    label: sessionTime.format(s.startedAt),
+    short: shortDay(dayKey(s.startedAt)),
+    value: s.bpm,
+    detail: `${s.beats}/${s.unit}박자, ${formatDuration(s.seconds)}`,
+    cells: [sessionTime.format(s.startedAt), s.bpm, `${s.beats}/${s.unit}`, formatDuration(s.seconds)],
+  }));
+  return (
+    <section aria-labelledby="practice-metronome" className="space-y-6">
+      <div>
+        <h2 id="practice-metronome" className="h2">
+          메트로놈 연습
+        </h2>
+        <p className="muted mt-1 text-sm">
+          <Link className="link" to="/lab/metronome">
+            메트로놈
+          </Link>
+          을 켰다가 정지할 때마다 한 번의 연습으로 남깁니다. 10초보다 짧은 연습은 남기지 않습니다.
+        </p>
+      </div>
+      {inRange.length === 0 ? (
+        <p className="text-sm">{rangeLabel} 동안 남은 메트로놈 연습이 없습니다.</p>
+      ) : (
+        <>
+          <div className="grid gap-8 lg:grid-cols-2">
+            <div>
+              <h3 className="text-sm font-medium">{unitName} 메트로놈 시간</h3>
+              <div className="mt-2">
+                <ColumnChart
+                  label={`${rangeLabel} ${unitName} 메트로놈 시간`}
+                  items={minutes}
+                  format={(v) => formatDuration(v * 60)}
+                  tick={minuteTick}
+                  columns={[range === 365 ? '달' : '날짜', '메트로놈']}
+                />
+              </div>
+            </div>
+            <div>
+              <h3 className="text-sm font-medium">BPM 변화</h3>
+              <div className="mt-2">
+                <LineChart
+                  label={`${rangeLabel} 메트로놈 연습마다 BPM`}
+                  points={points}
+                  format={(v) => `${v} BPM`}
+                  tick={(v) => `${v}`}
+                  columns={['시작', 'BPM', '박자', '시간']}
+                />
+              </div>
+            </div>
+          </div>
+          <div>
+            <h3 className="text-sm font-medium">최근 기록</h3>
+            <table className="table-ml mt-2">
+              <caption className="sr-only">최근 메트로놈 연습 10개</caption>
+              <thead>
+                <tr>
+                  <th scope="col">시작</th>
+                  <th scope="col" className="text-right">
+                    BPM
+                  </th>
+                  <th scope="col" className="text-right">
+                    박자
+                  </th>
+                  <th scope="col" className="text-right">
+                    시간
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {recent.map((s) => (
+                  <tr key={s.id}>
+                    <td>{sessionTime.format(s.startedAt)}</td>
+                    <td className="text-right tabular-nums">{s.bpm}</td>
+                    <td className="text-right tabular-nums">
+                      {s.beats}/{s.unit}
+                    </td>
+                    <td className="text-right tabular-nums">{formatDuration(s.seconds)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
+    </section>
   );
 }

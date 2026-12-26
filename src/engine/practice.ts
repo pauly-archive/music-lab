@@ -278,10 +278,10 @@ export function frequentMistakes(mistakes: { category: string; answer: string; a
 /** 그 날짜가 시작하는 시각 */
 export const startOfDay = dayStart;
 
-/** 90 -> "2분", 3900 -> "1시간 5분" */
+/** 30 -> "30초", 90 -> "2분", 3900 -> "1시간 5분" */
 export function formatDuration(seconds: number): string {
   if (seconds <= 0) return '0분';
-  if (seconds < 60) return '1분 미만';
+  if (seconds < 60) return `${Math.round(seconds)}초`;
   const minutes = Math.round(seconds / 60);
   if (minutes < 60) return `${minutes}분`;
   return minutes % 60 ? `${Math.floor(minutes / 60)}시간 ${minutes % 60}분` : `${minutes / 60}시간`;

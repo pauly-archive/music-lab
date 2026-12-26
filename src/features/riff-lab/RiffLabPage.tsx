@@ -352,7 +352,7 @@ export default function RiffLabPage() {
         </More>
         <p className="mt-3 text-sm">
           관련: <TextLink to="/metal/harmony">메탈과 화성학</TextLink>, <TextLink to="/metal/techniques/palm-mute">팜 뮤트</TextLink>,{' '}
-          <TextLink to="/metal/techniques/gallop">갤럽</TextLink>, <TextLink to="/practice/metronome">메트로놈</TextLink>
+          <TextLink to="/metal/techniques/gallop">갤럽</TextLink>, <TextLink to="/lab/metronome">메트로놈</TextLink>
         </p>
       </Section>
     </div>

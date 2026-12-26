@@ -18,7 +18,9 @@ import {
   streaks,
   type PracticeData,
 } from '@/engine/practice';
-import { niceMax } from '@/components/ui/charts';
+import { MemoryRouter } from 'react-router-dom';
+import { lineRange, niceMax } from '@/components/ui/charts';
+import { createSessionTracker } from '@/features/rhythm/metronomeSession';
 import { PracticeStats } from '@/features/my/PracticeStats';
 import { exportFile, readBackup } from '@/store/backup';
 import { markPracticeStart, usePractice } from '@/store/practice';
@@ -117,10 +119,11 @@ describe('연습 기록 자료', () => {
       { category: 'quiz:interval', answer: '장3도', at: NOW - 40 * DAY },
     ];
     expect(frequentMistakes(mistakes, NOW - 30 * DAY).map((m) => [m.answer, m.count])).toEqual([['완전5도', 2], ['장3도', 1]]);
-    expect(formatDuration(30)).toBe('1분 미만');
+    expect(formatDuration(30)).toBe('30초');
     expect(formatDuration(3900)).toBe('1시간 5분');
     expect(niceMax(7)).toBe(10);
     expect(niceMax(0)).toBe(1);
+    expect(lineRange([100, 120])).toEqual([90, 130]);
   });
 });
 
@@ -160,7 +163,11 @@ describe('연습 기록 화면', () => {
     let d = EMPTY_PRACTICE;
     for (let i = 0; i < 5; i++) d = addAnswer(d, 'ear:interval:basic', i < 4, 60, now - i * 1000);
     usePractice.setState(d);
-    render(<PracticeStats />);
+    render(
+      <MemoryRouter>
+        <PracticeStats />
+      </MemoryRouter>,
+    );
     expect(screen.getByText('최근 7일 연습')).toBeTruthy();
     expect(screen.getAllByText('문제 5개, 1일 연습')).toHaveLength(2);
     expect(screen.getByText('1일')).toBeTruthy();
@@ -171,5 +178,59 @@ describe('연습 기록 화면', () => {
     expect(screen.getByRole('rowheader', { name: '청음' })).toBeTruthy();
     fireEvent.click(screen.getByRole('radio', { name: '최근 1년' }));
     expect(screen.getByRole('group', { name: /최근 1년 월별 연습 시간/ })).toBeTruthy();
+  });
+});
+
+describe('메트로놈 연습 기록', () => {
+  it('시작부터 정지까지를 한 번으로 재고 가장 오래 쓴 템포와 박자를 남깁니다', () => {
+    const saved: unknown[] = [];
+    const t = createSessionTracker((s) => saved.push(s));
+    t.stop(NOW);
+    expect(saved).toEqual([]);
+    t.start({ bpm: 100, beats: 4, unit: 4 }, NOW);
+    t.change({ bpm: 120, beats: 3, unit: 4 }, NOW + 20_000);
+    t.stop(NOW + 60_000);
+    expect(saved).toEqual([{ startedAt: NOW, seconds: 60, bpm: 120, beats: 3, unit: 4 }]);
+    t.start({ bpm: 90, beats: 4, unit: 4 }, NOW);
+    t.start({ bpm: 90, beats: 4, unit: 4 }, NOW + 15_000);
+    expect(saved).toHaveLength(2);
+    expect(t.running()).toBe(true);
+  });
+
+  it('10초 미만은 버리고 남은 기록은 날짜별 연습 시간에 더합니다', () => {
+    usePractice.getState().recordMetronome({ startedAt: NOW, seconds: 9.4, bpm: 100, beats: 4, unit: 4 }, NOW);
+    usePractice.getState().recordMetronome({ startedAt: NOW, seconds: 90, bpm: 100, beats: 4, unit: 4 }, NOW);
+    const state = usePractice.getState();
+    expect(state.metronome).toHaveLength(1);
+    expect(rangeTotal(state, NOW, 7)).toMatchObject({ seconds: 90, activeDays: 1, answers: 0 });
+  });
+
+  it('연습 기록 화면에 최근 기록과 날짜별 시간과 BPM 변화를 보여 줍니다', () => {
+    const now = Date.now();
+    let d = EMPTY_PRACTICE;
+    for (const [i, bpm] of [100, 110, 120].entries()) d = addSession(d, { startedAt: now - (3 - i) * 60_000, seconds: 120, bpm, beats: 4, unit: 4 }, now, `s${i}`);
+    usePractice.setState(d);
+    render(
+      <MemoryRouter>
+        <PracticeStats />
+      </MemoryRouter>,
+    );
+    expect(screen.getByRole('heading', { name: '메트로놈 연습' })).toBeTruthy();
+    const line = screen.getByRole('group', { name: /메트로놈 연습마다 BPM/ });
+    fireEvent.keyDown(line, { key: 'End' });
+    expect([...document.querySelectorAll('[aria-live="polite"]')].map((e) => e.textContent).join('|')).toMatch(/120 BPM, 4\/4박자, 2분/);
+    const recent = screen.getByRole('table', { name: '최근 메트로놈 연습 10개' });
+    expect(recent.querySelectorAll('tbody tr')).toHaveLength(3);
+    expect(recent.querySelector('tbody tr td:nth-child(2)')?.textContent).toBe('120');
+    expect(screen.getByRole('group', { name: /최근 30일 날짜별 메트로놈 시간/ })).toBeTruthy();
+  });
+
+  it('메트로놈 기록이 없으면 안내만 보입니다', () => {
+    render(
+      <MemoryRouter>
+        <PracticeStats />
+      </MemoryRouter>,
+    );
+    expect(screen.getByText('최근 30일 동안 남은 메트로놈 연습이 없습니다.')).toBeTruthy();
   });
 });

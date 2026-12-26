@@ -1,8 +1,12 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { BpmInput } from '@/components/BpmInput';
 import { Field, More, PageHeader, Segmented, cn } from '@/components/ui';
 import type { ScheduledEvent } from '@/engine/audio/engine';
 import { usePlayer } from '@/hooks/useAudio';
+import { formatDuration } from '@/engine/practice';
+import { usePractice } from '@/store/practice';
+import { createSessionTracker } from './metronomeSession';
 
 type Sub = 1 | 2 | 3 | 4;
 
@@ -38,14 +42,39 @@ export function barEvents(p: Params): { events: ScheduledEvent[]; length: number
   return { events, length: p.beats * spb };
 }
 
+// 메트로놈 화면은 한 번에 하나만 열리므로 연습 시간을 재는 것도 하나만 둡니다.
+const tracker = createSessionTracker((session) => usePractice.getState().recordMetronome(session));
+const sessionTime = new Intl.DateTimeFormat('ko-KR', { month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+
 export default function MetronomePage() {
   const player = usePlayer();
   const [p, setP] = useState<Params>({ bpm: 100, beats: 4, unit: 4, sub: 1, accent: true });
   const taps = useRef<number[]>([]);
+  const latest = useRef(p);
+  const last = usePractice((s) => s.metronome[s.metronome.length - 1]);
+
+  // 소리가 나기 시작하면 재기 시작하고, 정지하거나 다른 소리가 끼어들거나 화면을 떠나면 한 번의 연습으로 남깁니다.
+  useEffect(() => {
+    if (!player.playing) return;
+    tracker.start(latest.current);
+    return () => tracker.stop();
+  }, [player.playing]);
+
+  // 탭을 숨기면 소리가 멈추므로 화면도 정지로 맞춥니다.
+  const { stop } = player;
+  useEffect(() => {
+    const onHide = () => {
+      if (document.visibilityState === 'hidden') stop();
+    };
+    document.addEventListener('visibilitychange', onHide);
+    return () => document.removeEventListener('visibilitychange', onHide);
+  }, [stop]);
 
   const apply = (patch: Partial<Params>) => {
     const next = { ...p, ...patch, bpm: Math.max(30, Math.min(260, Math.round(patch.bpm ?? p.bpm))) };
     setP(next);
+    latest.current = next;
+    tracker.change(next);
     if (player.playing) {
       const { events, length } = barEvents(next);
       player.loop(events, length);
@@ -137,6 +166,15 @@ export default function MetronomePage() {
           정지
         </button>
       </div>
+
+      <p className="muted mt-3 text-sm">
+        정지하면 이번 연습의 시간과 템포를 <Link className="link" to="/my/practice">연습 기록</Link>에 남깁니다. 10초보다 짧으면 남기지 않습니다.
+      </p>
+      {last ? (
+        <p className="muted mt-1 text-sm">
+          최근 연습: {sessionTime.format(last.startedAt)}, {last.bpm} BPM {last.beats}/{last.unit}박자, {formatDuration(last.seconds)}
+        </p>
+      ) : null}
 
       <More summary="박자표와 세분">
         <ul className="list-disc pl-5">
