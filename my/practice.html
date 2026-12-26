@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/music-lab/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="음악 이론을 읽고, 건반과 악보로 보고, 직접 소리를 들으며 배우는 개인 음악 학습 실험실" />
+    <meta name="theme-color" content="#4f46e5" />
+    <title>Music Lab</title>
+    <script>
+      // 첫 화면이 그려지기 전에 테마를 적용해 깜빡임을 막는다.
+      try {
+        var s = JSON.parse(localStorage.getItem('music-lab:settings') || '{}');
+        var t = (s.state && s.state.theme) || 'system';
+        var dark = t === 'dark' || (t === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        if (dark) document.documentElement.classList.add('dark');
+      } catch (e) {}
+    </script>
+    <script type="module" crossorigin src="/music-lab/assets/index-D8aNrZ-Z.js"></script>
+    <link rel="stylesheet" crossorigin href="/music-lab/assets/index-C2_lqpE6.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
