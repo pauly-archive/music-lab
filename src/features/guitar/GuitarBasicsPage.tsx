@@ -88,7 +88,7 @@ export default function GuitarBasicsPage() {
           <div className="space-y-3">
             <div>
               <span className="label">튜닝</span>
-              <select className="select w-full" value={tuning.id} onChange={(e) => setSetting('tuning', e.target.value)}>
+              <select className="select w-full" aria-label="튜닝" value={tuning.id} onChange={(e) => setSetting('tuning', e.target.value)}>
                 {TUNINGS.map((t) => (
                   <option key={t.id} value={t.id}>
                     {t.name} ({t.strings.map((s) => fmt(s.replace(/\d+$/, ''))).join(' ')})

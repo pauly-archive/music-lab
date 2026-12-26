@@ -320,7 +320,7 @@ function SettingsTab() {
           <input type="checkbox" checked={settings.showKeyHints} onChange={(e) => settings.set('showKeyHints', e.target.checked)} /> PC 키보드 단축키 표시
         </label>
         <Field label="기타 튜닝 기본값">
-          <select className="select" value={settings.tuning} onChange={(e) => settings.set('tuning', e.target.value)}>
+          <select className="select" aria-label="기타 튜닝 기본값" value={settings.tuning} onChange={(e) => settings.set('tuning', e.target.value)}>
             {TUNINGS.map((t) => (
               <option key={t.id} value={t.id}>
                 {t.name}

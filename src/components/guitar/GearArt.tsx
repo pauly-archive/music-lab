@@ -29,7 +29,7 @@ function Pick({ id, ctx, children, label }: { id: string; ctx: Ctx; children: Re
       tabIndex={0}
       aria-label={label ?? ctx.names[id] ?? id}
       aria-pressed={on}
-      className="cursor-pointer outline-none"
+      className="cursor-pointer"
       onClick={() => ctx.onPick(id)}
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') {

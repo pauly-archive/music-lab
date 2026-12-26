@@ -207,6 +207,7 @@ body {
   }
 
   .chip[aria-pressed='true'],
+  .chip[aria-checked='true'],
   .chip[aria-selected='true'] {
     @apply border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-fg)];
   }
@@ -230,7 +231,7 @@ body {
   }
 
   .link {
-    @apply text-[var(--accent)] underline-offset-2 hover:underline;
+    @apply text-[var(--accent)] underline underline-offset-2 hover:decoration-2;
   }
 
   .table-ml {

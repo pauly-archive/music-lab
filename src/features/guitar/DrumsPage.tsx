@@ -158,7 +158,7 @@ function GrooveSection() {
       </div>
       <div className="mt-3 grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,30rem)]">
       <div className="order-2 overflow-x-auto lg:order-1">
-        <table className="w-full max-w-xl table-fixed text-xs" role="grid" aria-label="드럼 패턴, 칸을 눌러 켜고 끕니다">
+        <table className="w-full max-w-xl table-fixed text-xs" role="grid" aria-label="드럼 패턴, 칸을 눌러 켜고 끕니다" style={{ minWidth: 56 + pattern.kick.length * 28 }}>
           <thead>
             <tr>
               <th className="w-[3.5rem]" />

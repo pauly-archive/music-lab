@@ -383,7 +383,7 @@ function RiffGrid({ riff, rows, active, onNote, onFlag, onDrum }: GridProps) {
   const noteRows = rows.map((row, r) => ({ row, r })).reverse();
   return (
     <div className="mt-3 w-full max-w-full overflow-x-auto pb-1 lg:w-auto">
-      <table className="w-full table-fixed border-collapse text-xs" style={{ minWidth: idx.length > 16 ? 72 + idx.length * 20 : undefined, maxWidth: 72 + idx.length * 28 }} aria-label="리프 입력 격자">
+      <table className="w-full table-fixed border-collapse text-xs" style={{ minWidth: 72 + idx.length * 26, maxWidth: 72 + idx.length * 28 }} aria-label="리프 입력 격자">
         <thead>
           <tr>
             <th className={cn(head, 'w-[4.5rem]')} />
@@ -410,7 +410,7 @@ function RiffGrid({ riff, rows, active, onNote, onFlag, onDrum }: GridProps) {
                       <button
                         type="button"
                         aria-pressed={on}
-                        aria-label={`${i + 1}번째 칸 ${row.label} ${fmt(row.pc)}`}
+                        aria-label={`${i + 1}번째 칸 ${row.label} ${fmt(row.pc)}${on && st.power ? ', 파워코드 5' : ''}`}
                         className={cell}
                         style={on ? { background: `var(${isRoot ? '--role-root' : '--accent'})`, color: 'var(--accent-fg)' } : undefined}
                         onClick={() => onNote(i, r)}
@@ -436,7 +436,7 @@ function RiffGrid({ riff, rows, active, onNote, onFlag, onDrum }: GridProps) {
                     <button
                       type="button"
                       aria-pressed={on}
-                      aria-label={`${i + 1}번째 칸 ${f.label}`}
+                      aria-label={`${i + 1}번째 칸 ${f.label}${on ? ` ${f.mark}` : ''}`}
                       disabled={st.deg === null}
                       className={cn(cell, st.deg === null && 'opacity-30')}
                       style={on ? { background: 'var(--fg-muted)', color: 'var(--bg)' } : undefined}
@@ -461,7 +461,7 @@ function RiffGrid({ riff, rows, active, onNote, onFlag, onDrum }: GridProps) {
                     <button
                       type="button"
                       aria-pressed={on}
-                      aria-label={`${i + 1}번째 칸 ${d.label}`}
+                      aria-label={`${i + 1}번째 칸 ${d.label}${on ? ' x' : ''}`}
                       className={cell}
                       style={on ? { background: 'var(--role-other)', color: 'var(--accent-fg)' } : undefined}
                       onClick={() => onDrum(d.key, i)}

@@ -44,7 +44,7 @@ export default function RhythmTrainingPage() {
       {mode === 'dictation' || mode === 'tap' ? (
         <div className="mb-4 flex flex-wrap items-end gap-4">
           <Field label="단계">
-            <select className="input" value={level} onChange={(e) => setLevel(Number(e.target.value))}>
+            <select className="input" aria-label="단계" value={level} onChange={(e) => setLevel(Number(e.target.value))}>
               {RHYTHM_LEVELS.map((l) => (
                 <option key={l.level} value={l.level}>
                   {l.level}단계 {l.name}

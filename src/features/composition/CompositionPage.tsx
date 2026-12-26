@@ -201,6 +201,7 @@ export default function CompositionPage() {
                 <div className="faint text-xs">{bar + 1}마디</div>
                 <select
                   className="input mt-1 w-full"
+                  aria-label={`${bar + 1}마디 코드`}
                   value={r}
                   onChange={(e) => {
                     const chords = [...c.chords];
@@ -243,7 +244,7 @@ export default function CompositionPage() {
         <div className="overflow-x-auto">
           <div
             className="relative grid select-none"
-            style={{ gridTemplateColumns: `3.2rem repeat(${total}, minmax(1.3rem, 1fr))`, gridTemplateRows: `repeat(${rows.length}, 1.15rem)`, minWidth: `${3.2 + total * 1.3}rem` }}
+            style={{ gridTemplateColumns: `3.2rem repeat(${total}, minmax(1.5rem, 1fr))`, gridTemplateRows: `repeat(${rows.length}, 1.5rem)`, minWidth: `${3.2 + total * 1.5}rem` }}
           >
             {rows.map((off, r) => (
               <RollRow key={off} off={off} row={r} c={c} total={total} activeStep={activeStep} onCell={clickCell} />
@@ -343,26 +344,35 @@ export default function CompositionPage() {
 function RollRow({ off, row, c, total, activeStep, onCell }: { off: number; row: number; c: Composition; total: number; activeStep: number | null; onCell: (step: number, off: number) => void }) {
   const scale = inScale(c.mode, off);
   const tonic = ((off % 12) + 12) % 12 === 0;
+  // 음이 놓인 칸은 그 음 단추가 덮으므로 누를 수 없는 칸으로 두고 음 단추로 지웁니다.
+  const covered = new Set<number>();
+  for (const n of c.melody) if (n.off === off) for (let k = n.step; k < n.step + n.len; k++) covered.add(k);
+  const cellClass = (s: number) =>
+    cn(
+      'border-b border-[var(--border)]',
+      s % STEPS_PER_BAR === 0 ? 'border-l-2 border-l-[var(--border-strong)]' : s % 2 === 0 ? 'border-l border-l-[var(--border)]' : '',
+      scale ? 'bg-[var(--bg-subtle)]' : '',
+      activeStep === s && 'bg-[var(--accent-soft)]',
+    );
   return (
     <>
-      <div className={cn('sticky left-0 z-20 border-b border-[var(--border)] bg-[var(--canvas)] pr-1 text-right text-[10px] leading-[1.15rem]', tonic ? 'font-semibold' : scale ? '' : 'faint')} style={{ gridRow: row + 1, gridColumn: 1 }}>
+      <div className={cn('sticky left-0 z-20 border-b border-[var(--border)] bg-[var(--canvas)] pr-1 text-right text-[10px] leading-6', tonic ? 'font-semibold' : scale ? '' : 'faint')} style={{ gridRow: row + 1, gridColumn: 1 }}>
         {noteLabel(c, off)}
       </div>
-      {Array.from({ length: total }, (_, s) => (
-        <button
-          key={s}
-          type="button"
-          aria-label={`${Math.floor(s / STEPS_PER_BAR) + 1}마디 ${(s % STEPS_PER_BAR) + 1}번째 칸 ${noteLabel(c, off)}`}
-          onClick={() => onCell(s, off)}
-          className={cn(
-            'border-b border-[var(--border)]',
-            s % STEPS_PER_BAR === 0 ? 'border-l-2 border-l-[var(--border-strong)]' : s % 2 === 0 ? 'border-l border-l-[var(--border)]' : '',
-            scale ? 'bg-[var(--bg-subtle)]' : '',
-            activeStep === s && 'bg-[var(--accent-soft)]',
-          )}
-          style={{ gridRow: row + 1, gridColumn: s + 2 }}
-        />
-      ))}
+      {Array.from({ length: total }, (_, s) =>
+        covered.has(s) ? (
+          <div key={s} aria-hidden className={cellClass(s)} style={{ gridRow: row + 1, gridColumn: s + 2 }} />
+        ) : (
+          <button
+            key={s}
+            type="button"
+            aria-label={`${Math.floor(s / STEPS_PER_BAR) + 1}마디 ${(s % STEPS_PER_BAR) + 1}번째 칸 ${noteLabel(c, off)}`}
+            onClick={() => onCell(s, off)}
+            className={cellClass(s)}
+            style={{ gridRow: row + 1, gridColumn: s + 2 }}
+          />
+        ),
+      )}
     </>
   );
 }

@@ -57,7 +57,7 @@ export default function ScaleExplorerPage() {
         <RootPicker value={root} onChange={(pc) => set({ root: pc })} label="으뜸음" />
         <div>
           <span className="label">음계 종류</span>
-          <select className="select w-full" value={typeId} onChange={(e) => set({ type: e.target.value })}>
+          <select className="select w-full" aria-label="음계 종류" value={typeId} onChange={(e) => set({ type: e.target.value })}>
             {CATS.map((c) => (
               <optgroup key={c} label={SCALE_CATEGORY_LABEL[c]}>
                 {SCALE_TYPES.filter((t) => t.category === c).map((t) => (
@@ -69,7 +69,7 @@ export default function ScaleExplorerPage() {
             ))}
           </select>
           <span className="label mt-3">비교할 음계</span>
-          <select className="select w-full" value={cmpId} onChange={(e) => set({ cmp: e.target.value })}>
+          <select className="select w-full" aria-label="비교할 음계" value={cmpId} onChange={(e) => set({ cmp: e.target.value })}>
             <option value="">비교 안 함</option>
             {SCALE_TYPES.filter((t) => t.id !== typeId).map((t) => (
               <option key={t.id} value={t.id}>

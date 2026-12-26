@@ -284,14 +284,14 @@ export default function ProgressionLabPage() {
               <BpmInput value={bpm} onChange={setBpm} min={40} max={200} />
             </div>
             <Field label="박자">
-              <select className="select" value={meter} onChange={(e) => setMeter(Number(e.target.value))}>
+              <select className="select" aria-label="박자" value={meter} onChange={(e) => setMeter(Number(e.target.value))}>
                 <option value={2}>2/4</option>
                 <option value={3}>3/4</option>
                 <option value={4}>4/4</option>
               </select>
             </Field>
             <Field label="반주">
-              <select className="select" value={style} onChange={(e) => setStyle(e.target.value as Style)}>
+              <select className="select" aria-label="반주" value={style} onChange={(e) => setStyle(e.target.value as Style)}>
                 {(Object.keys(STYLE_LABEL) as Style[]).map((s) => (
                   <option key={s} value={s}>
                     {STYLE_LABEL[s]}
@@ -390,8 +390,8 @@ export default function ProgressionLabPage() {
                 style={{ width: `${Math.max(88, s.beats * 26)}px` }}
                 onClick={() => setSel(s.id === sel ? null : s.id)}
                 aria-pressed={s.id === sel}
-                aria-label={`${i + 1}번째 코드 ${s.symbol}`}
               >
+                <span className="sr-only">{i + 1}번째 코드 </span>
                 <span className="text-base font-semibold">{a ? fmt(a.symbol) : s.symbol}</span>
                 <span className="text-xs">
                   {a?.roman ?? '?'}

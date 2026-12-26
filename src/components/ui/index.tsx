@@ -52,7 +52,6 @@ export function Segmented<T extends string | number>({
           type="button"
           role="radio"
           aria-checked={o.value === value}
-          aria-pressed={o.value === value}
           title={o.title}
           disabled={o.disabled}
           className={cn('chip', size === 'sm' && 'min-h-7 px-1.5 text-xs', o.disabled && 'opacity-40')}

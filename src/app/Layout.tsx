@@ -178,6 +178,19 @@ export function Layout() {
   const [menuPath, setMenuPath] = useState<string | null>(null);
   const menu = menuPath === pathname;
   const setMenu = (v: boolean) => setMenuPath(v ? pathname : null);
+  const menuButton = useRef<HTMLButtonElement>(null);
+
+  // 휴대폰 메뉴가 열려 있으면 Esc 로 닫고 메뉴 버튼으로 초점을 돌려준다.
+  useEffect(() => {
+    if (!menu) return;
+    const esc = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      setMenuPath(null);
+      menuButton.current?.focus();
+    };
+    document.addEventListener('keydown', esc);
+    return () => document.removeEventListener('keydown', esc);
+  }, [menu]);
 
   // 페이지를 옮기면 남은 소리를 멈추고 맨 위로 이동한다. 연습 기록의 걸린 시간도 이 화면부터 다시 센다.
   useEffect(() => {
@@ -215,8 +228,10 @@ export function Layout() {
             </div>
             <button
               type="button"
+              ref={menuButton}
               className="btn btn-sm lg:hidden"
               aria-expanded={menu}
+              aria-controls="mobile-menu"
               onClick={() => setMenu(!menu)}
             >
               {menu ? '닫기' : '메뉴'}
@@ -225,12 +240,12 @@ export function Layout() {
           </div>
         </div>
         {menu ? (
-          <>
+          <div id="mobile-menu">
             <div className="container-ml pb-2 sm:hidden">
               <HeaderControls />
             </div>
             <MobileNav onClose={() => setMenu(false)} />
-          </>
+          </div>
         ) : null}
       </header>
       <main id="main" className="container-ml flex-1 py-6 sm:py-8">

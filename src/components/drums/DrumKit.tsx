@@ -105,12 +105,12 @@ function PartBox({ id, children, lx, ly, selected, onPick, names, hits, colors }
       </text>
     </>
   );
-  if (!onPick) return <g aria-label={`${NUM[id]}번 ${names[id]}${hit ? ', 지금 치는 중' : ''}`}>{label}</g>;
+  if (!onPick) return <g aria-label={`${NUM[id]} ${names[id]}${hit ? ', 지금 치는 중' : ''}`}>{label}</g>;
   return (
     <g
       role="button"
       tabIndex={0}
-      aria-label={`${NUM[id]}번 ${names[id]}`}
+      aria-label={`${NUM[id]} ${names[id]}`}
       aria-pressed={on}
       onClick={() => onPick(id)}
       onKeyDown={(e) => {
@@ -119,7 +119,7 @@ function PartBox({ id, children, lx, ly, selected, onPick, names, hits, colors }
           onPick(id);
         }
       }}
-      className="cursor-pointer outline-none"
+      className="drum-part cursor-pointer"
     >
       {label}
     </g>
