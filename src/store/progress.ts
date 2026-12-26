@@ -1,10 +1,12 @@
 /**
- * 학습 기록 (브라우저 LocalStorage 에만 저장, 서버 동기화 없음)
+ * 학습 기록. 계정 공간의 progress 키에 저장하고 로그인하면 공통 서버에 동기화합니다.
+ * 답을 고를 때마다 src/store/practice.ts 의 날짜별 연습 기록에도 더합니다.
  */
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { onReplace, readRecord, writeRecord, removeRecord } from './recordScope';
 import { parseSyncDoc } from '@/sync/merge';
+import { usePractice } from './practice';
 
 export interface Favorite {
   kind: 'lesson' | 'chord' | 'scale' | 'term' | 'artist' | 'genre' | 'technique';
@@ -78,14 +80,16 @@ export const useProgress = create<ProgressState>()(
           };
         }),
       isFavorite: (kind, id) => get().favorites.some((x) => x.kind === kind && x.id === id),
-      recordAnswer: (category, correct, mistake) =>
+      recordAnswer: (category, correct, mistake) => {
+        usePractice.getState().recordAnswer(category, correct);
         set((s) => {
           const prev = s.stats[category] ?? { correct: 0, total: 0 };
           const stats = { ...s.stats, [category]: { correct: prev.correct + (correct ? 1 : 0), total: prev.total + 1 } };
           if (correct || !mistake) return { stats };
           const m: Mistake = { ...mistake, category, id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, at: Date.now() };
           return { stats, mistakes: [m, ...s.mistakes].slice(0, 200) };
-        }),
+        });
+      },
       clearMistakes: () => set({ mistakes: [] }),
       removeMistake: (id) => set((s) => ({ mistakes: s.mistakes.filter((m) => m.id !== id) })),
       saveProgression: (p) =>

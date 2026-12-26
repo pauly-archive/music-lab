@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
-import { APP, OWNER_KEY, onLocalChange, replaceLocal, owner, recordPrefix, records, selectOwner, notifyReplaced, validateRecords } from '@/store/recordScope';
+import { APP, OWNER_KEY, SYNC_KEYS, onLocalChange, replaceLocal, owner, recordPrefix, records, selectOwner, notifyReplaced, validateRecords } from '@/store/recordScope';
+import { mergePractice, parsePractice } from '@/engine/practice';
 
 export const API_BASE: string = (import.meta.env.VITE_API_BASE as string | undefined) || 'https://pauly-api.pauly1234.workers.dev';
 /** Music Lab 과 같은 공개 클라이언트 ID. 비밀값이 아닙니다 */
@@ -251,7 +252,7 @@ async function syncOnce(fetcher: typeof fetch, choice?: 'local' | 'server') {
       const hash = await fingerprint(plan.data);
       if (!active()) return;
       if (!sameData(snapshot(), local)) { pending = true; return; }
-      if (plan.action === 'download') replaceLocal(plan.data, LOCAL_ONLY);
+      if (plan.action === 'download') replaceLocal(keepPractice(local, plan.data), LOCAL_ONLY);
       let version = remote?.version ?? null;
       if (plan.action === 'upload' && !remote && Object.keys(plan.data).length === 0) { set({ status: 'synced', error: '', lastRev: null, lastFingerprint: hash, lastSyncedAt: Date.now() }); return; }
       if (plan.action === 'upload') {
@@ -300,7 +301,17 @@ function mergeMusic(local: Data, imported: Data): Data {
   const doc = (p: unknown) => parseSyncDoc({ app: APP, kind: 'progress', version: 1, rev: 0, progress: p });
   const left = a && doc(a.state), right = b && doc(b.state);
   if (left && right) merged.progress = { version: 1, state: mergeProgress(left.progress, right.progress) };
+  const practice = (d: Data) => (d.practice as { state?: unknown } | undefined)?.state;
+  const p = parsePractice(practice(local)), q = parsePractice(practice(imported));
+  if (p && q) merged.practice = { version: 1, state: mergePractice(p.data, q.data, Date.now()) };
   return validateRecords(merged);
+}
+/**
+ * 연습 기록을 넣기 전 화면이 올린 서버 기록에는 practice 키가 없습니다.
+ * 그런 기록을 내려받을 때 이 기기의 연습 기록을 지우지 않고 남겨 두어 다음 동기화에서 다시 올립니다.
+ */
+export function keepPractice(local: Data, remote: Data): Data {
+  return 'practice' in remote || !('practice' in local) ? remote : { ...remote, practice: local.practice };
 }
 function subject(token: string) {
   try {
@@ -415,7 +426,7 @@ export function startAutoSync(delayMs = 1000): () => void {
   // 같은 계정의 다른 탭에서 수정한 기록도 확인합니다.
   const onStorage = (e: StorageEvent) => {
     if (e.key === OWNER_KEY) { if (!loadToken()) saveToken(null); reloadAccount(); notifyReplaced(); return; }
-    if (e.key?.startsWith(recordPrefix()) && ['progress','compositions','composition-current'].includes(e.key.slice(recordPrefix().length))) {
+    if (e.key?.startsWith(recordPrefix()) && SYNC_KEYS.includes(e.key.slice(recordPrefix().length))) {
       notifyReplaced();
       clearTimeout(timer);
       timer = setTimeout(trigger, delayMs);

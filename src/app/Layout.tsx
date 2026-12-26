@@ -9,6 +9,7 @@ import { startAccountSync } from '@/store/account';
 import { startAutoSync as startPaulySync } from '@/sync/pauly';
 import { useRecordRevision } from '@/store/recordScope';
 import { AccountButton } from '@/features/my/CloudSync';
+import { markPracticeStart } from '@/store/practice';
 
 function useApplyTheme() {
   const theme = useSettings((s) => s.theme);
@@ -178,10 +179,11 @@ export function Layout() {
   const menu = menuPath === pathname;
   const setMenu = (v: boolean) => setMenuPath(v ? pathname : null);
 
-  // 페이지를 옮기면 남은 소리를 멈추고 맨 위로 이동한다.
+  // 페이지를 옮기면 남은 소리를 멈추고 맨 위로 이동한다. 연습 기록의 걸린 시간도 이 화면부터 다시 센다.
   useEffect(() => {
     audio.stopAll();
     window.scrollTo(0, 0);
+    markPracticeStart();
   }, [pathname]);
 
   useEffect(() => startAutoSync(), []);

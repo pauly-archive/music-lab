@@ -31,16 +31,20 @@ Music Lab 의 화면은 GitHub Pages 의 정적 파일이고 기록은 먼저 �
 | `progress` | 완료한 레슨과 즐겨찾기와 분야별 정답 통계와 오답 기록과 저장한 코드 진행 | 올림 |
 | `compositions` | 작곡 실험실에 저장한 작업 | 올림 |
 | `composition-current` | 작곡 실험실에서 지금 고치고 있는 작업 | 올림 |
+| `practice` | 날짜별 연습 기록과 메트로놈 연습 기록. 최근 365일만 둡니다 | 올림 |
 | `music-lab:settings` | 테마와 음이름 표기와 음량과 기타 튜닝 같은 환경 설정 | 올리지 않음 |
 | 곡별 직접 입력 멜로디 | 전곡 모드에서 찍은 음 | 올리지 않음 |
 | `riffs` | 리프 실험실에 저장한 리프. 다른 기기로는 JSON 파일로 옮깁니다 | 올리지 않음 |
 
 ```json
-{ "app": "music-lab", "savedAt": "2026-12-23T00:00:00.000Z", "data": { "progress": {}, "compositions": [], "composition-current": {} } }
+{ "app": "music-lab", "savedAt": "2026-12-23T00:00:00.000Z", "data": { "progress": {}, "compositions": [], "composition-current": {}, "practice": {} } }
 ```
 
 - 로그인하지 않은 기록은 `music-lab:progress` 처럼 앱 이름 바로 뒤에 두고 로그인한 기록은 `music-lab:account:<내부 ID>:progress` 처럼 계정마다 따로 둡니다
-- 내려받은 기록은 세 항목 말고 다른 항목이 있거나 모양이 틀리면 쓰지 않습니다
+- 내려받은 기록은 네 항목 말고 다른 항목이 있거나 모양이 틀리면 쓰지 않습니다
+- `practice` 는 2026-12-26 에 더했습니다. 그 전 화면이 열린 탭은 이 항목을 몰라 서버 기록을 내려받을 때 지원하지 않는 기록이라는 오류를 보이고 기록은 바꾸지 않습니다. 새로 고치면 사라집니다
+- 그 전 화면이 올려 `practice` 가 없는 서버 기록을 내려받을 때는 이 기기의 연습 기록을 지우지 않고 남겨 두었다가 다음 동기화에서 다시 올립니다
+- 기존 구글 드라이브 연결은 `progress` 만 맞추고 연습 기록은 맞추지 않습니다
 
 ### 로그인
 
@@ -77,7 +81,7 @@ Music Lab 의 화면은 GitHub Pages 의 정적 파일이고 기록은 먼저 �
 내보내기 파일과 충돌 사본은 pauly-archive 앱이 함께 쓰는 공통 백업 형식입니다. 코드는 `src/lib/common.ts` 와 `src/store/backup.ts` 에 있습니다.
 
 ```json
-{ "format": "pauly-archive-backup", "version": 1, "app": "music-lab", "kind": "export", "exportedAt": "2026-12-25T00:00:00.000Z", "data": { "progress": {}, "compositions": [], "composition-current": {} } }
+{ "format": "pauly-archive-backup", "version": 1, "app": "music-lab", "kind": "export", "exportedAt": "2026-12-25T00:00:00.000Z", "data": { "progress": {}, "compositions": [], "composition-current": {}, "practice": {} } }
 ```
 
 | 항목 | 내용 |

@@ -19,6 +19,7 @@ export const RECORD_LABEL: Record<string, string> = {
   progress: '학습 기록',
   compositions: '저장한 작곡',
   'composition-current': '작성 중인 작곡',
+  practice: '연습 기록',
 };
 
 /**

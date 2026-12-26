@@ -2,6 +2,7 @@
 import { useSyncExternalStore } from 'react';
 import { parseSyncDoc } from '@/sync/merge';
 import { isComposition } from '@/engine/theory/composition';
+import { parsePractice } from '@/engine/practice';
 import { logProblem } from './statusLog';
 
 export const APP = 'music-lab';
@@ -9,7 +10,7 @@ export const PREFIX = APP + ':';
 export const OWNER_KEY = PREFIX + 'active-owner';
 const CHANGE = APP + ':pauly-changed';
 const REPLACE = APP + ':replaced';
-const keys = ['progress', 'compositions', 'composition-current'] as const;
+const keys = ['progress', 'compositions', 'composition-current', 'practice'] as const;
 const keySet = new Set<string>(keys);
 /** 공통 서버에 올리는 기록 이름. 백업 파일의 data 도 이 이름만 씁니다 */
 export const SYNC_KEYS: readonly string[] = keys;
@@ -74,6 +75,7 @@ export function validateRecords(data: unknown): Record<string, unknown> {
       !parseSyncDoc({ app: APP, kind: 'progress', version: 1, rev: 0, progress: value.state }))) throw new Error('학습 기록 형식이 맞지 않습니다.');
     if (key === 'compositions' && (!Array.isArray(value) || !value.every(v => obj(v) && typeof v.id === 'string' && typeof v.savedAt === 'string' && isComposition(v.data)))) throw new Error('작곡 기록 형식이 맞지 않습니다.');
     if (key === 'composition-current' && !isComposition(value)) throw new Error('작성 중인 작곡 기록 형식이 맞지 않습니다.');
+    if (key === 'practice' && (!obj(value) || value.version !== 1 || !parsePractice(value.state))) throw new Error('연습 기록 형식이 맞지 않습니다.');
   }
   return data;
 }
@@ -99,6 +101,10 @@ export function cleanRecord(key: string, value: unknown): { value: unknown; drop
     return { value: kept, dropped: value.length - kept.length };
   }
   if (key === 'composition-current') return isComposition(value) ? { value, dropped: 0 } : null;
+  if (key === 'practice') {
+    const parsed = obj(value) && value.version === 1 ? parsePractice(value.state) : null;
+    return parsed ? { value: { version: 1, state: parsed.data }, dropped: parsed.dropped } : null;
+  }
   return null;
 }
 

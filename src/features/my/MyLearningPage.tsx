@@ -3,18 +3,18 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Field, Note, PageHeader, Segmented, Tabs } from '@/components/ui';
 import { CURRICULUM } from '@/content/curriculum';
 import { LESSONS, lessonsOfLevel } from '@/content/lessons';
-import { SONG_MAP } from '@/content/songs';
 import { CloudSection } from './CloudSync';
 import { BackupControls } from './BackupControls';
 import { StorageStatus } from './StorageStatus';
+import { PracticeStats } from './PracticeStats';
 import { TABS, type Tab } from './tabs';
 import { audio, type PianoSampleState } from '@/engine/audio/engine';
 import { TUNINGS } from '@/engine/theory/guitar';
 import type { AccidentalPref, LabelMode } from '@/engine/theory/notes';
 import { useProgress, type Favorite } from '@/store/progress';
+import { usePractice } from '@/store/practice';
 import { useSettings, type Theme } from '@/store/settings';
-import { EAR_CHORD_SETS, EAR_INTERVAL_SETS, EAR_PROGRESSION_SETS, EAR_SCALE_SETS } from '@/engine/quiz';
-import { readingCategoryLabel } from '@/engine/reading';
+import { categoryLabel } from './categoryLabel';
 
 const KIND_LABEL: Record<Favorite['kind'], string> = {
   lesson: '레슨',
@@ -26,36 +26,6 @@ const KIND_LABEL: Record<Favorite['kind'], string> = {
   technique: '연주 기법',
 };
 
-const CATEGORY_LABEL: Record<string, string> = {
-  'quiz:chord-tones': '퀴즈: 코드 구성음',
-  'quiz:chord-name': '퀴즈: 코드 이름',
-  'quiz:interval': '퀴즈: 음정 이름',
-  'quiz:key-signature': '퀴즈: 조표',
-  'quiz:diatonic': '퀴즈: 다이어토닉',
-  rhythm: '리듬: 받아쓰기',
-  'rhythm-tap': '리듬: 따라 치기',
-  'rhythm-meter': '리듬: 박자표 맞히기',
-  'rhythm-swing': '리듬: 스윙 구별',
-};
-
-const EAR_KINDS: Record<string, { label: string; sets: Record<string, { label: string }> }> = {
-  interval: { label: '음정', sets: EAR_INTERVAL_SETS },
-  chord: { label: '코드', sets: EAR_CHORD_SETS },
-  scale: { label: '음계', sets: EAR_SCALE_SETS },
-  progression: { label: '코드 진행', sets: EAR_PROGRESSION_SETS },
-};
-
-function categoryLabel(c: string): string {
-  if (CATEGORY_LABEL[c]) return CATEGORY_LABEL[c];
-  if (c.startsWith('lesson:')) return `레슨: ${LESSONS.find((l) => l.id === c.slice(7))?.title ?? c.slice(7)}`;
-  if (c.startsWith('song:')) return `곡 분석: ${SONG_MAP[c.slice(5)]?.title ?? c.slice(5)}`;
-  if (c.startsWith('ear:')) {
-    const [, kind, set] = c.split(':');
-    const ear = EAR_KINDS[kind];
-    return ear ? `청음: ${ear.label}, ${ear.sets[set]?.label ?? set}` : c;
-  }
-  return readingCategoryLabel(c) ?? c;
-}
 
 export default function MyLearningPage() {
   const { tab = 'progress' } = useParams();
@@ -66,6 +36,7 @@ export default function MyLearningPage() {
       <PageHeader title="내 학습" desc="학습 기록은 이 브라우저에 저장됩니다. 구글 계정으로 로그인하면 다른 기기와 자동으로 동기화됩니다." />
       <Tabs value={current} onChange={(v) => navigate(`/my/${v}`)} tabs={TABS} />
       {current === 'progress' ? <ProgressTab /> : null}
+      {current === 'practice' ? <PracticeStats /> : null}
       {current === 'favorites' ? <FavoritesTab /> : null}
       {current === 'mistakes' ? <MistakesTab /> : null}
       {current === 'progressions' ? <ProgressionsTab /> : null}
@@ -369,8 +340,9 @@ function SettingsTab() {
           <button
             className="btn"
             onClick={() => {
-              if (window.confirm('학습 진도, 즐겨찾기, 오답, 저장한 진행을 모두 지울까요? 되돌릴 수 없습니다.')) {
+              if (window.confirm('학습 진도, 즐겨찾기, 오답, 저장한 진행, 연습 기록을 모두 지울까요? 되돌릴 수 없습니다.')) {
                 progress.resetAll();
+                usePractice.getState().reset();
                 setMsg('학습 기록을 모두 지웠습니다.');
               }
             }}
