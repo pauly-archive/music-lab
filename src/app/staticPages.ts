@@ -9,7 +9,7 @@ import { LESSONS } from '@/content/lessons';
 import { ARTISTS } from '@/content/metal/artists';
 import { GENRES } from '@/content/metal/genres';
 import { TECHNIQUES } from '@/content/metal/techniques';
-import { SONG_MAP } from '@/content/songs';
+import { ALL_SONGS } from '@/content/songs';
 import { BAND_RECORDINGS } from '@/content/songs/bandRecordings';
 import { CLASSICAL_PIECES } from '@/content/songs/classical';
 import { TABS } from '@/features/my/tabs';
@@ -59,7 +59,7 @@ export function routePages(): Record<string, string[]> {
     'learn/level/:level': under('learn/level', CURRICULUM.map((l) => l.level)),
     'learn/:lessonId': under('learn', LESSONS.map((l) => l.id)),
     'library/dictionary/:termId': under('library/dictionary', TERMS.map((t) => t.id)),
-    'library/songs/:songId': under('library/songs', [...BAND_RECORDINGS.map((s) => s.id), ...CLASSICAL_PIECES.map((s) => s.id), ...Object.keys(SONG_MAP)]),
+    'library/songs/:songId': under('library/songs', [...BAND_RECORDINGS.map((s) => s.id), ...CLASSICAL_PIECES.map((s) => s.id), ...ALL_SONGS.map((s) => s.id)]),
     'metal/genres/:genreId': under('metal/genres', GENRES.map((g) => g.id)),
     'metal/artists/:artistId': under('metal/artists', ARTISTS.map((a) => a.id)),
     'metal/techniques/:techId': under('metal/techniques', TECHNIQUES.map((t) => t.id)),

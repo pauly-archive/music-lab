@@ -14,13 +14,13 @@ Music Lab 의 화면은 GitHub Pages 의 정적 파일이고 기록은 먼저 �
 
 | 메서드 | 경로 | 쓰는 때 |
 | --- | --- | --- |
-| GET | `/api/v1/me` | 로그인 직후 내부 사용자 ID 를 확인할 때 |
+| POST | `/api/v1/auth/exchange` | 로그인 직후 내부 사용자 ID 를 확인할 때 |
 | GET | `/api/v1/projects/music-lab/records/data` | 서버 기록과 버전을 읽을 때 |
 | PUT | `/api/v1/projects/music-lab/records/data` | 기록을 처음 만들거나 고칠 때 |
 | DELETE | `/api/v1/projects/music-lab/records/data` | Music Lab 서버 기록 삭제 |
 
 - 서버 주소는 https://pauly-api.pauly1234.workers.dev 이고 개발 중에는 `VITE_API_BASE` 로 바꿀 수 있습니다
-- 모든 요청은 `Authorization: Bearer <Google ID 토큰>` 머리글을 씁니다
+- 모든 요청은 `Authorization: Bearer <접근 토큰>` 머리글을 씁니다
 - 처음 만들 때는 `If-None-Match: *` 를 보내고 고칠 때는 `If-Match` 에 서버 버전을 보냅니다
 - 서버 명세는 pauly-api 저장소의 docs/API.md 에 있습니다
 
@@ -48,27 +48,15 @@ Music Lab 의 화면은 GitHub Pages 의 정적 파일이고 기록은 먼저 �
 
 ### 로그인
 
-1. 로그인 화면이나 내 학습의 동기화 설정에서 공통 서버 계정의 Google 버튼을 누릅니다
-2. 앱이 `/api/v1/me` 로 서버가 확인한 내부 사용자 ID 를 받아 `music-lab:active-owner` 에 둡니다
-3. ID 토큰은 내부 ID 와 묶어 탭 저장소에만 둡니다. 새 탭에서는 계정 기록이 보이지만 토큰이 없으면 다시 연결해야 서버에 저장합니다
-4. 공통 서버에 연결하면 기존 구글 드라이브 자동 동기화는 멈춥니다
+같은 브라우저에서 공통 로그인은 최대 30일간 이어집니다. 로그아웃하면 연결된 앱에서 함께 로그아웃합니다.
 
-### 로그인 유지 시간
+Google 버튼은 처음 연결하거나 로그아웃 후 다시 연결할 때, 계정을 바꾸거나 세션이 만료됐을 때 사용합니다. Google 창을 자동으로 열지 않습니다.
 
-로그인은 탭 세션에서 ID 토큰이 만료될 때까지만 유지합니다. 구글 문서에 따르면 사용자 ID 토큰은 발급 뒤 1시간 동안 유효하고, 앱은 토큰의 exp 값으로 만료를 판단합니다.
-
-| 상황 | 동작 |
-| --- | --- |
-| 로그인한 탭 | 토큰이 만료되기 전까지 자동으로 서버와 맞춥니다 |
-| 토큰 만료, 탭 닫음, 새 탭 | 다시 연결 상태가 됩니다. 계정 공간의 브라우저 기록은 보이지만 서버에는 올리지 않습니다 |
-| 다시 연결 | 사용자가 Google 버튼을 눌러야 합니다. 포커스나 화면 복귀로 로그인을 다시 부르지 않습니다 |
-
-- Google 버튼은 `auto_select: false` 로 초기화하고 One Tap 을 띄우는 `prompt()` 는 부르지 않습니다. 로그아웃할 때는 `disableAutoSelect()` 도 부릅니다
-- 앱이 만드는 쿠키는 없습니다. 토큰은 sessionStorage 에만 둡니다. 구글 계정에 이미 로그인되어 있으면 버튼을 누른 뒤 구글 창이 바로 닫힐 수 있지만, 이것도 사용자가 버튼을 누른 뒤에만 일어납니다
-- 기존 구글 드라이브 연결의 액세스 토큰도 만료 시각과 함께 sessionStorage 에 둡니다. 만료되면 다시 연결 버튼을 눌러야 하고 화면 복귀 때 새 토큰을 받지 않습니다
-- `src/tests/autoLogin.test.ts` 가 토큰이 없거나 만료된 상태에서 화면 복귀와 기록 변경이 구글 로그인 함수와 서버 요청을 부르지 않는지, 소스에 auto_select 켜기와 prompt 호출이 없는지 검사합니다
-- 2026-12-25 확인 결과 자동 다시 로그인 코드는 원래 없었습니다. 계정이 없을 때 탭에 남은 토큰으로 다시 연결하려던 분기는 실행될 수 없는 코드여서 지웠습니다
-- 출처: https://docs.cloud.google.com/docs/authentication/token-types 의 "User ID tokens are valid for one hour"
+- POST `/api/v1/auth/exchange` 로 Google ID 토큰을 교환합니다. 서버가 확인한 내부 ID로 기록을 구분합니다.
+- 접근 토큰은 메모리에서 최대 15분 사용합니다. 갱신 토큰은 같은 출처와 API 주소를 쓰는 앱들의 IndexedDB에 둡니다. 같은 출처의 스크립트가 읽을 수 있어 외부 스크립트와 입력값을 주의해서 다룹니다.
+- POST `/api/v1/auth/refresh` 로 토큰을 교체합니다. 탭 사이에 요청 순서를 조정하고 원래 만료일은 늘리지 않습니다.
+- 로그아웃하면 브라우저에서 사용을 중단하고 POST `/api/v1/auth/logout` 으로 서버 세션을 폐기합니다. 연결이 끊겼다면 다음 연결에서 재시도합니다. 저장된 개인 기록은 삭제하지 않습니다.
+- IndexedDB를 지원하지 않는 환경은 기존 탭 로그인 방식을 사용합니다.
 
 ### 기존 기록 가져오기
 

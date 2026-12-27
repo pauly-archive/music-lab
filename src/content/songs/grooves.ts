@@ -14,7 +14,6 @@ const profile = (verse: GrooveName, chorus: GrooveName, intro: GrooveName, bridg
 export const SONG_GROOVES: Record<string, Profile> = {
   'ipchun': profile('finger','rock','finger','ballad','space'),
   'landing-in-love': profile('acoustic','indie','bounce','ballad','acoustic'),
-  'zero-plus-zero': profile('space','bounce','finger','half','space'),
   'no-pain': profile('indie','drive','half','rock','drive'),
   'seasons': profile('jazz','ballad','finger','space','jazz'),
   'love': profile('finger','jazz','jazz','bounce','space'),
@@ -25,11 +24,6 @@ export const SONG_GROOVES: Record<string, Profile> = {
   'time-of-our-life': profile('rock','drive','bounce','half','drive'),
   'good-night-good-dream': profile('half','acoustic','finger','ballad','space'),
   'event-horizon': profile('indie','drive','finger','rock','rock'),
-  'mirror': profile('drive','rock','indie','half','drive'),
-  'even-if-you-leave': profile('ballad','rock','space','finger','space'),
-  'goldfish': profile('bounce','indie','acoustic','finger','bounce'),
-  'home': profile('half','space','space','ballad','half'),
-  'the-compass': profile('indie','drive','rock','half','drive'),
   'pretender': profile('acoustic','rock','finger','half','ballad'),
   'robinson': profile('finger','rock','finger','indie','acoustic'),
   'takane-no-hanako-san': profile('indie','drive','dance','bounce','rock'),
@@ -53,7 +47,6 @@ export function songGroove(id: string, section: string): GrooveName {
 export const GROOVE_SOURCES: Record<string, {label: string; url: string}> = {
   'no-pain': {label:'한국대중음악상, NO PAIN 곡 소개',url:'https://koreanmusicawards.com/project/%EC%8B%A4%EB%A6%AC%EC%B9%B4%EA%B2%94silica-gel-no-pain/'},
   'seasons': {label:'The Fader, wave to earth 인터뷰',url:'https://www.thefader.com/2024/11/14/wave-to-earth-daniel-kim-john-cha-dongkyu-band-seasons-interview'},
-  'mirror': {label:'POCLANOS, 거울 앨범 소개',url:'https://poclanos.com/album/%EA%B1%B0%EC%9A%B8-2/'},
   'everything': {label:'한국대중음악상, EVERYTHING 곡 소개',url:'https://koreanmusicawards.com/project/%EA%B2%80%EC%A0%95%EC%B9%98%EB%A7%88-everything/'},
   'time-of-our-life': {label:'The Bias List, 한 페이지가 될 수 있게 편곡 리뷰',url:'https://thebiaslist.com/2019/07/15/song-review-day6-time-of-our-life/'},
 };

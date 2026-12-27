@@ -14,7 +14,7 @@ import { fmtSymbol } from '@/engine/theory/chords/build';
 import { parseChordSymbol } from '@/engine/theory/chords/parse';
 import { fmt } from '@/engine/theory/notes';
 import { analyzeChordInKey, bassMidi, nashvilleOf, voiceLead } from '@/engine/theory/progression';
-import { ringOut, strumNotes, beatsLabel, capoOptions, capoShape, chordBeats, flattenBars, guideMelody, meterSub, plainLabel, songQuestion, toMeasures, transposeBars, transposeKey, type ChordSlot } from '@/engine/theory/song';
+import { ringOut, strumNotes, beatsLabel, capoOptions, capoShape, chordBeats, flattenBars, meterSub, plainLabel, songQuestion, toMeasures, transposeBars, transposeKey, type ChordSlot } from '@/engine/theory/song';
 import { grooveAccompEvents, patternFor, type GrooveAccomp } from '@/engine/theory/songGroove';
 import { SONG_GROOVES, songGroove } from '@/content/songs/grooves';
 import { ARTISTS, SONG_MAP, userChartNotice } from '@/content/songs';
@@ -36,14 +36,7 @@ import { SongDrumBars, SongDrumLegend } from '@/components/drums/SongDrumBars';
 
 const KEYS = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
 type View = 'plain' | 'chord' | 'roman' | 'nashville';
-type FullListen = 'backing' | 'guide' | 'mine';
-
-/** 곡과 파트 이름에서 고정 seed 를 만들어 같은 파트가 같은 선율로 반복되게 한다. */
-function seedOf(text: string): number {
-  let hash = 0x811c9dc5;
-  for (let i = 0; i < text.length; i++) hash = Math.imul(hash ^ text.charCodeAt(i), 0x01000193);
-  return hash >>> 0;
-}
+type FullListen = 'backing' | 'mine';
 
 const show = (symbol: string) => {
   const p = parseChordSymbol(symbol);
@@ -123,7 +116,7 @@ export default function SongsPage() {
   if (songId && !song)
     return (
       <div>
-        <PageHeader title="곡을 찾을 수 없습니다" />
+        <PageHeader title="현재 목록에 없는 곡입니다" desc="곡 목록에서 다른 곡을 선택해 주세요." />
         <TextLink to="/library/songs">곡 목록으로</TextLink>
       </div>
     );
@@ -192,16 +185,7 @@ function SongList() {
       {ARTISTS.map((a) => (
         <Section key={a.id} id={a.id} title={`${a.name} (${a.nameEn})`}>
           <p className="text-sm">{a.summary}</p>
-          {a.featured ? (
-            <>
-              <SongTable songs={a.featured.map((id) => SONG_MAP[id])} />
-              <More summary="더보기">
-                <SongTable songs={a.songs.filter((s) => !a.featured?.includes(s.id))} />
-              </More>
-            </>
-          ) : (
-            <SongTable songs={a.songs} />
-          )}
+          <SongTable songs={a.songs} />
           <Sources items={a.sources} />
         </Section>
       ))}
@@ -285,18 +269,10 @@ function SongDetail({ song }: { song: Song }) {
     const all: ScheduledEvent[] = [];
     let offset = 0;
     let count = 0;
-    const steps = partSteps();
-    for (const [pi, part] of fullParts.entries()) {
+    for (const part of fullParts) {
       const slots = flattenBars(part.bars, per, part.beats);
       const { events, length } = grooveAccompEvents(accomp, slots, part.key, song.mode, bpm, click, song.meter, songGroove(song.id, part.name), capo);
       for (const e of events) all.push({ ...e, time: e.time + offset, index: e.index === undefined ? undefined : e.index + count });
-      if (listenMode === 'guide') {
-        const written = myMelodyEvents(myMel, steps, 60 / bpm / sub, target, pi);
-        const melody = written.length
-          ? written.map((e) => ({ ...e, instrument: 'lead' as const, velocity: 0.58 }))
-          : guideMelody(slots, part.key, song.mode, bpm, song.meter, seedOf(`${song.id}:${part.name.replace(/^\d+절$/, '절').replace(/^마지막 후렴$/, '후렴')}`), part.name);
-        for (const e of melody) all.push({ ...e, time: e.time + offset });
-      }
       offset += length;
       count += slots.length;
     }
@@ -364,6 +340,12 @@ function SongDetail({ song }: { song: Song }) {
       <p className="-mt-3 mb-4 text-sm">
         <TextLink to="/library/songs">곡 목록</TextLink>
       </p>
+      <nav aria-label="공식 음원 찾기" className="mb-4 flex flex-wrap items-center gap-3">
+        <strong>공식 음원 찾기</strong>
+        {listen(song).map(({ label, url }) => (
+          <a key={label} className="btn" href={url} target="_blank" rel="noopener noreferrer">{label}</a>
+        ))}
+      </nav>
       <ArrangeNote />
       {userChartNotice(song) ? <Note tone="warn">{userChartNotice(song)}</Note> : null}
 
@@ -379,16 +361,6 @@ function SongDetail({ song }: { song: Song }) {
           rows={[
             ['키', `${fmt(song.key)} ${song.mode === 'major' ? '장조' : '단조'}`],
             ['템포', song.bpm ? `${song.bpm} BPM${song.meter === '6/8' ? ', 6/8박자' : ''}` : '확인 안 됨'],
-            [
-              '듣기',
-              <span key="l" className="flex flex-wrap gap-3">
-                {listen(song).map((l) => (
-                  <a key={l.label} className="link" href={l.url} target="_blank" rel="noreferrer">
-                    {l.label}에서 찾기
-                  </a>
-                ))}
-              </span>,
-            ],
           ]}
         />
         <More summary="자료를 어디서 가져왔고 얼마나 정확한가">
@@ -631,14 +603,11 @@ function SongDetail({ song }: { song: Song }) {
       {full ? (
         <Section id="full-mode" title="전곡 모드와 멜로디 찍기">
           <p className="muted text-sm">
-            공개 코드 자료를 참고한 구간 순서로 반주를 이어서 재생합니다. 실제 음원의 구성이나 반복 횟수와 다를 수 있습니다. {hasBeats ? (hasBeatSource ? '코드 길이는 ChordU 자동 분석에 맞춘 추정값입니다.' : '코드 길이와 반복 횟수는 학습용 추정값입니다.') : '코드 길이 자료가 없어 코드 하나를 한 마디로 재생합니다.'} 위에서 고른 반주 악기, 빠르기, 조, 메트로놈 설정을 그대로 씁니다. 위쪽 전곡 재생은 반주만 재생합니다. 가이드 멜로디는 이곳에서만 선택할 수 있습니다.
+            공개 코드 자료를 참고한 구간 순서로 반주를 이어서 재생합니다. 실제 음원의 구성이나 반복 횟수와 다를 수 있습니다. {hasBeats ? (hasBeatSource ? '코드 길이는 ChordU 자동 분석에 맞춘 추정값입니다.' : '코드 길이와 반복 횟수는 학습용 추정값입니다.') : '코드 길이 자료가 없어 코드 하나를 한 마디로 재생합니다.'} 위에서 고른 반주 악기, 빠르기, 조, 메트로놈 설정을 그대로 씁니다. 위쪽 전곡 재생은 반주만 재생합니다.
           </p>
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <button type="button" className="btn btn-primary" onClick={() => playFull(withMel && melCount ? 'mine' : 'backing')}>
               전곡 재생
-            </button>
-            <button type="button" className="btn" onClick={() => playFull('guide')}>
-              가이드 멜로디 포함 재생
             </button>
             <button type="button" className="btn" onClick={stop} disabled={!player.playing}>
               정지
@@ -647,10 +616,10 @@ function SongDetail({ song }: { song: Song }) {
               <input type="checkbox" checked={withMel} disabled={!melCount} onChange={(e) => setWithMel(e.target.checked)} />
               내 멜로디 함께
             </label>
-            {playing === -1 && active !== null ? <span className="faint text-sm">{fullPartAt(fullParts, active)} {fullListen === 'guide' ? '가이드 멜로디와 ' : fullListen === 'mine' ? '내 멜로디와 ' : ''}재생 중</span> : null}
+            {playing === -1 && active !== null ? <span className="faint text-sm">{fullPartAt(fullParts, active)} {fullListen === 'mine' ? '내 멜로디와 ' : ''}재생 중</span> : null}
           </div>
           <Note>
-            가이드 멜로디는 직접 찍은 음이 있는 파트에서는 그 음만 플루트로 연주합니다. 나머지 파트에서는 코드에 맞춘 연습용 선율을 연주합니다. 원곡 보컬 선율은 포함하지 않습니다. 찍은 음은 이 브라우저에만 저장되며 사이트나 다른 사람에게 보내지지 않습니다. 지금 찍은 음은 {melCount}개입니다.
+            내 멜로디 함께를 선택하면 직접 입력한 음만 반주에 더합니다. 찍은 음은 이 브라우저에만 저장되며 사이트나 다른 사람에게 보내지지 않습니다. 지금 찍은 음은 {melCount}개입니다.
           </Note>
           <div className="mt-3 space-y-2">
             {(() => {

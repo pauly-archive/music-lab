@@ -6,7 +6,6 @@
  * 채보의 한 줄을 한 마디로 재생하며, 코드 하나를 한 마디로 적은 채보는 코드마다 한 마디로 나누었다.
  */
 import { BOL4_FULL } from './bol4';
-import { HANRORO_MORE_FULL } from './hanroro-more';
 import { JAPAN_FULL } from './japan';
 import { KINDIE_FULL } from './kindie';
 
@@ -25,7 +24,6 @@ export interface FullSong {
 }
 
 export const FULL_SONGS: Record<string, FullSong> = {
-  ...HANRORO_MORE_FULL,
   ...BOL4_FULL,
   ...JAPAN_FULL,
   ...KINDIE_FULL,
@@ -48,12 +46,6 @@ export const FULL_SONGS: Record<string, FullSong> = {
       { name: '간주', bars: [['G', 'B7', 'Em', 'G7', 'C', 'D', 'G', 'G', 'B7', 'Em', 'B7', 'C', 'D', 'G']] },
       { name: '2절', bars: [['B7', 'Em', 'B7'], ['B7', 'Em'], ['B7', 'Em', 'C', 'D']] },
       { name: '후렴', bars: [['G', 'B7', 'Em', 'G7'], ['C', 'D', 'G'], ['G', 'B7', 'Em', 'B7'], ['C', 'D', 'G'], ['G', 'B7', 'Em', 'G7'], ['C', 'D', 'G'], ['G', 'B7', 'Em', 'B7'], ['C', 'D', 'G'], ['C', 'D', 'G']] },
-    ],
-  },
-  'zero-plus-zero': {
-    votes: 14,
-    parts: [
-      { name: '처음부터 끝까지', bars: [['A', 'Amaj7', 'F#sus4', 'F#'], ['Bm7'], ['E'], ['D', 'E', 'A', 'G', 'F#'], ['Bm7'], ['Dm7'], ['A', 'C#m7'], ['Em', 'F#', 'Bm7'], ['Dm7', 'C#m7'], ['Bm7', 'Dm7', 'E'], ['A', 'Amaj7', 'F#sus4', 'F#'], ['Bm7'], ['Dm7', 'E'], ['A', 'C#m7'], ['Em', 'F#', 'Bm7'], ['Dm7', 'C#m7'], ['Bm7', 'Dm7', 'E'], ['A', 'C#m7'], ['Em', 'F#', 'Bm7'], ['Dm7', 'C#m7'], ['Bm7', 'E'], ['D', 'E', 'A', 'G', 'F#', 'Bm7', 'E', 'A']] },
     ],
   },
   'no-pain': {

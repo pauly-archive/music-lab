@@ -13,6 +13,8 @@ describe('미리 만드는 주소', () => {
   it('매개변수가 없는 경로는 그 주소를 만들고 콘텐츠마다 주소를 만든다', () => {
     for (const [path, pages] of Object.entries(routePages())) if (!path.includes(':')) expect(pages).toEqual([path]);
     const pages = staticPages();
+    for (const id of ['landing-in-love', 'ipchun']) expect(pages).toContain('library/songs/' + id);
+    for (const id of ['zero-plus-zero', 'mirror', 'even-if-you-leave', 'goldfish', 'home', 'the-compass']) expect(pages).not.toContain('library/songs/' + id);
     for (const p of ['explore/chords', 'learn/level/1', 'library/songs/bach-bwv846-prelude', 'metal/genres/heavy-metal', 'my/settings']) expect(pages).toContain(p);
     expect(pages.filter((p) => /^learn\/(?!level\/)/.test(p))).toHaveLength(LESSONS.length);
     expect(new Set(pages).size).toBe(pages.length);

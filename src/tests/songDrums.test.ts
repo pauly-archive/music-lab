@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { accompEvents, ringOut, drumBar, drumBarKind, drumEvents, drumFeelFor, guideMelody, type ChordSlot } from '@/engine/theory/song';
+import { accompEvents, ringOut, drumBar, drumBarKind, drumEvents, drumFeelFor, type ChordSlot } from '@/engine/theory/song';
 
 const slots = (bars: number, beats = 4): ChordSlot[] => Array.from({ length: bars }, (_, i) => ({ symbol: i % 2 ? 'G' : 'C', bar: i, beats }));
 const count = (evs: { instrument?: string }[], inst: string) => evs.filter((e) => e.instrument === inst).length;
@@ -63,86 +63,4 @@ describe('ringOut', () => {
     ]);
     expect(ev.map((e) => e.duration)).toEqual([1, 2.1, 0.3]);
   });
-});
-
-describe('전곡 가이드 멜로디', () => {
-  it('같은 조와 seed 에서 같은 선율을 생성하고 반주 이벤트에는 섞이지 않는다', () => {
-    const backing = accompEvents('band', slots(2), 'C', 'major', 120);
-    expect(count(backing.events, 'lead')).toBe(0);
-    const melody = guideMelody(slots(2), 'C', 'major', 120, '4/4', 17);
-    expect(melody).toEqual(guideMelody(slots(2), 'C', 'major', 120, '4/4', 17));
-    expect(melody.length).toBeGreaterThan(0);
-    expect(melody[melody.length - 1].midis[0] % 12).toBe(7);
-    for (const e of melody) {
-      expect(e.instrument).toBe('lead');
-      expect(e.index).toBeUndefined();
-      expect(e.midis[0]).toBeGreaterThanOrEqual(60);
-      expect(e.midis[0]).toBeLessThanOrEqual(79);
-      expect(e.time + e.duration).toBeLessThanOrEqual(backing.length + 1e-8);
-    }
-  });
-  it('6/8의 덜 찬 마지막 마디와 빈 구간을 처리한다', () => {
-    const part: ChordSlot[] = [{ symbol: 'Am', bar: 0, beats: 2 }, { symbol: 'E7', bar: 1, beats: 1 }];
-    const melody = guideMelody(part, 'A', 'minor', 60, '6/8', 3);
-    expect(melody.length).toBeGreaterThan(0);
-    expect(melody.every((e) => e.time >= 0 && e.time + e.duration <= 3 + 1e-8)).toBe(true);
-    expect(melody[melody.length - 1].midis[0] % 12).toBe(4);
-    expect(guideMelody([], 'A', 'minor', 60, '6/8')).toEqual([]);
-  });
-});
-
-describe('가이드 멜로디 다듬기', () => {
-  it('수록 곡 전곡 모드 모든 파트에서 강박은 코드 구성음이고 큰 도약이 없으며 반주 길이를 넘지 않는다', async () => {
-    const { ALL_SONGS } = await import('@/content/songs');
-    const { FULL_SONGS } = await import('@/content/songs/full');
-    const { FULL_BEATS } = await import('@/content/songs/beats');
-    const { flattenBars, chordBeats } = await import('@/engine/theory/song');
-    const { analyzeChordInKey } = await import('@/engine/theory/progression');
-    const { chromaOf } = await import('@/engine/theory/notes');
-    let roots = 0;
-    let parts = 0;
-    for (const song of ALL_SONGS) {
-      const full = FULL_SONGS[song.id];
-      if (!full) continue;
-      const bpm = song.bpm ?? 80;
-      const sub = song.meter === '6/8' ? 3 : 2;
-      const cell = 60 / bpm / sub;
-      full.parts.forEach((part, i) => {
-        const key = part.key ?? song.key;
-        const slots = flattenBars(part.bars, chordBeats(song.meter), FULL_BEATS[song.id]?.[i]);
-        const at: number[][] = [];
-        for (const s of slots) {
-          const tones = analyzeChordInKey(s.symbol, key, song.mode)!.chord.tones.map((t) => chromaOf(t.pc));
-          for (let k = 0; k < Math.round(s.beats * sub); k++) at.push(tones);
-        }
-        const mel = guideMelody(slots, key, song.mode, bpm, song.meter, 11);
-        const name = `${song.id} ${part.name}`;
-        expect(mel.length, name).toBeGreaterThan(0);
-        mel.forEach((e, j) => {
-          const pos = Math.round(e.time / cell);
-          const m = e.midis[0];
-          expect(m, name).toBeGreaterThanOrEqual(62);
-          expect(m, name).toBeLessThanOrEqual(76);
-          expect(pos + e.duration / cell / 0.9, name).toBeLessThanOrEqual(at.length + 1e-6);
-          const strongBeat = pos % sub === 0 && (song.meter === '6/8' || (pos / sub) % 2 === 0);
-          if (strongBeat) expect(at[pos], `${name} ${pos}칸`).toContain(m % 12);
-          if (j > 0) expect(Math.abs(m - mel[j - 1].midis[0]), name).toBeLessThanOrEqual(7);
-        });
-        expect(at[at.length - 1], name).toContain(mel[mel.length - 1].midis[0] % 12);
-        roots += mel[mel.length - 1].midis[0] % 12 === at[at.length - 1][0] ? 1 : 0;
-        parts += 1;
-      });
-    }
-    // 대부분의 파트는 근음으로 끝난다
-    expect(roots / parts).toBeGreaterThan(0.8);
-  });
-});
-
-it('후렴과 절의 음역과 강약을 구분하고 같은 음의 반복을 허용한다', () => {
-  const part = slots(5).map((s) => ({ ...s, symbol: 'C' }));
-  const verse = guideMelody(part, 'C', 'major', 100, '4/4', 17, '1절');
-  const chorus = guideMelody(part, 'C', 'major', 100, '4/4', 17, '후렴');
-  expect(chorus[0].midis[0]).toBeGreaterThan(verse[0].midis[0]);
-  expect(chorus[0].velocity).toBeGreaterThan(verse[0].velocity!);
-  expect(verse.some((e, i) => i > 0 && verse[i - 1].midis[0] === e.midis[0])).toBe(true);
 });

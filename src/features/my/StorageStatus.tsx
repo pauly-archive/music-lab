@@ -204,7 +204,7 @@ function SyncSection() {
           {error}
         </p>
       ) : null}
-      <p className="faint mt-2 text-xs">로그인은 이 탭에서만 유지되고 로그인한 지 1시간이 지나면 구글 버튼을 다시 눌러야 서버에 저장합니다.</p>
+      <p className="faint mt-2 text-xs">이 브라우저에서 최대 30일간 로그인을 유지합니다. 로그아웃하면 연결된 앱에서 함께 로그아웃합니다.</p>
     </Section>
   );
 }

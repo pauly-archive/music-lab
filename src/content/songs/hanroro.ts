@@ -7,7 +7,6 @@
  */
 import type { Source } from '@/content/metal/types';
 import type { Artist, Song } from './types';
-import { HANRORO_MORE, HANRORO_UNCHARTED } from './hanroro-more';
 
 const KOWIKI: Source = { label: '한국어 위키백과: 한로로', url: 'https://ko.wikipedia.org/wiki/%ED%95%9C%EB%A1%9C%EB%A1%9C' };
 const ENWIKI: Source = { label: 'Wikipedia: Hanroro', url: 'https://en.wikipedia.org/wiki/Hanroro' };
@@ -127,58 +126,6 @@ const SONGS: Song[] = [
       KOWIKI,
     ],
   },
-  {
-    id: 'zero-plus-zero',
-    title: '0+0',
-    artist: '한로로',
-    release: '2025년 EP 자몽살구클럽 수록',
-    key: 'A',
-    mode: 'major',
-    bpm: 68,
-    bpmNote: 'Shazam 68입니다. ChordU 자동 분석은 두 배인 135.8과 135.7로 잡았습니다.',
-    keyNote: 'Ultimate Guitar, UkuTabs, 악보바다 모두 A',
-    capo: '출처 채보는 2프렛에 카포를 끼우고 G 모양으로 칩니다. 여기서는 실제로 소리 나는 A 장조로 옮겨 적었습니다.',
-    dataNote: 'Ultimate Guitar 사용자 채보를 실제 음높이로 옮겼습니다. UkuTabs의 코드 목록과 일치합니다. 채보에 1절, 후렴 같은 구간 이름이 없어서, 곡 안의 위치에 따라 앞부분, 중간 부분, 뒷부분, 끝으로 나누었습니다.',
-    sections: [
-      { name: '앞부분', words: ['검은', '눈동자~', '사각지~', null, '겨울', '파라다~'], cue: '검은 눈동자의', bars: [['A', 'Amaj7', 'F#sus4', 'F#'], ['Bm7'], ['E']] },
-      { name: '중간 부분', words: ['앞서가~', null, '머리가', null, null, '간지럽~', '내일이'], bars: [['D', 'E', 'A', 'G', 'F#'], ['Bm7'], ['Dm7']] },
-      { name: '뒷부분', words: ['난', null, '같은', '생각이~', null, '저', '우리는', '우리가', null, null], bars: [['A', 'C#m7'], ['Em', 'F#', 'Bm7'], ['Dm7', 'C#m7'], ['Bm7', 'Dm7', 'E']] },
-      { name: '끝', bars: [['D', 'E', 'A', 'G'], ['F#', 'Bm7', 'E', 'A']] },
-    ],
-    points: [
-      {
-        title: 'sus4에서 장화음으로',
-        chords: ['F#sus4', 'F#'],
-        text: 'F#sus4의 4음 B가 3음 A#으로 반음 내려가며 F# 장화음이 됩니다. F#은 A 장조 밖의 A#을 가진 V/ii라서 다음 Bm7로 강하게 이끕니다. sus4가 기대를 만들고 장화음이 그 기대를 방향으로 바꾸는 두 단계입니다.',
-      },
-      {
-        title: '빌려 온 iv7과 반음 하행',
-        chords: ['Dm7', 'C#m7'],
-        text: 'A 장조의 IV는 D인데 이 곡은 Dm7을 씁니다. A 단조에서 빌린 iv7입니다. 이어지는 Dm7, C#m7은 근음이 반음 내려가며 차용화음에서 조 안의 iii7로 돌아옵니다.',
-      },
-      {
-        title: 'ii로 잠깐 가는 조바꿈 느낌',
-        chords: ['Em', 'F#', 'Bm7'],
-        text: 'Em, F#, Bm7을 B 단조의 눈으로 보면 iv, V, i입니다. 곡 전체는 A 장조지만 이 세 코드 동안은 Bm이 임시 으뜸음처럼 들립니다. 이것을 일시적 조성화, 토니시제이션이라고 합니다.',
-      },
-      {
-        title: '근음이 한 음씩 내려가는 A, G, F#',
-        chords: ['G'],
-        text: 'D, E, A 다음에 G와 F#이 이어져 근음이 A, G, F#으로 내려갑니다. G는 A 장조 밖의 ♭VII로, 단조나 믹솔리디안에서 빌려 온 화음입니다.',
-      },
-    ],
-    sources: [
-      { label: 'Ultimate Guitar: 0 Plus 0 Chords (사용자 채보, 카포 2)', url: 'https://tabs.ultimate-guitar.com/tab/6001217' },
-      { label: 'Shazam: 0+0 (BPM 68)', url: 'https://www.shazam.com/en-us/song/1828393595/0plus0' },
-      { label: 'ChordU: 0+0 가사 영상 (자동 분석 템포)', url: 'https://chordu.com/chords-tabs--x-id_AXx3pu6YQmQ' },
-      { label: 'ChordU: 0+0 다른 가사 영상 (자동 분석 템포)', url: 'https://chordu.com/chords-tabs--x-id_xMx3R4HHrME' },
-      { label: 'UkuTabs: 0+0 (A 장조 코드 목록)', url: 'https://ukutabs.com/h/hanroro/00-0-plus-0-zero-plus-zero/' },
-      { label: '악보바다: 0+0', url: 'https://www.akbobada.com/musicDetail.html?musicID=96956&partTabGubun=M' },
-      { label: '벅스: 0+0', url: 'https://music.bugs.co.kr/track/33625951' },
-      KOWIKI,
-    ],
-  },
 ];
 
-// 위의 세 곡을 목록 위에 두고, 나머지 곡은 더보기 안에 둔다
-export const HANRORO: Artist = { ...INFO, songs: [...SONGS, ...HANRORO_MORE], featured: ['landing-in-love', 'ipchun'], uncharted: HANRORO_UNCHARTED };
+export const HANRORO: Artist = { ...INFO, songs: [SONGS[1], SONGS[0]] };

@@ -264,18 +264,6 @@ describe('코드 길이', () => {
     }
   });
 
-  it('0+0 앞부분은 코드 하나가 한 마디 이상이고 한 마디에 코드 넷이 몰리지 않는다', () => {
-    const sec = SONG_MAP['zero-plus-zero'].sections[0];
-    const slots = flattenBars(sec.bars, 4, sec.beats);
-    expect(slots.map((s) => s.beats)).toEqual([4, 4, 4, 4, 8, 8]);
-    const measures = toMeasures(slots, 4);
-    expect(measures).toHaveLength(8);
-    expect(measures.every((m) => m.length === 1)).toBe(true);
-    // 앞 네 코드는 한 마디씩, Bm7과 E는 두 마디씩 이어진다
-    expect(measures[0][0]).toMatchObject({ symbol: 'A', tie: false });
-    expect(measures[5][0]).toMatchObject({ symbol: 'Bm7', tie: true });
-  });
-
   it('마디를 넘는 코드는 다음 마디로 나누고 반 마디 코드는 한 마디에 둘이 들어간다', () => {
     const measures = toMeasures(
       [
@@ -299,15 +287,10 @@ describe('코드 길이', () => {
   });
 });
 
-describe('한로로 전곡', () => {
-  it('본인이 부른 공식 발매곡을 모두 두고 제외한 곡은 넣지 않는다', () => {
+describe('한로로 곡 목록', () => {
+  it('사랑하게 될 거야와 입춘만 표시한다', () => {
     const a = ARTISTS.find((x) => x.id === 'hanroro')!;
-    const titles = [...a.songs.map((s) => s.title), ...(a.uncharted ?? []).map((u) => u.title)];
-    expect(titles.length).toBe(32);
-    expect(new Set(titles).size).toBe(titles.length);
-    for (const t of ['잔혹한 천사의 테제', '안녕', 'Like My Groove', 'Do What You Like', 'Cutie Pie', 'So Nice']) expect(titles).not.toContain(t);
-    expect(a.featured).toEqual(['landing-in-love', 'ipchun']);
-    for (const id of a.featured ?? []) expect(SONG_MAP[id]?.artist).toBe('한로로');
+    expect(a.songs.map((s) => s.id)).toEqual(['landing-in-love', 'ipchun']);
   });
 });
 
