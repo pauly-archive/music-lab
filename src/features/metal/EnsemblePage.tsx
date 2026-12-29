@@ -1,3 +1,11 @@
+import { defaultTones } from '@/engine/theory/ensemble';
+import { DRUM_PRESETS, RIFF_SCALES } from '@/content/metal/riffs';
+import { parseSavedRiffs, riffRows, stepMidis } from '@/engine/theory/riff';
+import { TUNING_MAP } from '@/engine/theory/guitar';
+import { useSettings } from '@/store/settings';
+import { owner, readRecord, writeRecord } from '@/store/recordScope';
+import { TakeRecorder } from './TakeRecorder';
+import { chords, readSetup, sections, presets as PRESETS, tonics as TONICS, type Setup, type Segment } from './ensembleSetup';
 /**
  * 밴드와 합주
  * - 역할 듣기: 코드 진행 하나를 드럼, 베이스, 리듬 기타, 건반, 리드로 나누어 트랙별로 켜고 끈다
@@ -9,11 +17,11 @@
  */
 import { BpmInput } from '@/components/BpmInput';
 import { Fragment, useState } from 'react';
-import { KV, More, Note, PageHeader, Planned, Section, TextLink, cn } from '@/components/ui';
+import { KV, More, Note, PageHeader, Section, TextLink, cn } from '@/components/ui';
 import { fmt } from '@/engine/theory/notes';
 import { fmtSymbol } from '@/engine/theory/chords/build';
 import { parseChordSymbol } from '@/engine/theory/chords/parse';
-import { PROGRESSION_PRESETS, analyzeChordInKey, nashvilleOf, presetSymbols, type KeyMode } from '@/engine/theory/progression';
+import { analyzeChordInKey, nashvilleOf, presetSymbols, type KeyMode } from '@/engine/theory/progression';
 import {
   ALL_TRACKS,
   DEFAULT_PATTERNS,
@@ -48,8 +56,7 @@ import { usePlayer } from '@/hooks/useAudio';
 import { BassToneSelect, GuitarToneSelect } from '@/components/guitar/ToneSelect';
 import { Sources } from './common';
 
-const PRESETS = PROGRESSION_PRESETS.filter((p) => p.romans.length <= 8);
-const TONICS = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
+
 
 const wp = (title: string) => ({ label: `Wikipedia: ${title.replace(/_/g, ' ')}`, url: `https://en.wikipedia.org/wiki/${title}` });
 
@@ -61,7 +68,7 @@ const display = (symbol: string) => {
 const LEVEL_OPTIONS = [1, 0.75, 0.5, 0.25];
 const RAMP_STEPS = [1, 2, 5, 10, 20];
 
-type Session = { kind: 'loop' } | { kind: 'ramp'; bars: RampBar[]; tempos: number[] };
+type Session = {kind:'song'} | { kind: 'loop' } | { kind: 'ramp'; bars: RampBar[]; tempos: number[] };
 
 interface Overrides {
   symbols?: string[];
@@ -95,11 +102,50 @@ export default function EnsemblePage() {
   const symbols = presetSymbols(preset, tonic);
   const span = clampRange(symbols.length, range?.from, range?.to);
 
+  const [tones,setTones]=useState(defaultTones);
+  const [parts,setParts]=useState<Segment[]>([]);
+  const [label,setLabel]=useState(sections[0]);
+  const [notice,setNotice]=useState('');
+  const [scope]=useState(owner);
+  const [riffId,setRiffId]=useState('');
+  const [riffs]=useState(()=>parseSavedRiffs(readRecord('riffs'),RIFF_SCALES,DRUM_PRESETS.map(d=>d.id)));
+  const riff=riffs.find(r=>r.id===riffId)?.riff;
+  const tuning=useSettings(s=>s.tuning);
+  const rows=riff ? riffRows(TUNING_MAP[tuning] ?? TUNING_MAP.standard, riff.root, riff.scale) : [];
+  const guitar=riff?.steps.map(st=>({midis:stepMidis(rows,st),mute:!!st.pm,accent:!!st.accent}));
+  const saveSetup=()=>{
+    if (scope!==owner()) return;
+    const data:Setup={version:1,presetId,tonic,bpm,tracks,levels,patterns,grid,tones,parts,riffId,range};
+    try {
+      writeRecord('ensemble-v1',JSON.stringify(data),scope);
+      setNotice('현재 계정의 이 기기에 설정을 저장했습니다.');
+    } catch { setNotice('저장 공간을 확인해 주세요.'); }
+  };
+  const restoreSetup=()=>{
+    if(scope!==owner()) return;
+    const data=readSetup(readRecord('ensemble-v1',scope));
+    if (!data) {setNotice('불러올 수 있는 설정이 없습니다.');return;}
+    player.stop();
+    setPresetId(data.presetId);setTonic(data.tonic);setBpm(data.bpm);setTracks(data.tracks);
+    setLevels(data.levels);setPatterns(data.patterns);setGrid(data.grid);setGridEdited(true);
+    setTones(data.tones);setParts(data.parts);setRange(data.range);
+    const missing=data.riffId && !riffs.some(r=>r.id===data.riffId);
+    setRiffId(missing ? '' : data.riffId);
+    setNotice(missing ? '저장된 리프가 없어 기타 패턴으로 불러왔습니다.' : '합주 설정을 불러왔습니다.');
+  };
+  const playSong=()=>{
+    const chart=parts.flatMap(chords);
+    const band=bandEvents(chart,bpm,tracks,{patterns,grid,levels,tones,guitar});
+    setSession({kind:'song'});
+    void player.run([...band.events,{time:band.length,midis:[],duration:0}]);
+  };
+  const songStep=player.playing && session?.kind==='song' ? player.step : null;
+
   const build = (o: Overrides = {}) => {
     const s = o.symbols ?? symbols;
     const r = o.range === undefined ? range : o.range;
     const { from, to } = clampRange(s.length, r?.from, r?.to);
-    return bandEvents(s, o.bpm ?? bpm, o.tracks ?? tracks, { patterns: o.patterns ?? patterns, grid: o.grid ?? grid, levels: o.levels ?? levels, from, to });
+    return bandEvents(s, o.bpm ?? bpm, o.tracks ?? tracks, { tones,guitar,patterns: o.patterns ?? patterns, grid: o.grid ?? grid, levels: o.levels ?? levels, from, to });
   };
   /** 반복 재생 중이면 바뀐 설정으로 다시 시작한다. 템포 변화 연습 중에는 다음 시작부터 반영한다 */
   const restart = (next: Overrides) => {
@@ -144,14 +190,14 @@ export default function EnsemblePage() {
   const rampBars = rampBarCount(ramp, span.to - span.from + 1);
   const rampTooLong = rampBars > RAMP_MAX_BARS;
   const startRamp = () => {
-    const r = tempoRampEvents(symbols, tracks, ramp, { patterns, grid, levels, from: span.from, to: span.to });
+    const r = tempoRampEvents(symbols, tracks, ramp, { tones,guitar,patterns, grid, levels, from: span.from, to: span.to });
     if (!r) return;
     setSession({ kind: 'ramp', bars: r.bars, tempos: r.tempos });
     void player.run(r.events);
   };
   const ramping = player.playing && session?.kind === 'ramp';
   const rampNow = ramping && player.step !== null ? session.bars[player.step] : undefined;
-  const activeBar = player.playing && player.step !== null ? (session?.kind === 'ramp' ? rampNow?.bar : player.step) : undefined;
+  const activeBar = session?.kind!=='song' && player.playing && player.step !== null ? (session?.kind === 'ramp' ? rampNow?.bar : player.step) : undefined;
   const toggle = (id: TrackId) => {
     const next = { ...tracks, [id]: !tracks[id] };
     setTracks(next);
@@ -294,7 +340,7 @@ export default function EnsemblePage() {
                     </button>
                   </td>
                   <td>
-                    <select className="select" aria-label={`${t.label} 패턴`} value={patterns[t.id]} onChange={(e) => changePattern(t.id, e.target.value)}>
+                    <select className="select" aria-label={`${t.label} 패턴`} disabled={t.id==='rhythm' && !!riff} value={patterns[t.id]} onChange={(e) => changePattern(t.id, e.target.value)}>
                       {PATTERNS[t.id].map((p) => (
                         <option key={p.id} value={p.id}>
                           {p.label}
@@ -311,7 +357,7 @@ export default function EnsemblePage() {
                       ))}
                     </select>
                   </td>
-                  <td className="muted min-w-56">{patternInfo(t.id, patterns[t.id]).plays}</td>
+                  <td className="muted min-w-56">{t.id==='rhythm' && riff ? '저장한 리프를 사용합니다.' : patternInfo(t.id, patterns[t.id]).plays}</td>
                   <td className="whitespace-nowrap">
                     <button type="button" className="btn btn-sm btn-ghost" onClick={() => solo(t.id)}>
                       이것만
@@ -446,6 +492,54 @@ export default function EnsemblePage() {
             <li>어려운 마디만 반복 구간으로 고르고, 템포 변화 연습으로 느린 템포에서 시작해 목표 템포까지 올립니다.</li>
           </ol>
         </More>
+      </Section>
+
+      <Section title="합주 편집">
+        <div className="flex flex-wrap gap-2">
+          <button className="btn" onClick={saveSetup}>설정 저장</button>
+          <button className="btn" onClick={restoreSetup}>설정 불러오기</button>
+        </div>
+        <p role="status">{notice}</p>
+        <p className="my-2 text-sm">칸을 누르면 직접 편집으로 바뀝니다. 한 칸은 16분음표이며 한 마디씩 반복합니다.</p>
+        {(['bass','keys'] as const).map(id=>{
+          const name=id==='bass'?'베이스':'건반';
+          const labels=id==='bass'?['쉼','저음','5음','옥타브']:['쉼','화음','아래음','위음'];
+          return <div key={id} className="mb-3">
+            <h3 className="font-medium">{name} / {patternInfo(id,patterns[id]).label}</h3>
+            <div className="grid grid-cols-4 gap-1 sm:grid-cols-8">
+              {tones[id].map((value,i)=><button key={i} className="chip min-h-11" aria-pressed={value!==0}
+                aria-label={name+' '+(i+1)+'칸 '+labels[value]} onClick={()=>{
+                  player.stop();setPatterns({...patterns,[id]:'custom'});
+                  setTones({...tones,[id]:tones[id].map((n,j)=>i===j?(n+1)%4:n)});
+                }}>{i+1} {labels[value]}</button>)}
+            </div>
+          </div>;
+        })}
+        <label>리듬 기타 <select className="select max-w-full" value={riffId} onChange={e=>{player.stop();setRiffId(e.target.value);}}>
+          <option value="">기타 패턴 사용</option>
+          {riffs.map(r=><option key={r.id} value={r.id}>{r.name}</option>)}
+        </select></label>
+        <p className="muted text-sm">{riff ? '현재 튜닝에서 리프의 음을 유지하고 합주 속도에 맞춰 반복합니다.' : '리프 실험실에 저장한 리프를 선택할 수 있습니다.'}</p>
+        <h3 className="mt-4 font-medium">곡 구성</h3>
+        <p className="text-sm">위에서 코드 진행과 반복 구간을 골라 순서대로 추가합니다. 속도와 악기 설정은 모든 구간에 같이 적용합니다.</p>
+        <div className="my-2 flex flex-wrap gap-2">
+          <select className="select" aria-label="구간 이름" value={label} onChange={e=>setLabel(e.target.value)}>{sections.map(x=><option key={x}>{x}</option>)}</select>
+          <button className="btn" disabled={parts.length>=24} onClick={()=>{player.stop();setParts([...parts,{label,presetId,tonic,...span}]);}}>구간 추가</button>
+          <button className="btn" disabled={!parts.length} onClick={playSong}>구성 재생</button>
+          <button className="btn" disabled={!player.playing} onClick={player.stop}>정지</button>
+        </div>
+        <ol>{parts.map((part,i)=>{
+          const start=parts.slice(0,i).flatMap(chords).length;
+          const active=songStep!==null && songStep>=start && songStep<start+chords(part).length;
+          return <li key={i} className="flex flex-wrap items-center gap-2 border-b border-[var(--border)] py-2" aria-current={active?'step':undefined}>
+            <span>{i+1}. {part.label} / {chords(part).map(display).join(', ')} {active && <strong>재생 중 {songStep-start+1}마디</strong>}</span>
+            <button className="btn" disabled={!i} aria-label={i+1+'번 구간 위로'} onClick={()=>{
+              player.stop();const copy=[...parts];copy.splice(i,1);copy.splice(i-1,0,part);setParts(copy);
+            }}>위로</button>
+            <button className="btn" aria-label={i+1+'번 구간 빼기'} onClick={()=>{player.stop();setParts(parts.filter((_,j)=>j!==i));}}>빼기</button>
+          </li>;
+        })}</ol>
+        <TakeRecorder stop={player.stop}/>
       </Section>
 
       <Section title="코드 차트와 내슈빌 넘버">
@@ -616,14 +710,6 @@ export default function EnsemblePage() {
           <li>합주를 녹음해서 다시 듣습니다. 연주 중에는 들리지 않던 박 밀림과 음량 차이가 들립니다.</li>
         </ul>
       </Section>
-
-      <div className="mb-6">
-      <Planned
-        title="합주 실험실"
-        phase="역할 듣기의 트랙 켜기와 끄기, 패턴 고르기, 드럼 편집, 음량, 반복 구간, 템포 변화 연습은 지금 동작합니다. 아래는 이어서 만들 기능입니다."
-        items={['베이스와 건반 패턴 직접 편집', '합주 설정 저장', '인트로, 벌스, 코러스 같은 곡 구성 배치', '내 연주 녹음과 반주 비교', '리프 실험실의 리프를 기타 트랙으로 불러오기']}
-      />
-      </div>
 
       <Note>
         편곡 패턴과 선율은 모두 이 프로젝트에서 직접 만든 기본형입니다. 사실 정보는 아래 출처에서 확인한 내용만 적었습니다.

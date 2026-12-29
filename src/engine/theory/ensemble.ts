@@ -40,6 +40,7 @@ export const PATTERNS: Record<TrackId, PatternInfo[]> = {
     { id: 'eighths', label: '8분 근음', plays: '근음을 8분음표로 고르게 침' },
     { id: 'root-fifth', label: '근음과 5음', plays: '1박에 근음, 3박에 5음을 2분음표로 침' },
     { id: 'walk', label: '4분 워킹', plays: '4분음표로 베이스음에서 코드 구성음 두 개를 올라간 뒤, 다음 코드 베이스음의 반음 위나 아래로 다가감' },
+    { id: 'custom', label: '직접 편집', plays: '아래 편집기에서 고른 음을 16분음표 단위로 연주' },
   ],
   rhythm: [
     { id: 'power', label: '파워코드 리듬', plays: '근음과 5음만 있는 파워코드로 리듬을 채움' },
@@ -50,6 +51,7 @@ export const PATTERNS: Record<TrackId, PatternInfo[]> = {
     { id: 'pad', label: '길게 누르기', plays: '3음과 7음이 들어간 화음을 길게 눌러 장, 단 색을 결정' },
     { id: 'quarters', label: '4분 컴핑', plays: '같은 화음을 박마다 짧게 눌러 박을 함께 셈' },
     { id: 'arpeggio', label: '분산화음', plays: '화음을 8분음표로 한 음씩 올라갔다 내려오며 펼침' },
+    { id: 'custom', label: '직접 편집', plays: '아래 편집기에서 고른 음을 16분음표 단위로 연주' },
   ],
   lead: [
     { id: 'basic', label: '기본 선율', plays: '보컬이나 리드 악기 자리 / 코드 구성음으로 만든 단순한 선율' },
@@ -153,7 +155,16 @@ function above(pc: string, floor: number): number {
   return m;
 }
 
+export type ToneGrid = { bass:number[]; keys:number[] };
+export type GuitarCell = { midis:number[]; mute:boolean; accent:boolean };
+export const defaultTones = ():ToneGrid => ({
+  bass:Array.from({length:16},(_,i)=>i%4===0 ? 1 : 0),
+  keys:Array.from({length:16},(_,i)=>i%8===0 ? 1 : 0),
+});
+
 export interface BandOptions {
+  tones?: ToneGrid;
+  guitar?: GuitarCell[];
   patterns?: Partial<PatternSet>;
   /** 드럼 패턴이 custom 일 때 쓰는 칸 */
   grid?: DrumGrid;
@@ -166,6 +177,9 @@ export interface BandOptions {
 }
 
 interface Ctx {
+  offset?:number;
+  tones:ToneGrid;
+  guitar?:GuitarCell[];
   tracks: TrackSet;
   patterns: PatternSet;
   grid: DrumGrid;
@@ -197,7 +211,7 @@ function resolveCtx(tracks: TrackSet, opts: BandOptions): Ctx {
     const v = opts.levels?.[id];
     if (typeof v === 'number' && Number.isFinite(v)) levels[id] = Math.min(1, Math.max(0, v));
   }
-  return { tracks, patterns, grid: opts.grid ?? drumGridOf('rock'), levels };
+  return { tracks, patterns, tones:opts.tones ?? defaultTones(), guitar:opts.guitar, grid: opts.grid ?? drumGridOf('rock'), levels };
 }
 
 /** 구간을 진행 길이 안으로 맞춘다. 끝이 처음보다 앞이면 처음과 같게 둔다 */
@@ -274,7 +288,9 @@ function renderBar(out: ScheduledEvent[], ctx: Ctx, state: BarState, bar: BarInp
   if (tracks.bass) {
     const push = (s: number, len: number, m: number, vel: number) =>
       out.push({ time: at(s), midis: [m], duration: len * six * 0.9, instrument: 'bass', velocity: vel * levels.bass, index });
-    if (walking) {
+    if (patterns.bass === 'custom') {
+      ctx.tones.bass.forEach((v,i)=>{ if (v) push(i,1,v===2 ? fifth : v===3 ? low+12 : low,0.9); });
+    } else if (walking) {
       const line = walkLine(chord, state.walkFrom ?? low, bar.nextSymbol, bar.wrapTo);
       line.notes.forEach((m, k) => push(k * 4, 4, m, k === 0 ? 0.95 : 0.8));
       state.walkFrom = line.nextStart;
@@ -300,7 +316,14 @@ function renderBar(out: ScheduledEvent[], ctx: Ctx, state: BarState, bar: BarInp
     const power = fifthTone?.token === '5' ? [root, root + 7, root + 12] : [root, root + 12];
     const push = (s: number, len: number, mute: boolean, vel = 0.7) =>
       out.push({ time: at(s), midis: power, duration: len * six * 0.9, instrument: mute ? 'guitar-mute' : 'guitar', velocity: vel * levels.rhythm, index });
-    if (patterns.rhythm === 'eighths') {
+    const riff=ctx.guitar;
+    if (riff?.length) {
+      for (let s=0;s<STEPS;s++) {
+        const cell=riff[((index-(ctx.offset ?? 0))*STEPS+s)%riff.length];
+        if (cell?.midis.length) out.push({time:at(s),midis:cell.midis,duration:six*0.9,
+          instrument:cell.mute ? 'guitar-mute' : 'guitar',velocity:(cell.accent ? 0.95 : 0.7)*levels.rhythm,index});
+      }
+    } else if (patterns.rhythm === 'eighths') {
       for (const s of EIGHTHS) push(s, 2, s !== 0);
     } else if (patterns.rhythm === 'offbeat') {
       for (const s of [2, 6, 10, 14]) push(s, 1, false, 0.65);
@@ -320,7 +343,9 @@ function renderBar(out: ScheduledEvent[], ctx: Ctx, state: BarState, bar: BarInp
     state.prev = voicing;
     const push = (s: number, midis: number[], dur: number, vel: number) =>
       out.push({ time: at(s), midis, duration: dur, instrument: 'piano', velocity: vel * levels.keys, index });
-    if (patterns.keys === 'quarters') {
+    if (patterns.keys === 'custom') {
+      ctx.tones.keys.forEach((v,i)=>{ if (v) push(i,v===1 ? voicing : [voicing[v===2 ? 0 : voicing.length-1]],six*0.9,0.5); });
+    } else if (patterns.keys === 'quarters') {
       for (const s of [0, 4, 8, 12]) push(s, voicing, 2 * six * 0.9, s === 0 ? 0.55 : 0.45);
     } else if (patterns.keys === 'arpeggio') {
       const order = arpeggioOrder(voicing.length);
@@ -375,7 +400,7 @@ export function bandEvents(symbols: string[], bpm: number, tracks: TrackSet, opt
   const events: ScheduledEvent[] = [];
   if (!symbols.length) return { events, length: 0 };
   const { from, to } = clampRange(symbols.length, opts.from, opts.to);
-  const length = renderRange(events, resolveCtx(tracks, opts), { prev: null, walkFrom: null }, symbols, from, to, 0, bpm, (b) => b);
+  const length = renderRange(events, {...resolveCtx(tracks, opts),offset:from}, { prev: null, walkFrom: null }, symbols, from, to, 0, bpm, (b) => b);
   return { events, length };
 }
 

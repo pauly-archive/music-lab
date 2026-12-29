@@ -239,3 +239,21 @@ describe('템포 변화 연습', () => {
     expect(tempoRampEvents([], ALL_TRACKS, { start: 60, target: 70, step: 5, repeats: 1 })).toBeNull();
   });
 });
+
+describe('직접 편집한 합주',()=>{
+  it('베이스와 건반의 선택한 칸만 울립니다',()=>{
+    const tones={bass:[1,0,3],keys:[0,2]};
+    const {events}=bandEvents(['C'],120,{...ALL_TRACKS,lead:false},{tones,patterns:{bass:'custom',keys:'custom'}});
+    const bass=events.filter(e=>e.instrument==='bass');
+    expect(bass.map(e=>e.time)).toEqual([0,0.25]);
+    expect(bass[1].midis[0]-bass[0].midis[0]).toBe(12);
+    expect(events.filter(e=>e.instrument==='piano').map(e=>e.time)).toEqual([0.125]);
+  });
+  it('첫 구간부터 리프를 반복하고 기타를 끄면 출력하지 않습니다',()=>{
+    const guitar=Array.from({length:32},(_,i)=>({midis:i===0?[48]:[],mute:true,accent:true}));
+    const options={from:1,guitar};
+    const output=bandEvents(['C','F','C','G'],120,only('rhythm'),options);
+    expect(output.events.filter(e=>e.instrument==='guitar-mute').map(e=>e.index)).toEqual([1,3]);
+    expect(bandEvents(['C','F'],120,only('keys'),options).events.some(e=>e.instrument==='guitar-mute')).toBe(false);
+  });
+});
