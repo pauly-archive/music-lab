@@ -168,7 +168,7 @@ export default function EarTrainingPage() {
               <span className="muted"> {q.reveal}</span>
             </p>
           ) : (
-            <p className="faint mt-3 text-sm">{q.chords ? '첫 코드는 항상 I입니다. 들은 진행을 고르세요.' : '들은 소리를 고르세요.'}</p>
+            <p className="faint mt-3 text-sm">{q.chords ? '첫 코드는 으뜸화음입니다. 들은 진행을 고르세요.' : '들은 소리를 고르세요.'}</p>
           )}
           {q.chords && picked ? (
             <div className="mt-3 flex flex-wrap gap-1 text-sm">
@@ -191,7 +191,7 @@ export default function EarTrainingPage() {
         <ul className="list-disc pl-5">
           <li>음정은 아는 노래의 첫 두 음과 연결해 기억하는 방법이 흔히 쓰입니다. 다만 노래 기억은 사람마다 다르니 직접 만든 기준을 쓰는 편이 좋습니다.</li>
           <li>장3도와 단3도, 장음계와 자연단음계처럼 차이가 하나뿐인 쌍부터 비교해 듣습니다.</li>
-          <li>코드 진행은 모두 장조이고 첫 코드가 I입니다. 베이스 음이 어디로 움직이는지 따라가며 들어 봅니다.</li>
+          <li>장조와 단조를 구별하고 7화음에서는 7음의 움직임을 확인합니다. 베이스 음이 어디로 움직이는지 따라가며 들어 봅니다.</li>
           <li>틀린 문제는 내 학습의 오답 기록에서 다시 볼 수 있습니다.</li>
         </ul>
       </More>

@@ -79,7 +79,7 @@ describe('청음 문제 생성기', () => {
 
 describe('코드 진행 청음', () => {
   for (const [setId, set] of Object.entries(EAR_PROGRESSION_SETS)) {
-    it(`${setId}: 4개 코드가 I로 시작하고, 보기 4개는 중복 없이 정답을 하나 포함한다`, () => {
+    it(`${setId}: 4개 코드가 으뜸화음으로 시작하고, 보기 4개는 중복 없이 정답을 하나 포함한다`, () => {
       const rng = seeded(setId.length * 13 + 5);
       for (let i = 0; i < 200; i++) {
         const q = earProgressionQuestion(rng, setId);
@@ -90,7 +90,7 @@ describe('코드 진행 청음', () => {
         expect(q.choices.filter((c) => c.id === q.answer).length).toBe(1);
         for (const c of q.choices) {
           const rs = c.id.split(' - ');
-          expect(rs[0]).toBe('I');
+          expect(rs[0]).toBe(set.items[0]);
           for (const r of rs) expect(set.items).toContain(r);
           expect(rs.some((x, k) => k > 0 && x === rs[k - 1])).toBe(false);
         }
@@ -118,4 +118,15 @@ describe('코드 진행 청음', () => {
       });
     }
   });
+});
+
+it('단조는 단3도, 7화음은 네 음을 모두 재생합니다', () => {
+  for (const key of ['minor', 'minor7', 'seventh']) {
+    const rng = seeded(19);
+    for (let i = 0; i < 40; i++) {
+      const chords = earProgressionQuestion(rng, key).chords!;
+      expect(chords[0].symbol.endsWith(key === 'minor' ? 'm' : key === 'minor7' ? 'm7' : 'maj7')).toBe(true);
+      for (const c of chords) expect(new Set(c.midis.map(m=>m%12)).size).toBe(key === 'minor' ? 3 : 4);
+    }
+  }
 });

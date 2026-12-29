@@ -66,4 +66,30 @@ export const PRACTICAL: Lesson[] = [
     keyPoints: ['근음을 고정해 비교합니다.', '오답의 원인을 구체적인 구성음으로 기록합니다.'],
     quiz: [{ q: 'C 장3화음과 C 단3화음을 구별할 때 가장 먼저 비교할 음은 무엇입니까?', choices: ['근음', '3음', '5음', '근음의 옥타브'], answer: 1, explain: '두 화음의 근음과 5음은 같고 3음이 반음 차이 납니다.' }],
   },
+
+  {
+    id: 'l12-minor-cadence', level: 12, difficulty: 2, title: '단조에서 딸림화음 구별하기',
+    summary: '같은 베이스 위에서 3음만 바꿔 해결감을 비교합니다.',
+    blocks: [
+      { type: 'p', text: '가단조에서 E를 낮게 유지하고 Em과 E를 번갈아 연주합니다. 각 화음 뒤에 Am을 붙여 가운데 성부를 듣습니다.' },
+      { type: 'chord', symbol: 'Em', caption: '자연단음계의 G를 확인합니다.' },
+      { type: 'chord', symbol: 'E', caption: 'G♯에서 A로 반음 올라가는 느낌을 비교합니다.' },
+      { type: 'p', text: '단조 청음에서는 장3화음인 V를 사용합니다. 앞에 붙은 플랫은 같은 으뜸음의 장음계를 기준으로 근음을 반음 낮추라는 뜻입니다.' },
+      { type: 'tools', links: [{ to: '/practice/ear-training', label: '단조 진행 듣기' }] },
+    ],
+    keyPoints: ['근음이 같아도 3음이 달라집니다.', '이끎음이 으뜸음에 도착하는지 확인합니다.'],
+    quiz: [{ q: '가단조에서 E 화음의 이끎음은 무엇입니까?', choices: ['G', 'B', 'G♯', 'E'], answer: 2, explain: 'G♯은 A보다 반음 낮습니다.' }],
+  },
+  {
+    id: 'l12-guide-tones', level: 12, difficulty: 3, title: '베이스와 건반의 역할 나누기',
+    summary: '7화음의 3음과 7음만 남겨 성부 이동을 듣습니다.',
+    blocks: [
+      { type: 'p', text: '베이스는 G에서 C로 움직입니다. 건반은 G7의 B와 F를 누르고 CMaj7에서 B를 유지한 채 F만 E로 내립니다.' },
+      { type: 'table', head: ['화음', '베이스', '건반'], rows: [['G7', 'G', 'B, F'], ['Cmaj7', 'C', 'B, E']] },
+      { type: 'p', text: '이번에는 베이스를 멈추고 높은 두 음만 연주합니다. 다시 베이스를 더해 같은 B가 어떤 역할로 들리는지 비교합니다.' },
+      { type: 'tools', links: [{ to: '/practice/ear-training', label: '7화음 진행 듣기' }] },
+    ],
+    keyPoints: ['같은 음을 유지해도 화음 안에서 역할이 바뀝니다.', '근음과 윗성부를 분리해서 듣습니다.'],
+    quiz: [{ q: 'G7의 B는 Cmaj7에서 어떤 역할입니까?', choices: ['근음', '3음', '5음', '장7음'], answer: 3, explain: 'C에서 B까지는 장7도입니다.' }],
+  },
 ];

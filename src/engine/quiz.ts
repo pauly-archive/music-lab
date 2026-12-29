@@ -240,15 +240,18 @@ export const EAR_PROGRESSION_SETS: Record<string, { label: string; items: string
   primary: { label: '주요 3화음 (I, IV, V)', items: ['I', 'IV', 'V'] },
   six: { label: 'vi 포함', items: ['I', 'IV', 'V', 'vi'] },
   diatonic: { label: '다이어토닉 (I부터 vi까지)', items: ['I', 'ii', 'iii', 'IV', 'V', 'vi'] },
+  minor: { label: '단조와 장딸림화음', items: ['i', 'iv', 'V', 'bVI', 'bVII'] },
+  seventh: { label: '장조 7화음', items: ['Imaj7', 'ii7', 'iii7', 'IVmaj7', 'V7', 'vi7'] },
+  minor7: { label: '단조 7화음', items: ['i7', 'iv7', 'V7', 'bVImaj7', 'bVII7'] },
 };
 
-/** 문제에 쓰는 장조. 피아노 소리가 너무 낮거나 높지 않은 조로 고른다 */
+/** 문제에 쓰는 으뜸음. 피아노 소리가 너무 낮거나 높지 않은 조로 고른다 */
 const PROGRESSION_TONICS = ['C', 'D', 'Eb', 'E', 'F', 'G', 'A', 'Bb'];
 const PROGRESSION_LENGTH = 4;
 
-/** 첫 코드는 I로 시작해 조를 알려 주고, 같은 코드는 연달아 나오지 않는다 */
+/** 첫 코드는 으뜸화음으로 시작해 조를 알려 주고, 같은 코드는 연달아 나오지 않는다 */
 function randomProgression(rng: Rng, items: string[]): string[] {
-  const out = ['I'];
+  const out = [items[0]];
   while (out.length < PROGRESSION_LENGTH) {
     const r = pick(rng, items);
     if (r !== out[out.length - 1]) out.push(r);
@@ -274,17 +277,18 @@ function progressionChoices(rng: Rng, answer: string[], items: string[]): string
   return shuffle(rng, out);
 }
 
-/** 코드 진행을 듣고 로마 숫자 진행을 고른다. 장조만 다룬다 */
+/** 코드 진행을 듣고 로마 숫자 진행을 고른다. */
 export function earProgressionQuestion(rng: Rng, setId: string): EarQuestion {
   const items = EAR_PROGRESSION_SETS[setId]?.items ?? EAR_PROGRESSION_SETS.primary.items;
   const tonic = pick(rng, PROGRESSION_TONICS);
+  const mode = items[0].startsWith('i') ? 'minor' : 'major';
   const romans = randomProgression(rng, items);
   const choices = progressionChoices(rng, romans, items).map((c) => c.join(' - '));
   let prev: number[] | null = null;
   const chords = romans.map((r) => {
     const symbol = romanToSymbol(r, tonic) ?? tonic;
-    const chord = analyzeChordInKey(symbol, tonic, 'major')!.chord;
-    const upper = voiceLead(chord, prev, { floor: 55, maxNotes: 3 });
+    const chord = analyzeChordInKey(symbol, tonic, mode)!.chord;
+    const upper = voiceLead(chord, prev, { floor: 55, maxNotes: chord.tones.length });
     prev = upper;
     return { symbol, midis: [bassMidi(chord), ...upper] };
   });
@@ -295,7 +299,7 @@ export function earProgressionQuestion(rng: Rng, setId: string): EarQuestion {
     together: false,
     choices: choices.map((c) => ({ id: c, label: c })),
     answer,
-    reveal: `${koreanKeyName(tonic, 'major')}(${fmt(tonic)}): ${chords.map((c) => fmt(c.symbol)).join(' - ')}`,
+    reveal: `${koreanKeyName(tonic, mode)}(${fmt(tonic)}): ${chords.map((c) => fmt(c.symbol)).join(' - ')}`,
     chords,
   };
 }
