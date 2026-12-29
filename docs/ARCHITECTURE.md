@@ -88,8 +88,8 @@ engine은 React와 화면을 모르고, content는 engine의 타입만 씁니다
 | 최근 문제 | music-lab:status-log | 저장 공간 부족, 동기화 오류, 충돌, 로그인 문제, 가져오기 실패 최근 20개. 앱 전체에 하나이며 동기화하지 않습니다 |
 
 - 공통 서버 계정으로 로그인하면 progress와 작곡 기록 키 앞에 music-lab:account:<내부 ID>: 가 붙어 계정마다 따로 저장합니다. src/store/recordScope.ts가 이 공간을 나눕니다.
-- 공통 서버에 올리는 것은 progress와 compositions와 composition-current와 practice 네 항목뿐입니다. 환경 설정과 곡별 직접 입력 멜로디와 저장한 리프는 브라우저에만 남습니다. 리프도 로그인하면 계정별 접두사가 붙은 키에 따로 저장합니다.
-- 저장한 리프를 서버에 올리지 않는 이유는 서버 기록 검사(validateRecords)가 모르는 항목을 거부하기 때문입니다. 새 항목을 더하면 예전 화면이 열린 기기에서 동기화 오류가 날 수 있어, 호환을 확인한 뒤에만 동기화 대상에 넣습니다.
+- 공통 서버의 기본 data 기록에 올리는 것은 progress와 compositions와 composition-current와 practice 네 항목뿐입니다. 환경 설정과 곡별 직접 입력 멜로디와 저장한 리프는 브라우저에만 남습니다. 리프도 로그인하면 계정별 접두사가 붙은 키에 따로 저장합니다.
+리프는 선택한 기기에서 독립된 riffs-v1 기록으로 동기화합니다.
 
 - zustand persist로 저장하고 version 필드를 둡니다.
 - 내 학습 화면에서 공통 백업 형식의 JSON 파일로 내보내고 가져옵니다. src/store/backup.ts가 예전 파일도 읽고, 값을 동기화 검사와 같은 기준으로 확인하며, 가져오기 전 기록을 충돌 사본으로 남깁니다. 형식은 docs/BACKEND.md의 백업 파일 절에 있습니다.

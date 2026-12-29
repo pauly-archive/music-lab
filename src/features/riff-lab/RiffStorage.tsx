@@ -1,7 +1,8 @@
 /**
  * 리프 저장, 불러오기, JSON 파일 내보내기와 가져오기
- * 저장한 리프는 이 브라우저의 계정별 저장 공간에만 둔다. 공통 서버 동기화 대상이 아니다.
+ * 저장한 리프는 이 브라우저의 계정별 저장 공간에만 둔다. 선택하면 별도 기록으로 동기화한다.
  */
+import ListSync from '@/sync/ListSync';
 import { useRef, useState } from 'react';
 import { Note, Section } from '@/components/ui';
 import { DRUM_MAP, DRUM_PRESETS, RIFF_SCALES } from '@/content/metal/riffs';
@@ -37,6 +38,7 @@ export function RiffStorage({ riff, drumId, defaultName, onLoad }: { riff: Riff;
     try {
       writeRecord(STORE, JSON.stringify(next), scope);
       setSaved(next);
+      window.dispatchEvent(new Event("riffs:changed"));
       return true;
     } catch {
       setMsg({ text: '브라우저 저장 공간이 부족해 저장하지 못했습니다.', bad: true });
@@ -83,6 +85,7 @@ export function RiffStorage({ riff, drumId, defaultName, onLoad }: { riff: Riff;
 
   return (
     <Section title="저장과 파일">
+      <ListSync key={scope} onUpdate={setSaved}/>
       <div className="flex flex-wrap items-end gap-2">
         <label className="grow sm:max-w-xs">
           <span className="label">이름</span>
@@ -123,7 +126,7 @@ export function RiffStorage({ riff, drumId, defaultName, onLoad }: { riff: Riff;
       ) : (
         <p className="faint mt-2 text-sm">저장한 리프가 아직 없습니다.</p>
       )}
-      <Note>저장한 리프는 이 브라우저에만 남고 로그인해도 다른 기기와 동기화되지 않습니다. 다른 기기로 옮기려면 JSON 파일로 내보낸 뒤 그 기기에서 가져오세요. 같은 이름으로 저장하면 이전 것을 바꾸고, 최대 30개까지 남습니다.</Note>
+      <Note>계정 동기화를 켠 기기끼리 리프 저장과 삭제를 반영합니다. 같은 이름을 양쪽에서 다르게 편집하면 각 기기에 보존합니다. 같은 이름으로 저장하면 이전 것을 바꾸고, 최대 30개까지 남습니다.</Note>
     </Section>
   );
 }

@@ -4,7 +4,7 @@ import { APP, OWNER_KEY, SYNC_KEYS, onLocalChange, replaceLocal, owner, recordPr
 import { mergePractice, parsePractice } from '@/engine/practice';
 
 export const API_BASE: string = (import.meta.env.VITE_API_BASE as string | undefined) || 'https://pauly-api.pauly1234.workers.dev';
-const session = createSession(API_BASE);
+export const session = createSession(API_BASE);
 /** Music Lab 과 같은 공개 클라이언트 ID. 비밀값이 아닙니다 */
 import { GOOGLE_CLIENT_ID } from './config';
 import { makeSyncDoc, mergeProgress, parseSyncDoc } from './merge';
@@ -134,6 +134,7 @@ export async function writeRemote(token: string, data: Data, baseVersion: number
 
 const OFF: CloudState = { enabled: false, email: '', name: '', lastRev: null, lastFingerprint: null, lastSyncedAt: null, status: 'off', error: '' };
 
+export const currentToken = () => loadToken();
 function loadToken(): string | null {
   if (session.supported() && session.signal()) return session.peek(owner())?.accessToken ?? null;
   try {
@@ -401,6 +402,11 @@ export async function withdraw(opts: { clearLocal?: boolean } = {}, fetcher: typ
   try {
     await running;
     if (generation !== epoch || currentOwner !== owner()) throw new Error('계정이 변경되었습니다.');
+    const riffs = await session.request(token, RECORD_URL.replace(/data$/, 'riffs-v1'), { method:'DELETE', headers:{ Authorization:'Bearer '+token } }, fetcher);
+    if (![204,404].includes(riffs.status) || generation!==epoch || owner()!==currentOwner) throw new Error('리프 삭제를 확인하지 못했습니다.');
+    localStorage.removeItem(recordPrefix()+'riffs:baseline');
+    localStorage.removeItem(recordPrefix()+'riffs:enabled');
+    if (opts.clearLocal) localStorage.removeItem(recordPrefix()+'riffs');
     const res = await session.request(token, RECORD_URL, { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } }, fetcher);
     if (res.status !== 204 && res.status !== 404) throw new Error('탈퇴하지 못했습니다. 잠시 뒤 다시 해 주세요.');
     if (generation !== epoch) return;
